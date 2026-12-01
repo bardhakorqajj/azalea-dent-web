@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getAdminDictionary } from "@/admin/get-dictionary";
@@ -10,7 +12,12 @@ import {
   verifyCurrentPassword,
 } from "@/lib/admin/account";
 import { locales, type Locale } from "@/i18n/config";
-import { requireAdminMutation } from "@/lib/admin/auth";
+import {
+  requireAdminForAction,
+  requireAdminMutation,
+  UnauthorizedError,
+  verifySameOrigin,
+} from "@/lib/admin/auth";
 import {
   errorState,
   isValidEmail,
@@ -27,10 +34,21 @@ import {
   createSession,
   destroyAllSessions,
   revokeSession,
+  verifyCsrfToken,
 } from "@/lib/admin/session";
 import { clientIp, clientUserAgent } from "@/lib/admin/auth";
 import { DEFAULT_TEMPLATES, unknownPlaceholders } from "@/lib/confirmation";
+import {
+  deletePushDevice,
+  deletePushSubscription,
+  getOrCreateVapidKeys,
+  pushTargets,
+  PushUnavailableError,
+  readVapidKeys,
+  savePushSubscription,
+} from "@/lib/db/repos/push";
 import { resetSetting, writeSettings } from "@/lib/db/repos/settings";
+import { fromBase64url, sendPush } from "@/lib/push";
 import { asUuid } from "@/lib/db/sql";
 import {
   hoursFromDays,
@@ -231,4 +249,101 @@ export async function revokeSessionAction(formData: FormData): Promise<void> {
   if (id) await revokeSession(id);
 
   redirect("/settings?tab=account&notice=saved");
+}
+
+// === Push notifications ====================================================
+
+/**
+ * The same three checks `requireAdminMutation` makes, for actions the push
+ * switch calls directly from the browser with the token as an argument.
+ */
+async function requirePushCaller(csrf: string): Promise<void> {
+  await requireAdminForAction();
+  if (!(await verifySameOrigin())) throw new UnauthorizedError();
+  if (!(await verifyCsrfToken(csrf))) throw new UnauthorizedError();
+}
+
+/** The public half of the dashboard's push key, created on first use. */
+export async function pushPublicKeyAction(csrf: string): Promise<string | null> {
+  await requirePushCaller(csrf);
+  try {
+    return (await getOrCreateVapidKeys()).publicKey;
+  } catch (error) {
+    console.error("Could not read or create the push keys:", error);
+    return null;
+  }
+}
+
+/**
+ * Stores this device's subscription. The browser hands over an address at its
+ * push service and two keys; each is checked for the shape the standard gives
+ * it before anything is stored, since everything else here trusts them.
+ */
+export async function savePushSubscriptionAction(
+  csrf: string,
+  subscription: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } },
+): Promise<"saved" | "unavailable" | "invalid"> {
+  await requirePushCaller(csrf);
+
+  const endpoint = subscription.endpoint;
+  const p256dh = subscription.keys?.p256dh;
+  const auth = subscription.keys?.auth;
+  if (
+    typeof endpoint !== "string" ||
+    typeof p256dh !== "string" ||
+    typeof auth !== "string" ||
+    endpoint.length > 1000 ||
+    !/^https:\/\//.test(endpoint) ||
+    fromBase64url(p256dh).length !== 65 ||
+    fromBase64url(auth).length !== 16
+  ) {
+    return "invalid";
+  }
+
+  const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
+  try {
+    await savePushSubscription({ endpoint, p256dh, auth, userAgent });
+  } catch (error) {
+    if (error instanceof PushUnavailableError) return "unavailable";
+    throw error;
+  }
+  revalidatePath("/admin/settings");
+  return "saved";
+}
+
+/** Forgets this device, when its switch is turned off. */
+export async function removePushSubscriptionAction(csrf: string, endpoint: string): Promise<void> {
+  await requirePushCaller(csrf);
+  if (typeof endpoint === "string") await deletePushSubscription(endpoint);
+  revalidatePath("/admin/settings");
+}
+
+/** Forgets a device from the list, e.g. a phone that is no longer used. */
+export async function removePushDeviceAction(formData: FormData): Promise<void> {
+  await requireAdminMutation(formData);
+  const id = asUuid(formData.get("id"));
+  if (id) await deletePushDevice(id);
+  redirect("/settings?tab=notifications&notice=saved");
+}
+
+/** Sends a test notification to this device only. */
+export async function sendTestPushAction(csrf: string, endpoint: string): Promise<boolean> {
+  await requirePushCaller(csrf);
+  const keys = await readVapidKeys();
+  const target = (await pushTargets()).find((candidate) => candidate.endpoint === endpoint);
+  if (!keys || !target) return false;
+
+  const result = await sendPush(
+    target,
+    {
+      title: "Azalea Dent",
+      body: "Njoftimet funksionojnë në këtë pajisje.",
+      url: "/settings?tab=notifications",
+      tag: "test",
+    },
+    keys,
+    "mailto:admin@azalea-dent.org",
+  );
+  if (!result.ok && result.gone) await deletePushSubscription(endpoint);
+  return result.ok;
 }

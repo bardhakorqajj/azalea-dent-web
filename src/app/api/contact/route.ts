@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { isLocale } from "@/i18n/config";
 import { hasMessageErrors, validateMessage, type MessageRequest } from "@/lib/message";
@@ -7,6 +7,7 @@ import { isDatabaseConfigured } from "@/lib/db/client";
 import { logActivity } from "@/lib/db/repos/activity";
 import { createMessage } from "@/lib/db/repos/messages";
 import { notifyAdmin } from "@/lib/notify";
+import { notifyDevices } from "@/lib/push-notify";
 
 /**
  * Contact messages from the public website.
@@ -92,6 +93,16 @@ export async function POST(request: Request) {
     entity: "message",
     entityId: id,
   });
+
+  /* After the answer has gone back to the visitor: the clinic's phones. */
+  after(() =>
+    notifyDevices({
+      title: "Mesazh i ri",
+      body: [message.name, message.subject || message.body].filter(Boolean).join(": ").slice(0, 140),
+      url: `/messages/${id}`,
+      tag: `message-${id}`,
+    }),
+  );
 
   /* Best effort, and after the message is safely stored: an email that fails
      to send must not lose the message. */

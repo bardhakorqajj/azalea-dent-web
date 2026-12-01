@@ -639,6 +639,30 @@ export const sq = {
     notifyEmail: "Adresa për njoftime",
     notificationsHint:
       "Dërgimi i emailit kryhet nga shërbimi i konfiguruar me RESEND_API_KEY. Pa atë, njoftimet nuk dërgohen dhe paneli e thotë hapur.",
+    pushTitle: "Njoftime në telefon",
+    pushHint:
+      "Telefoni merr një njoftim sapo vjen një kërkesë e re për takim ose një mesazh. Aktivizojeni në secilën pajisje që e përdorni për panelin.",
+    pushEnable: "Aktivizo njoftimet në këtë pajisje",
+    pushDisable: "Çaktivizo në këtë pajisje",
+    pushTest: "Dërgo një njoftim provë",
+    pushTestSent: "Njoftimi provë u dërgua. Duhet të shfaqet pas pak sekondash.",
+    pushTestFailed: "Njoftimi provë nuk u dërgua. Çaktivizojini dhe aktivizojini përsëri.",
+    pushOn: "Kjo pajisje i merr njoftimet.",
+    pushOff: "Kjo pajisje nuk i merr njoftimet.",
+    pushWorking: "Duke u lidhur…",
+    pushUnsupported: "Ky shfletues nuk i mbështet njoftimet. Provoni Chrome në Android ose aplikacionin e instaluar në iPhone.",
+    pushIosInstall:
+      "Në iPhone njoftimet funksionojnë vetëm nga aplikacioni i instaluar. Shtojeni panelin në ekranin bazë (Shpërndaj → Shto në ekranin bazë), hapeni nga ikona dhe aktivizojini këtu.",
+    pushDenied:
+      "Njoftimet janë bllokuar për panelin. Lejojini te cilësimet e telefonit (ose të shfletuesit), pastaj rifreskoni këtë faqe.",
+    pushFailed: "Njoftimet nuk u aktivizuan. Provoni përsëri.",
+    pushUnavailable:
+      "Njoftimet në telefon kanë nevojë për një përditësim të databazës (0003_push_subscriptions.sql).",
+    pushDevicesTitle: "Pajisjet që marrin njoftime",
+    pushNoDevices: "Asnjë pajisje ende.",
+    pushRemove: "Hiq",
+    pushAdded: "shtuar më {date}",
+    pushLastSent: "njoftimi i fundit më {date}",
     confirmationTitle: "Mesazhi i konfirmimit",
     confirmationHint:
       "Ky është mesazhi që merr pacienti kur e konfirmoni takimin, me email, SMS ose WhatsApp. Pacienti e merr në gjuhën në të cilën ka bërë kërkesën.",

@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { isLocale, defaultLocale } from "@/i18n/config";
 import { sq } from "@/i18n/dictionaries/sq";
 import { resolveChannels, type Channel } from "@/lib/delivery";
+import { notifyDevices } from "@/lib/push-notify";
 import { isDatabaseConfigured } from "@/lib/db/client";
 import { logActivity } from "@/lib/db/repos/activity";
 import { createAppointment } from "@/lib/db/repos/appointments";
@@ -219,7 +220,24 @@ export async function POST(request: Request) {
 
   /* Recorded in the dashboard before anything is delivered, so the clinic has
      the request even if every delivery channel fails. */
-  await recordInDashboard(appointment, serviceLabel, locale);
+  const recordedId = await recordInDashboard(appointment, serviceLabel, locale);
+
+  /* The clinic's phones, once the patient has their answer. Only for a
+     request that is in the dashboard, since that is what the tap opens. */
+  if (recordedId) {
+    after(() =>
+      notifyDevices({
+        title: "Kërkesë e re për takim",
+        body: [
+          appointment.name,
+          serviceLabel,
+          `${appointment.date}${appointment.time ? ` ${appointment.time}` : ""}`,
+        ].join(" · "),
+        url: `/appointments/${recordedId}`,
+        tag: `appointment-${recordedId}`,
+      }),
+    );
+  }
 
   const channels = resolveChannels(process.env);
 
@@ -270,8 +288,8 @@ async function recordInDashboard(
   appointment: AppointmentRequest,
   serviceLabel: string,
   locale: string,
-): Promise<void> {
-  if (!isDatabaseConfigured()) return;
+): Promise<string | null> {
+  if (!isDatabaseConfigured()) return null;
 
   try {
     const service = await getServiceBySlug(appointment.service);
@@ -311,11 +329,14 @@ async function recordInDashboard(
       entityId: id,
       meta: { source: "website", locale },
     });
+
+    return id;
   } catch (error) {
     console.error(
       "Recording the appointment request in the dashboard failed; " +
         "it is still being delivered by the configured channels:",
       error,
     );
+    return null;
   }
 }
