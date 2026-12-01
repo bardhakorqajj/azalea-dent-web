@@ -40,6 +40,7 @@ import {
   saveNotificationsAction,
 } from "./actions";
 import { ConfirmationSettings } from "./ConfirmationSettings";
+import { PushCard } from "./PushCard";
 import { PasswordForm } from "./PasswordForm";
 import { signOutEverywhereAction } from "../actions";
 
@@ -367,7 +368,11 @@ export default async function SettingsPage({
         )}
 
         {tab === "notifications" && (
-          <Card>
+          <PushCard csrf={csrf} dict={dict} locale={locale} />
+        )}
+
+        {tab === "notifications" && (
+          <Card className="mt-6">
             <CardHeader
               title={dict.settings.notificationsTitle}
               hint={dict.settings.notificationsHint}

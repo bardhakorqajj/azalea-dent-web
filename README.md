@@ -305,6 +305,24 @@ dashboard shows (patient details never sit in a phone's cache); it only
 replaces the browser's error with a page saying there is no connection. The
 icons come from `scripts/generate-icons.mjs`.
 
+**Push notifications.** Each phone switches them on for itself in
+*Settings → Notifications*; a new appointment request or website message then
+notifies every phone that did, and tapping the notification opens it.
+
+- Web Push is implemented from the standards in `src/lib/push.ts` with
+  `node:crypto` alone: VAPID signing (RFC 8292) and `aes128gcm` encryption
+  (RFC 8291), checked byte for byte against the RFC's own example in
+  `tests/push.test.ts`. Push services carry the message without being able
+  to read it.
+- The VAPID key pair is created on first use and kept in the `setting` table,
+  so there are no environment variables to set. Devices are kept in
+  `push_subscription` (migration 0003); one the push service reports as gone
+  is deleted automatically.
+- Sending happens in `after()`, once the patient already has their answer, so
+  a slow push service never slows down a booking.
+- On iPhone, web push works only from the installed home-screen app
+  (iOS 16.4+), which the switch explains in Safari.
+
 ### End-to-end checks
 
 `npm run qa:dashboard` drives the real forms over HTTP the way a browser with

@@ -3,9 +3,13 @@
  *
  * Deliberately small. It caches nothing the dashboard shows: patient details
  * must never sit in a phone's cache, and a stale appointment list is worse
- * than none. Its one job today is the page shown when the phone is offline,
- * instead of the browser's own error, which in a home-screen app with no
- * address bar would leave the user with no way back.
+ * than none. It does two things:
+ *
+ *   - shows a page when the phone is offline, instead of the browser's own
+ *     error, which in a home-screen app with no address bar would leave the
+ *     user with no way back;
+ *   - shows push notifications for new bookings and messages, and opens the
+ *     right page in the dashboard when one is tapped.
  *
  * Served from /api/admin with `Service-Worker-Allowed: /` so it can control
  * the whole dashboard, for the same hostname reasons as the manifest.
@@ -40,6 +44,42 @@ const OFFLINE_PAGE = ${JSON.stringify(OFFLINE_PAGE)};
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
+/* A new booking or message, sent by lib/push-notify.ts. */
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data ? event.data.json() : {};
+  } catch (error) {
+    message = { body: event.data ? event.data.text() : "" };
+  }
+  const url = typeof message.url === "string" && message.url.startsWith("/") ? message.url : "/";
+  event.waitUntil(
+    self.registration.showNotification(message.title || "Azalea Dent", {
+      body: message.body || "",
+      tag: message.tag,
+      icon: "/api/admin/app/icon/192",
+      badge: "/api/admin/app/icon/192",
+      data: { url },
+    }),
+  );
+});
+
+/* Opens the page the notification is about, in the app if it is open. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+          return client.focus().then((focused) => (focused && "navigate" in focused ? focused.navigate(url) : focused));
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});
 
 /* Page loads only. Everything else goes to the network untouched. */
 self.addEventListener("fetch", (event) => {

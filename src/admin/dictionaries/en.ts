@@ -633,6 +633,30 @@ export const en: AdminDictionary = {
     notifyEmail: "Address for notifications",
     notificationsHint:
       "Email is sent by the service configured with RESEND_API_KEY. Without it, notifications are not sent and the dashboard says so plainly.",
+    pushTitle: "Phone notifications",
+    pushHint:
+      "The phone gets a notification as soon as a new appointment request or message arrives. Switch it on on each device you use for the dashboard.",
+    pushEnable: "Turn on notifications on this device",
+    pushDisable: "Turn off on this device",
+    pushTest: "Send a test notification",
+    pushTestSent: "The test notification was sent. It should appear within a few seconds.",
+    pushTestFailed: "The test notification was not sent. Turn notifications off and on again.",
+    pushOn: "This device receives notifications.",
+    pushOff: "This device does not receive notifications.",
+    pushWorking: "Connecting…",
+    pushUnsupported: "This browser does not support notifications. Try Chrome on Android, or the installed app on iPhone.",
+    pushIosInstall:
+      "On iPhone, notifications only work from the installed app. Add the dashboard to the home screen (Share → Add to Home Screen), open it from the icon, and turn them on here.",
+    pushDenied:
+      "Notifications are blocked for the dashboard. Allow them in the phone's (or browser's) settings, then reload this page.",
+    pushFailed: "Notifications could not be turned on. Try again.",
+    pushUnavailable:
+      "Phone notifications need a database update (0003_push_subscriptions.sql).",
+    pushDevicesTitle: "Devices receiving notifications",
+    pushNoDevices: "No devices yet.",
+    pushRemove: "Remove",
+    pushAdded: "added {date}",
+    pushLastSent: "last notification {date}",
     confirmationTitle: "Confirmation message",
     confirmationHint:
       "This is the message a patient receives when you confirm their appointment, by email, SMS or WhatsApp. They receive it in the language they booked in.",
