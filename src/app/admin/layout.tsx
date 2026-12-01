@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 
 import { getAdminLocale } from "@/admin/locale";
+import { AppRegistration } from "@/components/admin/AppRegistration";
 import { htmlLang } from "@/i18n/config";
 import "@/styles/admin.css";
 
@@ -49,6 +50,11 @@ export const metadata: Metadata = {
     template: "%s | Azalea Dent",
   },
   robots: { index: false, follow: false, nocache: true },
+  /* The dashboard as an app on a phone's home screen. All three are served
+     under /api/admin; see the manifest route for why. */
+  manifest: "/api/admin/app/manifest",
+  icons: { apple: "/api/admin/app/icon/180" },
+  appleWebApp: { capable: true, title: "Azalea Paneli", statusBarStyle: "default" },
 };
 
 /** Sets the theme before first paint, as on the public site. */
@@ -87,7 +93,10 @@ export default async function AdminRootLayout({
         {/* Static string, not user input. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {children}
+        <AppRegistration />
+      </body>
     </html>
   );
 }

@@ -10,6 +10,7 @@ import {
   formatTime,
 } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
+import { InstallAppPrompt } from "@/components/admin/InstallAppPrompt";
 import { BarChart, DonutChart, RankedBars, type Point } from "@/components/admin/Charts";
 import { IconCalendar, IconPlus } from "@/components/admin/Icons";
 import {
@@ -140,6 +141,8 @@ export default async function DashboardPage() {
           </>
         }
       />
+
+      <InstallAppPrompt labels={dict.install} />
 
       {/* --- The numbers ------------------------------------------------- */}
       <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

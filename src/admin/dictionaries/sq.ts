@@ -693,6 +693,15 @@ export const sq = {
     migrationsApplied: "{count} migrime të aplikuara",
   },
 
+  install: {
+    title: "Instaloni panelin si aplikacion",
+    body: "Hapet me një prekje nga ekrani bazë, në ekran të plotë, pa shiritin e shfletuesit.",
+    iosSteps:
+      "Në Safari prekni butonin Shpërndaj (katrori me shigjetë lart), pastaj „Shto në ekranin bazë” (Add to Home Screen).",
+    install: "Instalo",
+    dismiss: "Mos e shfaq më",
+  },
+
   notifications: {
     title: "Njoftimet",
     empty: "Nuk ka njoftime të re.",
