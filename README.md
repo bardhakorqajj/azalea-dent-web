@@ -291,6 +291,20 @@ true, so:
   `check` constraint in the schema, so no code path can get around it.
 - **Empty sections** say they are empty. There is no seeded demo data.
 
+### On a phone
+
+The dashboard installs as an app: its own icon on the home screen, opening
+full screen without the browser bar. Android and desktop Chrome offer an
+**Install** button on the dashboard's home page; on an iPhone the same card
+explains Safari's *Share → Add to Home Screen*.
+
+The manifest, the icons and the service worker are served under
+`/api/admin/app/`, because paths with a dot skip `proxy.ts` and `/api/admin`
+answers only on the dashboard's host. The service worker caches nothing the
+dashboard shows (patient details never sit in a phone's cache); it only
+replaces the browser's error with a page saying there is no connection. The
+icons come from `scripts/generate-icons.mjs`.
+
 ### End-to-end checks
 
 `npm run qa:dashboard` drives the real forms over HTTP the way a browser with

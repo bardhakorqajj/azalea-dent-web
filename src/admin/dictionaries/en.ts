@@ -687,6 +687,15 @@ export const en: AdminDictionary = {
     migrationsApplied: "{count} migrations applied",
   },
 
+  install: {
+    title: "Install the dashboard as an app",
+    body: "It opens with one tap from the home screen, full screen, without the browser bar.",
+    iosSteps:
+      "In Safari, tap the Share button (the square with an arrow pointing up), then “Add to Home Screen”.",
+    install: "Install",
+    dismiss: "Don't show again",
+  },
+
   notifications: {
     title: "Notifications",
     empty: "Nothing new.",
