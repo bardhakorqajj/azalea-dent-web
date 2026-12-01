@@ -14,6 +14,7 @@ import {
 import { getAdminContext } from "@/admin/locale";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { IconCheck, IconClose, IconExternal, IconTrash } from "@/components/admin/Icons";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Toast } from "@/components/admin/Toast";
 import {
   Badge,
@@ -393,10 +394,12 @@ function StatusButton({
       <input type="hidden" name="csrf" value={csrf} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="status" value={status} />
-      <button type="submit" className={buttonClass(tone, "sm", "w-full")}>
+      {/* Greys out from the first tap until the page has updated, so a slow
+          confirmation (it may be sending an email) cannot be pressed twice. */}
+      <SubmitButton tone={tone} size="sm" className="w-full" pendingLabel={`${label}…`}>
         {icon}
         {label}
-      </button>
+      </SubmitButton>
       {children}
     </form>
   );

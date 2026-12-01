@@ -276,14 +276,24 @@ export async function updateAppointment(
   );
 }
 
+/**
+ * Moves an appointment to a status, and says whether it actually moved.
+ *
+ * The check and the change are one statement, so two presses of "Confirm"
+ * arriving together cannot both see a pending appointment: exactly one of
+ * them changes it and gets `true`, and only that one sends the patient a
+ * confirmation.
+ */
 export async function setAppointmentStatus(
   id: string,
   status: AppointmentStatus,
-): Promise<void> {
-  await execute(
-    "update appointment set status = $2, updated_at = now() where id = $1",
+): Promise<boolean> {
+  const changed = await execute(
+    `update appointment set status = $2, updated_at = now()
+      where id = $1 and status is distinct from $2`,
     [id, status],
   );
+  return changed > 0;
 }
 
 /** Links a request that arrived without one to a patient record. */

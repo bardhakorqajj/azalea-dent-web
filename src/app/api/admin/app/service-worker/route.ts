@@ -7,7 +7,7 @@
  *
  *   - shows a page when the phone is offline, instead of the browser's own
  *     error, which in a home-screen app with no address bar would leave the
- *     user with no way back;
+ *     user with no way back; online, it leaves page loads entirely alone;
  *   - shows push notifications for new bookings and messages, and opens the
  *     right page in the dashboard when one is tapped.
  *
@@ -65,29 +65,50 @@ self.addEventListener("push", (event) => {
   );
 });
 
-/* Opens the page the notification is about, in the app if it is open. */
+/*
+ * Opens the page the notification is about.
+ *
+ * If the app is already open, it is brought forward and told where to go by
+ * message, and navigates itself (see AppRegistration). WindowClient.navigate
+ * would be shorter, but Safari does not implement it and Chrome refuses it
+ * for a window this worker does not control, and either way the tap did
+ * nothing. With no window open, the app is opened at that page.
+ */
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin);
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      for (const client of windows) {
-        if (new URL(client.url).origin === self.location.origin && "focus" in client) {
-          return client.focus().then((focused) => (focused && "navigate" in focused ? focused.navigate(url) : focused));
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) {
+        open.postMessage({ type: "open", url: url.pathname + url.search });
+        try {
+          await open.focus();
+        } catch (error) {
+          /* Focus can be refused; the message has already been sent. */
         }
+        return;
       }
-      return self.clients.openWindow(url);
-    }),
+      await self.clients.openWindow(url.href);
+    })(),
   );
 });
 
-/* Page loads only. Everything else goes to the network untouched. */
+/*
+ * The offline page, and nothing else.
+ *
+ * Online, the worker stays out of the way entirely: it does not answer page
+ * loads, so the browser makes them itself. Answering them through the worker
+ * looked harmless but is not on iPhones, where a page load that ends in a
+ * redirect (every form in the dashboard does) fails when the worker passes it
+ * back, and the tap appears to do nothing.
+ */
 self.addEventListener("fetch", (event) => {
-  if (event.request.mode !== "navigate") return;
+  if (event.request.mode !== "navigate" || event.request.method !== "GET") return;
+  if (self.navigator.onLine !== false) return;
   event.respondWith(
-    fetch(event.request).catch(
-      () => new Response(OFFLINE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } }),
-    ),
+    new Response(OFFLINE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } }),
   );
 });
 `;
