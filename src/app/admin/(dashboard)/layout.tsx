@@ -1,4 +1,5 @@
 import { getAdminContext } from "@/admin/locale";
+import { NavigationPending } from "@/components/admin/NavigationPending";
 import { Sidebar, type NavCounts } from "@/components/admin/Sidebar";
 import { Topbar } from "@/components/admin/Topbar";
 import { Callout } from "@/components/admin/Ui";
@@ -27,6 +28,8 @@ import { databaseStatus } from "@/lib/db/status";
  * has no session and may have no database, ever producing a cached page of it.
  */
 export const dynamic = "force-dynamic";
+
+import DashboardLoading from "./loading";
 
 export default async function DashboardLayout({
   children,
@@ -112,7 +115,7 @@ export default async function DashboardLayout({
             </Callout>
           )}
 
-          {children}
+          <NavigationPending fallback={<DashboardLoading />}>{children}</NavigationPending>
         </main>
       </div>
     </div>

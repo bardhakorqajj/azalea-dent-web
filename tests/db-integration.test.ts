@@ -462,6 +462,19 @@ describeDb("appointments", () => {
     expect(await repos.appointments.pendingAppointmentCount()).toBe(1);
   });
 
+  it("reports a status change only once, however many times it is asked", async () => {
+    const id = await repos.appointments.createAppointment(appointmentInput());
+    /* Three presses of "Confirm" arriving together: one changes it. */
+    const results = await Promise.all([
+      repos.appointments.setAppointmentStatus(id, "confirmed"),
+      repos.appointments.setAppointmentStatus(id, "confirmed"),
+      repos.appointments.setAppointmentStatus(id, "confirmed"),
+    ]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+    expect(await repos.appointments.setAppointmentStatus(id, "confirmed")).toBe(false);
+    expect(await repos.appointments.setAppointmentStatus(id, "completed")).toBe(true);
+  });
+
   it("moves status without touching anything else", async () => {
     const id = await repos.appointments.createAppointment(appointmentInput());
     await repos.appointments.setAppointmentStatus(id, "confirmed");

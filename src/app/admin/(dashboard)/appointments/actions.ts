@@ -178,9 +178,11 @@ export async function setAppointmentStatusAction(formData: FormData): Promise<vo
   if (!id || !status) return;
 
   const before = await getAppointment(id);
-  await setAppointmentStatus(id, status);
+  /* False when it already had this status: a second press of the same
+     button, which must not log or send anything a second time. */
+  const changed = await setAppointmentStatus(id, status);
 
-  if (before && before.status !== status) {
+  if (before && changed) {
     await logActivity({
       kind: "appointment.status_changed",
       summary: `${before.patient_name}: ${before.status} → ${status}`,
@@ -192,7 +194,7 @@ export async function setAppointmentStatusAction(formData: FormData): Promise<vo
   /* Confirming offers to tell the patient, ticked by default. Every other
      status change is silent: there is no cancellation or reminder message. */
   let notice = "saved";
-  if (before && status === "confirmed" && formData.get("notify") === "on") {
+  if (before && changed && status === "confirmed" && formData.get("notify") === "on") {
     notice = await deliverConfirmation({ ...before, status }, editedText(formData));
   }
 

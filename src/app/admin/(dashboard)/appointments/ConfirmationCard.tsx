@@ -1,7 +1,8 @@
 import { formatDateTime } from "@/admin/format";
 import type { AdminDictionary, AdminLocale } from "@/admin/get-dictionary";
 import { IconCheck, IconMessages } from "@/components/admin/Icons";
-import { Callout, Card, CardBody, CardHeader, buttonClass } from "@/components/admin/Ui";
+import { SubmitButton } from "@/components/admin/SubmitButton";
+import { Callout, Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import { localeNames } from "@/i18n/config";
 import type { ConfirmationMessage } from "@/lib/confirmation";
 import type { AppointmentConfirmation } from "@/lib/db/repos/appointments";
@@ -134,10 +135,14 @@ export function ConfirmationCard({
               <form id={SEND_FORM_ID} action={sendConfirmationAction}>
                 <input type="hidden" name="csrf" value={csrf} />
                 <input type="hidden" name="id" value={appointmentId} />
-                <button type="submit" className={buttonClass(sent && !moved ? "secondary" : "primary", "sm")}>
+                <SubmitButton
+                  tone={sent && !moved ? "secondary" : "primary"}
+                  size="sm"
+                  pendingLabel={`${(sent ? t.sendAgain : t.send).replace("{channels}", channelList(autoChannels, t))}…`}
+                >
                   <IconMessages className="h-4 w-4" />
                   {(sent ? t.sendAgain : t.send).replace("{channels}", channelList(autoChannels, t))}
-                </button>
+                </SubmitButton>
               </form>
             )}
 
@@ -145,10 +150,10 @@ export function ConfirmationCard({
               <form action={markConfirmationWhatsappAction}>
                 <input type="hidden" name="csrf" value={csrf} />
                 <input type="hidden" name="id" value={appointmentId} />
-                <button type="submit" className={buttonClass("quiet", "sm")}>
+                <SubmitButton tone="quiet" size="sm" pendingLabel={`${t.markWhatsapp}…`}>
                   <IconCheck className="h-4 w-4" />
                   {t.markWhatsapp}
-                </button>
+                </SubmitButton>
               </form>
             )}
           </div>
