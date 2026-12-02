@@ -60,6 +60,14 @@
     border-color: color-mix(in oklab, var(--color-bone-100) 12%, transparent);
   }
 
+  /* The lines between a list's items (`divide-y`) are borders on the items,
+     not on the list, so without this they fall back to the text colour and
+     read as heavy black rules. Zero specificity, so any item that sets its
+     own border colour still wins. */
+  :where(.admin-divide) > * {
+    border-color: inherit;
+  }
+
   /* --- Form controls ---------------------------------------------------- */
 
   /* One rule for every text-like control, so an input, a select and a
