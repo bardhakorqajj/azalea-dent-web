@@ -104,7 +104,10 @@ export function NotificationsMenu({
         <div
           role="dialog"
           aria-label={labels.title}
-          className="admin-card absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden shadow-xl"
+          /* On a phone the bell is not at the screen's edge, so a panel
+             anchored to it ran off the left side. There it spans the screen
+             under the top bar instead; from `sm` up it hangs from the bell. */
+          className="admin-card fixed inset-x-3 top-[4.25rem] z-40 overflow-hidden shadow-xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[22rem]"
         >
           <div className="admin-divide flex items-center justify-between gap-2 border-b px-4 py-2.5">
             <p className="text-[0.875rem] font-medium text-ink-900 dark:text-bone-50">
