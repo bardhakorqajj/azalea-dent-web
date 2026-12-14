@@ -91,6 +91,9 @@ export const de: Dictionary = {
     title: "Preise für Zahnbehandlungen",
     lead: "Was eine Behandlung bei Azalea Dent in Prishtina kostet, nach derselben Preisliste, die in der Praxis aushängt.",
     note: "Alle Preise in Euro. Der endgültige Behandlungsplan und seine Kosten werden nach einer Untersuchung in der Praxis festgelegt.",
+    searchLabel: "Behandlung suchen",
+    searchPlaceholder: "z. B. Füllung, Krone, Reinigung",
+    noResults: "Keine Behandlung passt zu Ihrer Suche.",
     ctaTitle: "Sie finden die gesuchte Behandlung nicht?",
     ctaBody:
       "Rufen Sie uns an oder schreiben Sie uns, und wir sagen Ihnen genau, was die Behandlung umfasst und was sie kostet.",

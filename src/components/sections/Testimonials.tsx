@@ -34,7 +34,7 @@ export function Testimonials({
           />
         </Reveal>
 
-        <ul className="mt-14 grid gap-8 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-8 lg:grid-cols-3">
           {reviews.map((testimonial, index) => (
             /* Keyed by position as well as name: two patients can share one. */
             <li key={`${testimonial.author}-${index}`}>

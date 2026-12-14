@@ -82,7 +82,7 @@ export default async function AboutPage({
               </Reveal>
 
               <Reveal delay={80}>
-                <h2 className="mt-14 font-display text-[1.75rem] text-ink-900 sm:text-[2.1rem] dark:text-bone-50">
+                <h2 className="mt-10 font-display text-[1.75rem] text-ink-900 sm:text-[2.1rem] dark:text-bone-50">
                   {dict.about.approachTitle}
                 </h2>
                 <div className="mt-7 space-y-5 text-[1.0625rem] leading-relaxed text-ink-700 dark:text-bone-200">
@@ -93,7 +93,7 @@ export default async function AboutPage({
               </Reveal>
 
               <Reveal delay={120}>
-                <h2 className="mt-14 eyebrow text-ink-500 dark:text-bone-300">
+                <h2 className="mt-10 eyebrow text-ink-500 dark:text-bone-300">
                   {dict.about.servicesTitle}
                 </h2>
                 <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">

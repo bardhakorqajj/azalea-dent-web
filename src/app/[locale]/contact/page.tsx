@@ -87,7 +87,7 @@ export default async function ContactPage({
                   It goes to the clinic's dashboard inbox, where the booking
                   form's requests do not: those are delivered by email and text
                   because they need answering the same day. */}
-              <div className="mt-16 border-t border-ink-900/12 pt-12 dark:border-bone-100/12">
+              <div className="mt-12 border-t border-ink-900/12 pt-12 dark:border-bone-100/12">
                 <h2 className="font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
                   {dict.message.title}
                 </h2>

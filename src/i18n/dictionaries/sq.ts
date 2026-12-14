@@ -86,6 +86,9 @@ export const sq = {
     title: "Çmimet e trajtimeve dentare",
     lead: "Çmimet e shërbimeve stomatologjike në Azalea Dent, Prishtinë, sipas listës që gjendet edhe në klinikë.",
     note: "Çmimet janë në euro. Plani përfundimtar i trajtimit dhe kostoja e tij përcaktohen pas ekzaminimit në klinikë.",
+    searchLabel: "Kërko trajtimin",
+    searchPlaceholder: "p.sh. mbushje, kurorë, pastrim",
+    noResults: "Asnjë trajtim nuk përputhet me kërkimin.",
     ctaTitle: "Nuk e gjeni shërbimin që kërkoni?",
     ctaBody:
       "Na telefononi ose na shkruani dhe ju themi saktësisht se çfarë përfshin trajtimi dhe sa kushton.",

@@ -31,7 +31,7 @@ export function WhyUs({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           />
         </div>
 
-        <div className="flex items-center px-6 py-16 sm:px-10 lg:order-1 lg:px-16 lg:py-24 xl:px-24">
+        <div className="flex items-center px-6 py-12 sm:px-10 lg:order-1 lg:px-16 lg:py-16 xl:px-24">
           <div className="w-full">
             <Reveal>
               <SectionHeading

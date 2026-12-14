@@ -24,7 +24,7 @@ export function PageHeader({
   breadcrumbs?: Crumb[];
 }) {
   return (
-    <div className="border-b border-ink-900/8 bg-bone-100 pt-32 pb-16 sm:pt-40 sm:pb-20 lg:pt-48 lg:pb-24 dark:border-bone-100/10 dark:bg-ink-900">
+    <div className="border-b border-ink-900/8 bg-bone-100 pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14 dark:border-bone-100/10 dark:bg-ink-900">
       <Container>
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav aria-label="Breadcrumb" className="mb-8">

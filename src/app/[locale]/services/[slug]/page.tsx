@@ -145,7 +145,7 @@ export default async function ServicePage({
               </Reveal>
 
               <Reveal delay={80}>
-                <h2 className="mt-14 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
+                <h2 className="mt-10 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
                   {dict.services.stepsTitle}
                 </h2>
                 <ol className="mt-8 border-t border-ink-900/12 dark:border-bone-100/12">
@@ -173,7 +173,7 @@ export default async function ServicePage({
                 </ol>
                 {priceGroup && (
                   <>
-                    <h2 className="mt-14 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
+                    <h2 className="mt-10 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
                       {dict.prices.title}
                     </h2>
                     <div className="mt-8 border-t border-ink-900/12 dark:border-bone-100/12">

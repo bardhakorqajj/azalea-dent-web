@@ -20,9 +20,9 @@ const surfaces = {
 
 const spacings = {
   none: "",
-  tight: "py-14 sm:py-16",
-  default: "py-20 sm:py-24 lg:py-32",
-  loose: "py-24 sm:py-32 lg:py-44",
+  tight: "py-10 sm:py-12",
+  default: "py-14 sm:py-16 lg:py-20",
+  loose: "py-16 sm:py-20 lg:py-28",
 };
 
 export function Section({
