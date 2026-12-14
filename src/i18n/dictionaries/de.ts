@@ -318,7 +318,7 @@ export const de: Dictionary = {
 
   implants: {
     eyebrow: "Zahnimplantate",
-    title: "Zahnimplantate in Prishtina",
+    title: "Zahnimplantate",
     lead: "Ein Implantat ersetzt die Wurzel eines fehlenden Zahns, und darauf wird die Krone gesetzt. Die Behandlung erfolgt in Etappen und wird vorab mit Untersuchung und Bildgebung geplant.",
 
     whatTitle: "Was ein Zahnimplantat ist",
