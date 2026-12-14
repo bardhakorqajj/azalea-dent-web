@@ -151,6 +151,11 @@ export const clinic = {
     {
       name: "Dr. Spec. Arbëreshë Korçaj",
       role: { sq: "Mjeke specialiste", en: "Specialist dentist", de: "Fachzahnärztin" },
+      bio: {
+        sq: "Dr. Spec. Arbëreshë Korçaj ka përfunduar Fakultetin e Mjekësisë, dega e Stomatologjisë, në Universitetin e Prishtinës „Hasan Prishtina“, dhe është specializuar në kirurgji orale. Aktualisht është kandidate për doktoraturë (PhD). Ka rreth shtatë vjet përvojë pune në stomatologji.",
+        en: "Dr. Spec. Arbëreshë Korçaj graduated in Dentistry from the Faculty of Medicine at the University of Prishtina “Hasan Prishtina” and specialised in oral surgery. She is currently a PhD candidate and has around seven years of experience in dentistry.",
+        de: "Dr. Spec. Arbëreshë Korçaj hat Zahnmedizin an der Medizinischen Fakultät der Universität Prishtina „Hasan Prishtina“ studiert und sich auf Oralchirurgie spezialisiert. Derzeit ist sie Doktorandin (PhD) und verfügt über rund sieben Jahre Berufserfahrung in der Zahnmedizin.",
+      },
     },
   ] as TeamMember[],
 
