@@ -394,6 +394,15 @@ export const de: Dictionary = {
       "Kommen Sie zu einer Beratung: Wir sehen uns Ihren Fall an, sagen Ihnen, ob ein Implantat möglich ist, und Sie gehen mit einem klaren Plan zu Etappen und Kosten.",
   },
 
+  /** Shared headings for the treatment landing pages (content/landing-pages.ts). */
+  landing: {
+    stagesTitle: "Ablauf",
+    goodToKnowTitle: "Gut zu wissen",
+    relatedTitle: "Weiterlesen",
+    /** Above the links from an area of treatment to its landing pages. */
+    linksTitle: "Mehr zu diesen Behandlungen",
+  },
+
   contact: {
     eyebrow: "Kontakt",
     title: "Kontakt zur Zahnarztpraxis",

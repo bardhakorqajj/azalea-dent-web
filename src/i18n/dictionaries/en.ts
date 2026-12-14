@@ -390,6 +390,15 @@ export const en: Dictionary = {
       "Come in for a consultation: we will look at your case, tell you whether an implant is possible, and you leave with a clear plan of stages and costs.",
   },
 
+  /** Shared headings for the treatment landing pages (content/landing-pages.ts). */
+  landing: {
+    stagesTitle: "How it is done",
+    goodToKnowTitle: "Good to know",
+    relatedTitle: "Read more",
+    /** Above the links from an area of treatment to its landing pages. */
+    linksTitle: "More on these treatments",
+  },
+
   contact: {
     eyebrow: "Contact",
     title: "Contact the dental clinic",
