@@ -105,6 +105,12 @@ export async function generateMetadata({
     creator: clinic.name,
     publisher: clinic.name,
     category: "Dentistry",
+    /* Google Search Console ownership check. Renders
+       <meta name="google-site-verification"> on every page; keep it, or the
+       Search Console property loses its verification. */
+    verification: {
+      google: "EFysNg2rkqQ15uYFtAmGqF-HaSVMKti6bxMyhezP8GE",
+    },
     alternates: {
       canonical: path(locale),
       languages: languageAlternates(),
