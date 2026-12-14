@@ -46,7 +46,7 @@ function Portrait({ member, sizes }: { member: PublicTeamMember; sizes: string }
   );
 }
 
-function Details({ member, locale }: { member: PublicTeamMember; locale: Locale }) {
+function NameAndRole({ member, locale }: { member: PublicTeamMember; locale: Locale }) {
   return (
     <>
       <h3 className="text-[1.4rem] leading-snug text-ink-900 dark:text-bone-50">
@@ -55,19 +55,13 @@ function Details({ member, locale }: { member: PublicTeamMember; locale: Locale 
       <p className="eyebrow mt-2.5 text-gold-700 dark:text-gold-400">
         {member.role[locale]}
       </p>
-      {member.bio && (
-        <p className="mx-auto mt-4 max-w-md text-[0.98rem] leading-relaxed text-ink-600 dark:text-bone-300">
-          {member.bio[locale]}
-        </p>
-      )}
     </>
   );
 }
 
 /**
  * Renders nothing until real team members are added in `content/clinic.ts`.
- * Each card caps its width, so a single dentist reads as a deliberate card
- * rather than being stretched across a three-column grid.
+ * Each dentist is one row: portrait and name on the left, bio on the right.
  */
 export function Team({
   locale,
@@ -92,19 +86,27 @@ export function Team({
           />
         </Reveal>
 
-        {/* Centred row, so one dentist sits in the middle rather than
-            at the left edge of a grid. */}
-        <ul className="mt-12 flex flex-wrap justify-center gap-x-12 gap-y-14 lg:mt-12">
+        {/* One row per dentist: portrait, name and role on the left, the bio
+            beside them. Stacks on a phone. */}
+        <ul className="mt-12 max-w-5xl space-y-14">
           {members.map((member, index) => (
-            /* Capped width so a single dentist is not stretched across the grid. */
-            <li key={member.name} className="w-full max-w-[17rem] text-center">
+            <li key={member.name}>
               <Reveal delay={Math.min(index * 70, 240)}>
-                <Portrait
-                  member={member}
-                  sizes="(min-width: 1024px) 17rem, (min-width: 640px) 45vw, 100vw"
-                />
-                <div className="mt-6">
-                  <Details member={member} locale={locale} />
+                <div className="grid items-center gap-8 sm:grid-cols-[15rem_1fr] sm:gap-12">
+                  <div className="mx-auto w-full max-w-[15rem] text-center sm:mx-0">
+                    <Portrait
+                      member={member}
+                      sizes="(min-width: 640px) 15rem, 100vw"
+                    />
+                    <div className="mt-6">
+                      <NameAndRole member={member} locale={locale} />
+                    </div>
+                  </div>
+                  {member.bio && (
+                    <p className="text-center text-[1.0625rem] leading-relaxed text-ink-600 sm:border-l sm:border-gold-500/50 sm:pl-10 sm:text-left dark:text-bone-300 dark:sm:border-gold-400/40">
+                      {member.bio[locale]}
+                    </p>
+                  )}
                 </div>
               </Reveal>
             </li>
