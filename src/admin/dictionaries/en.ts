@@ -189,6 +189,7 @@ export const en: AdminDictionary = {
     slotAfternoon: "Afternoon",
     slotEvening: "Evening",
     patientNotes: "What the patient wrote",
+    referral: "How they found us",
     internalNotes: "Internal notes",
     internalNotesHint: "Only visible here — never sent to the patient.",
     source: "Source",
@@ -570,6 +571,10 @@ export const en: AdminDictionary = {
     messagesReceived: "Messages received",
     requestsByService: "Requests by service",
     requestsBySource: "Requests by source",
+    requestsByReferral: "How patients found us",
+    referralSkipped: "No answer",
+    referralUnavailable:
+      "Answers are stored once the database is updated (npm run db:migrate). Until then they are in the request email.",
     conversionsTitle: "Contacts",
     completionRate: "Appointments completed",
     noShowRate: "No-shows",

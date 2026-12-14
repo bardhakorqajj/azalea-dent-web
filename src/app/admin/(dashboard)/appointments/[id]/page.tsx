@@ -31,7 +31,13 @@ import { telHref } from "@/content/clinic";
 import { readCsrfToken } from "@/lib/admin/session";
 import { confirmationForAppointment, confirmationTarget } from "@/lib/appointment-confirmation";
 import { availableChannels, patientE164 } from "@/lib/confirmation";
-import { getAppointment, getAppointmentConfirmation } from "@/lib/db/repos/appointments";
+import {
+  getAppointment,
+  getAppointmentConfirmation,
+  getAppointmentReferral,
+} from "@/lib/db/repos/appointments";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { isReferral } from "@/lib/referral";
 import { serviceOptions } from "@/lib/db/repos/services";
 import { teamOptions } from "@/lib/db/repos/team";
 import { asUuid } from "@/lib/db/sql";
@@ -70,13 +76,19 @@ export default async function AppointmentPage({
 
   const { dict, locale } = await getAdminContext();
 
-  const [appointment, services, team, csrfToken, confirmationRecord] = await Promise.all([
-    getAppointment(id),
-    serviceOptions(),
-    teamOptions(),
-    readCsrfToken(),
-    getAppointmentConfirmation(id),
-  ]);
+  const [appointment, services, team, csrfToken, confirmationRecord, referral] =
+    await Promise.all([
+      getAppointment(id),
+      serviceOptions(),
+      teamOptions(),
+      readCsrfToken(),
+      getAppointmentConfirmation(id),
+      getAppointmentReferral(id),
+    ]);
+  /* The answer labels are the website's own, in the dashboard's language. */
+  const referralLabel = isReferral(referral)
+    ? getDictionary(locale).appointment.form.referralOptions[referral]
+    : null;
 
   if (!appointment) notFound();
 
@@ -184,6 +196,9 @@ export default async function AppointmentPage({
                 <FieldValue label={dict.appointments.source}>
                   {appointmentSourceLabel(appointment.source, dict)}
                 </FieldValue>
+                {referralLabel && (
+                  <FieldValue label={dict.appointments.referral}>{referralLabel}</FieldValue>
+                )}
                 <FieldValue label={dict.appointments.created}>
                   {formatDateTime(appointment.created_at, locale)}
                 </FieldValue>

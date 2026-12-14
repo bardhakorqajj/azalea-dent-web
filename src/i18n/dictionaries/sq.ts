@@ -266,6 +266,17 @@ export const sq = {
       time: "Ora e preferuar",
       message: "Mesazh (opsionale)",
       messagePlaceholder: "Përshkruani shkurt arsyen e vizitës.",
+      /** Optional; keys from src/lib/referral.ts. */
+      referral: "Si na gjetët?",
+      referralPlaceholder: "Zgjidhni (opsionale)",
+      referralOptions: {
+        google: "Google / Google Maps",
+        instagram: "Instagram",
+        facebook: "Facebook",
+        recommendation: "Rekomandim nga dikush",
+        passing_by: "Kalova pranë klinikës",
+        other: "Tjetër",
+      },
       consent:
         "Pranoj që të dhënat e mia të përdoren vetëm për t'u kontaktuar në lidhje me këtë kërkesë.",
       submit: "Dërgo kërkesën",

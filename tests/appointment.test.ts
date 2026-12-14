@@ -12,6 +12,10 @@ import {
   validateAppointment,
   type AppointmentRequest,
 } from "@/lib/appointment";
+import { de as deDict } from "@/i18n/dictionaries/de";
+import { en as enDict } from "@/i18n/dictionaries/en";
+import { sq as sqDict } from "@/i18n/dictionaries/sq";
+import { REFERRAL_OPTIONS, isReferral } from "@/lib/referral";
 
 const TODAY = new Date("2026-06-15T10:00:00Z");
 
@@ -174,5 +178,26 @@ describe("formatRequest", () => {
     expect(summary).toContain("Email: arta@example.com");
     expect(summary).toContain("Time: 15:30");
     expect(summary).toContain("Message: Dhimbje dhëmbi");
+  });
+});
+
+describe("referral (Si na gjetët?)", () => {
+  it("is optional: a request without it is valid", () => {
+    expect(hasErrors(validateAppointment(valid({ referral: "" }), TODAY))).toBe(false);
+  });
+
+  it("never blocks a booking, whatever it holds", () => {
+    expect(hasErrors(validateAppointment(valid({ referral: "nonsense" }), TODAY))).toBe(false);
+  });
+
+  it("offers only answers every language has a label for", () => {
+    for (const dictionary of [sqDict, enDict, deDict]) {
+      for (const option of REFERRAL_OPTIONS) {
+        expect(dictionary.appointment.form.referralOptions[option].trim()).not.toBe("");
+      }
+    }
+    expect(isReferral("instagram")).toBe(true);
+    expect(isReferral("Instagram")).toBe(false);
+    expect(isReferral(undefined)).toBe(false);
   });
 });

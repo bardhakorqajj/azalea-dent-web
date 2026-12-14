@@ -19,6 +19,7 @@ import {
 } from "@/components/admin/Ui";
 import {
   appointmentCounts,
+  requestsByReferral,
   requestsBySource,
   requestsByService,
   requestsPerDay,
@@ -26,6 +27,8 @@ import {
 import { messagesPerDay } from "@/lib/db/repos/messages";
 import { databaseReady } from "@/lib/db/status";
 import { text } from "@/lib/db/types";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { isReferral } from "@/lib/referral";
 
 export const metadata: Metadata = { title: "Analitika" };
 
@@ -69,11 +72,12 @@ export default async function AnalyticsPage({
   ];
   const days = periods.find((period) => String(period.days) === params.days)?.days ?? 30;
 
-  const [requests, messages, byService, bySource, counts] = await Promise.all([
+  const [requests, messages, byService, bySource, byReferral, counts] = await Promise.all([
     requestsPerDay(days),
     messagesPerDay(days),
     requestsByService(8, days),
     requestsBySource(days),
+    requestsByReferral(days),
     appointmentCounts(),
   ]);
 
@@ -106,6 +110,17 @@ export default async function AnalyticsPage({
     label: appointmentSourceLabel(entry.source, dict),
     value: entry.count,
   }));
+
+  /* "Si na gjetët?" answers on website requests, labelled as the form shows
+     them. Null while migration 0004 is not applied. */
+  const referralOptions = getDictionary(locale).appointment.form.referralOptions;
+  const referralPoints: Point[] | null =
+    byReferral?.map((entry) => ({
+      label: isReferral(entry.referral)
+        ? referralOptions[entry.referral]
+        : dict.analytics.referralSkipped,
+      value: entry.count,
+    })) ?? null;
 
   const decided =
     counts.byStatus.completed + counts.byStatus.cancelled + counts.byStatus.no_show;
@@ -202,7 +217,21 @@ export default async function AnalyticsPage({
             </CardBody>
           </Card>
 
-          <Card className="lg:col-span-2">
+          <Card>
+            <CardHeader title={dict.analytics.requestsByReferral} />
+            <CardBody>
+              {referralPoints ? (
+                <RankedBars data={referralPoints} emptyLabel={dict.analytics.emptySeries} />
+              ) : (
+                <p className="text-[0.9rem] leading-relaxed opacity-70">
+                  {dict.analytics.referralUnavailable}
+                </p>
+              )}
+            </CardBody>
+          </Card>
+
+          {/* Paired with the referral card, so the grid stays two by two. */}
+          <Card>
             <CardHeader title={dict.analytics.conversionsTitle} />
             <CardBody>
               <DonutChart

@@ -574,3 +574,62 @@ export async function recordAppointmentConfirmation(
     throw error;
   }
 }
+
+// === "Si na gjetët?" ======================================================
+
+/*
+ * The referral column comes from migration 0004. Like the confirmation
+ * columns, it is read and written on its own and a missing column is caught,
+ * so a deployment that reaches the site before the migration has run still
+ * takes every booking: the answer is then only in the request email.
+ */
+
+/** Stores the patient's answer. False when the column does not exist yet. */
+export async function recordAppointmentReferral(id: string, referral: string): Promise<boolean> {
+  try {
+    await execute(`update appointment set referral = $2 where id = $1`, [id, referral]);
+    return true;
+  } catch (error) {
+    if (isMissingColumn(error)) return false;
+    throw error;
+  }
+}
+
+/** The answer for one appointment: a key, null when skipped, or "unavailable". */
+export async function getAppointmentReferral(id: string): Promise<string | null | "unavailable"> {
+  try {
+    const row = await queryOne<{ referral: string | null }>(
+      `select referral from appointment where id = $1`,
+      [id],
+    );
+    return row?.referral ?? null;
+  } catch (error) {
+    if (isMissingColumn(error)) return "unavailable";
+    throw error;
+  }
+}
+
+/**
+ * Website requests in the period, counted by answer. `referral` is null for
+ * the requests that skipped the question. Null overall when the column does
+ * not exist yet.
+ */
+export async function requestsByReferral(
+  sinceDays?: number,
+): Promise<{ referral: string | null; count: number }[] | null> {
+  try {
+    const rows = await query<{ referral: string | null; count: string }>(
+      `select referral, count(*)::text as count
+         from appointment
+        where source = 'website'
+          and ($1::int is null or created_at >= current_date - ($1::int - 1))
+        group by referral
+        order by count(*) desc`,
+      [sinceDays ?? null],
+    );
+    return rows.map((row) => ({ referral: row.referral, count: Number(row.count) }));
+  } catch (error) {
+    if (isMissingColumn(error)) return null;
+    throw error;
+  }
+}

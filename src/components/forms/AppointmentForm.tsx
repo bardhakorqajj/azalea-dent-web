@@ -17,6 +17,7 @@ import {
 } from "@/lib/appointment";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { REFERRAL_OPTIONS, isReferral } from "@/lib/referral";
 import { cn } from "@/lib/utils";
 
 type Status =
@@ -144,15 +145,19 @@ export function AppointmentForm({
     );
   }
 
-  const summary = formatRequest(values, {
-    name: labels.name,
-    phone: labels.phone,
-    email: labels.email,
-    service: labels.service,
-    date: labels.date,
-    time: labels.time,
-    message: labels.message,
-  });
+  const summary =
+    formatRequest(values, {
+      name: labels.name,
+      phone: labels.phone,
+      email: labels.email,
+      service: labels.service,
+      date: labels.date,
+      time: labels.time,
+      message: labels.message,
+    }) +
+    (isReferral(values.referral)
+      ? `\n${labels.referral} ${labels.referralOptions[values.referral]}`
+      : "");
 
   return (
     <form onSubmit={handleSubmit} noValidate className="w-full">
@@ -306,6 +311,31 @@ export function AppointmentForm({
             className={fieldClasses}
           />
         </Field>
+
+        {/* Optional, never validated: it only tells the clinic which channel
+            or campaign brought the patient. */}
+        <div className="sm:col-span-2">
+          <label
+            htmlFor={fieldId("referral")}
+            className="eyebrow block text-ink-500 dark:text-bone-300"
+          >
+            {labels.referral}
+          </label>
+          <select
+            id={fieldId("referral")}
+            name="referral"
+            value={values.referral}
+            onChange={(event) => update("referral", event.target.value)}
+            className={cn(fieldClasses, "mt-3 appearance-none pr-10 sm:max-w-[calc(50%-0.625rem)]")}
+          >
+            <option value="">{labels.referralPlaceholder}</option>
+            {REFERRAL_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {labels.referralOptions[option]}
+              </option>
+            ))}
+          </select>
+        </div>
 
         <div className="sm:col-span-2">
           <label

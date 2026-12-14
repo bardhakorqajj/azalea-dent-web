@@ -329,6 +329,7 @@ describe("German copy", () => {
     "Viber",
     "Instagram",
     "Facebook",
+    "Google / Google Maps",
     "Name",
     "optional",
     "8",

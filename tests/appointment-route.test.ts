@@ -191,4 +191,19 @@ describe("what the clinic reads", () => {
     expect(body.text).toContain("Trajtimi: Nuk jam i sigurt / tjetër");
     expect(body.text).not.toContain("Trajtimi: other");
   });
+
+  it("tells the clinic how the patient found it, in Albanian", async () => {
+    const body = await sentEmail({ referral: "recommendation", locale: "de" });
+    expect(body.text).toContain("Si na gjeti: Rekomandim nga dikush");
+  });
+
+  it("leaves the line out when the patient skipped the question", async () => {
+    expect((await sentEmail({ referral: "" })).text).not.toContain("Si na gjeti");
+  });
+
+  it("drops an answer that is not on the list instead of refusing the booking", async () => {
+    const body = await sentEmail({ referral: "<script>" });
+    expect(body.text).not.toContain("Si na gjeti");
+    expect(body.text).not.toContain("<script>");
+  });
 });
