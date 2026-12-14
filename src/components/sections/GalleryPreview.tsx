@@ -40,7 +40,7 @@ export function GalleryPreview({
           </div>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6 lg:mt-16 lg:gap-8">
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6 lg:mt-12 lg:gap-8">
           {PREVIEW.map((key, index) => {
             const photo = photos[key];
             return (

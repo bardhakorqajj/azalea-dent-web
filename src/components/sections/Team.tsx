@@ -94,7 +94,7 @@ export function Team({
 
         {/* Centred row, so one dentist sits in the middle rather than
             at the left edge of a grid. */}
-        <ul className="mt-12 flex flex-wrap justify-center gap-x-12 gap-y-14 lg:mt-16">
+        <ul className="mt-12 flex flex-wrap justify-center gap-x-12 gap-y-14 lg:mt-12">
           {members.map((member, index) => (
             /* Capped width so a single dentist is not stretched across the grid. */
             <li key={member.name} className="w-full max-w-[17rem] text-center">

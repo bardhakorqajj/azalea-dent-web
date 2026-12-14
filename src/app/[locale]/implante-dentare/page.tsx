@@ -110,7 +110,7 @@ export default async function ImplantsPage({
               </Reveal>
 
               <Reveal delay={80}>
-                <h2 className="mt-14 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
+                <h2 className="mt-10 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
                   {dict.implants.whenTitle}
                 </h2>
                 <ul className="mt-7 space-y-3.5">
@@ -130,7 +130,7 @@ export default async function ImplantsPage({
               </Reveal>
 
               <Reveal delay={120}>
-                <h2 className="mt-14 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
+                <h2 className="mt-10 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
                   {dict.implants.stagesTitle}
                 </h2>
                 <ol className="mt-8 border-t border-ink-900/12 dark:border-bone-100/12">
@@ -160,7 +160,7 @@ export default async function ImplantsPage({
 
               {prices.length > 0 && (
                 <Reveal delay={140}>
-                  <h2 className="mt-14 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
+                  <h2 className="mt-10 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
                     {dict.implants.pricesTitle}
                   </h2>
                   <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-ink-600 dark:text-bone-300">
@@ -196,7 +196,7 @@ export default async function ImplantsPage({
               )}
 
               <Reveal delay={160}>
-                <h2 className="mt-14 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
+                <h2 className="mt-10 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
                   {dict.implants.relatedTitle}
                 </h2>
                 <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-ink-600 dark:text-bone-300">

@@ -165,7 +165,7 @@ export const clinic = {
    * The year the clinic opened. Shown in structured data when set; leave
    * `null` while unconfirmed.
    */
-  foundingYear: null as number | null,
+  foundingYear: 2025 as number | null,
 } as const;
 
 export type Clinic = typeof clinic;

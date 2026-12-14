@@ -40,7 +40,7 @@ export function VisitBand({ locale, dict }: { locale: Locale; dict: Dictionary }
           />
         </div>
 
-        <div className="flex items-center px-6 py-16 sm:px-10 lg:px-16 lg:py-24 xl:px-24">
+        <div className="flex items-center px-6 py-12 sm:px-10 lg:px-16 lg:py-16 xl:px-24">
           <Reveal className="w-full">
             <p className="eyebrow flex items-center gap-3 text-gold-400">
               <span aria-hidden="true" className="h-px w-8 bg-current opacity-60" />

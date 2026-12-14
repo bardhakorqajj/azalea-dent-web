@@ -88,6 +88,9 @@ export const en: Dictionary = {
     title: "Dental treatment prices",
     lead: "What treatment at Azalea Dent in Prishtina costs, following the same list displayed at the clinic.",
     note: "Prices are in euro. The final treatment plan and its cost are set after an examination at the clinic.",
+    searchLabel: "Search treatments",
+    searchPlaceholder: "e.g. filling, crown, cleaning",
+    noResults: "No treatment matches your search.",
     ctaTitle: "Cannot find the treatment you are looking for?",
     ctaBody:
       "Call or message us and we will tell you exactly what the treatment involves and what it costs.",

@@ -65,7 +65,7 @@ export default async function GalleryPage({
       <Section
         surface="bone"
         spacing="none"
-        className="pt-32 pb-20 sm:pt-40 sm:pb-24 lg:pt-48 lg:pb-28"
+        className="pt-28 pb-14 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20"
       >
         <Container>
           <SectionHeading
