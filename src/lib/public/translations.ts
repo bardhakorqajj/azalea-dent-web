@@ -75,14 +75,36 @@ export function serviceWithShippedTranslations(row: ServiceRow): ServiceRow {
 
 /** A team member row with the shipped translations of its unchanged fields. */
 export function teamMemberWithShippedTranslations(row: TeamMemberRow): TeamMemberRow {
-  const shipped = clinic.team.find((member) => member.name === row.name);
+  const shipped = clinic.team.find(
+    (member) => comparableName(member.name) === comparableName(row.name),
+  );
   if (!shipped) return row;
 
   return {
     ...row,
     role: withShippedTranslations(row.role, shipped.role),
-    bio: withShippedTranslations(row.bio, shipped.bio),
+    bio: isBlank(row.bio) && shipped.bio
+      ? /* A row with no bio in any language was imported before the clinic
+           published one (the import copies an empty bio). Show the shipped
+           bio until someone types one in the dashboard, where the form shows
+           this same text, so saving it makes it the clinic's own. */
+        { ...shipped.bio }
+      : withShippedTranslations(row.bio, shipped.bio),
   };
+}
+
+function isBlank(value: LocalisedValue | null | undefined): boolean {
+  return Object.values(value ?? {}).every((text) => (text ?? "").trim() === "");
+}
+
+/** Case, accents and spacing do not make two names different people. */
+function comparableName(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /**
