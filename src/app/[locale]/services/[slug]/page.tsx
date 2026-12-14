@@ -11,6 +11,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { PriceGroupTable } from "@/components/sections/PriceList";
 import { photos } from "@/content/images";
+import { landingLinksFor } from "@/content/landing-pages";
 import { priceGroups } from "@/content/prices";
 import {
   defaultLocale,
@@ -90,6 +91,7 @@ export default async function ServicePage({
   if (!service) notFound();
 
   const photo = photos.operatoryDaylight;
+  const landingLinks = landingLinksFor(slug);
   const priceGroup = priceGroups.find(
     (group) => group.id === service.priceGroupId,
   );
@@ -130,17 +132,27 @@ export default async function ServicePage({
                     </p>
                   ))}
                 </div>
-                {/* Implants are part of oral surgery; their full page is
-                    reached from here rather than listed as a ninth treatment. */}
-                {slug === "kirurgji-orale" && (
-                  <ButtonLink
-                    href={path(locale, "/implante-dentare")}
-                    variant="secondary"
-                    size="sm"
-                    className="mt-8"
-                  >
-                    {dict.implants.eyebrow}
-                  </ButtonLink>
+                {/* The treatments in this area that have a landing page of
+                    their own (implants, whitening, veneers, ...). They are
+                    reached from here rather than listed as extra treatments. */}
+                {landingLinks.length > 0 && (
+                  <div className="mt-8">
+                    <p className="eyebrow text-ink-500 dark:text-bone-300">
+                      {dict.landing.linksTitle}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {landingLinks.map((link) => (
+                        <ButtonLink
+                          key={link.route}
+                          href={path(locale, link.route)}
+                          variant="secondary"
+                          size="sm"
+                        >
+                          {link.label[locale]}
+                        </ButtonLink>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </Reveal>
 

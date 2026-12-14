@@ -411,6 +411,15 @@ export const sq = {
       "Ejani në një konsultë: shqyrtojmë rastin tuaj, ju themi nëse implanti është i mundur dhe dilni me një plan të qartë me faza dhe kosto.",
   },
 
+  /** Shared headings for the treatment landing pages (content/landing-pages.ts). */
+  landing: {
+    stagesTitle: "Si zhvillohet",
+    goodToKnowTitle: "Të mira për t'u ditur",
+    relatedTitle: "Lexoni më tej",
+    /** Above the links from an area of treatment to its landing pages. */
+    linksTitle: "Më shumë për këto trajtime",
+  },
+
   contact: {
     eyebrow: "Kontakti",
     title: "Kontaktoni klinikën dentare",

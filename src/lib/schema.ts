@@ -1,6 +1,7 @@
 import { clinic, formatAddress } from "@/content/clinic";
 import { photos } from "@/content/images";
-import { implantPrices, priceGroups } from "@/content/prices";
+import type { LandingPage } from "@/content/landing-pages";
+import { implantPrices, priceGroups, priceItemBySqName, type PriceItem } from "@/content/prices";
 import { services, type Service } from "@/content/services";
 import { openingHoursSchema } from "@/lib/hours";
 import { absoluteUrl, siteUrl } from "@/lib/site";
@@ -531,3 +532,69 @@ const IMPLANT_COPY: Record<
     ],
   },
 };
+
+/**
+ * A treatment landing page (`content/landing-pages.ts`): a `MedicalProcedure`
+ * and a `Service` with the prices the page quotes. No `procedureType` is
+ * stated: whitening, veneers, crowns and children's care are not surgical,
+ * and the schema has no type that fits all of them truthfully.
+ */
+export function landingSchema(locale: Locale, url: string, page: LandingPage) {
+  const procedureId = `${url}#procedure`;
+  const copy = page.copy[locale];
+  const prices = landingPrices(page);
+
+  return {
+    procedureId,
+    nodes: [
+      {
+        "@type": "MedicalProcedure",
+        "@id": procedureId,
+        name: copy.title,
+        alternateName: copy.alternateName,
+        description: copy.schemaDescription,
+        url,
+        inLanguage: language(locale),
+        bodyLocation: copy.bodyLocation,
+        provider: { "@id": CLINIC_ID },
+        howPerformed: copy.stages.map((stage) => stage.detail).join(" "),
+      },
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        name: copy.title,
+        serviceType: copy.title,
+        description: copy.schemaDescription,
+        url,
+        provider: { "@id": CLINIC_ID },
+        ...(areaServed() ? { areaServed: areaServed() } : {}),
+        ...(prices.length > 0
+          ? {
+              hasOfferCatalog: {
+                "@type": "OfferCatalog",
+                name: copy.title,
+                itemListElement: prices.map((item) => ({
+                  "@type": "Offer",
+                  name: item.name[locale],
+                  price: item.price,
+                  priceCurrency: "EUR",
+                  availableAtOrFrom: { "@id": CLINIC_ID },
+                  itemOffered: {
+                    "@type": "MedicalProcedure",
+                    name: item.name[locale],
+                  },
+                })),
+              },
+            }
+          : {}),
+      },
+    ],
+  };
+}
+
+/** The price-sheet entries a landing page quotes, in its order. */
+export function landingPrices(page: LandingPage): PriceItem[] {
+  return page.priceNames
+    .map(priceItemBySqName)
+    .filter((item): item is PriceItem => Boolean(item));
+}

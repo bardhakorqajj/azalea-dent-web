@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { landingPages } from "@/content/landing-pages";
 import { serviceSlugs } from "@/content/services";
 import { locales, path } from "@/i18n/config";
 import { absoluteUrl } from "@/lib/site";
@@ -15,6 +16,7 @@ const STATIC_PAGES = [
   "/",
   "/services",
   "/implante-dentare",
+  ...landingPages.map((page) => page.route),
   "/prices",
   "/about",
   "/gallery",
@@ -27,6 +29,7 @@ const PRIORITY: Record<string, number> = {
   "/": 1,
   "/services": 0.9,
   "/implante-dentare": 0.9,
+  ...Object.fromEntries(landingPages.map((page) => [page.route, 0.9])),
   "/prices": 0.9,
 };
 
