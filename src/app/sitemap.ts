@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { landingPages } from "@/content/landing-pages";
+import { PLAN_VISIT_ROUTE } from "@/content/plan-visit";
 import { serviceSlugs } from "@/content/services";
 import { locales, path } from "@/i18n/config";
 import { absoluteUrl } from "@/lib/site";
@@ -22,6 +23,7 @@ const STATIC_PAGES = [
   "/gallery",
   "/contact",
   "/appointment",
+  PLAN_VISIT_ROUTE,
 ];
 
 /** Pages that earn a higher priority than the 0.8 the rest share. */
