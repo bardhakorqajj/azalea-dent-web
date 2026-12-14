@@ -262,6 +262,17 @@ export const de: Dictionary = {
       time: "Wunschuhrzeit",
       message: "Nachricht (optional)",
       messagePlaceholder: "Beschreiben Sie kurz den Grund Ihres Besuchs.",
+      /** Optional; keys from src/lib/referral.ts. */
+      referral: "Wie haben Sie uns gefunden?",
+      referralPlaceholder: "Auswählen (optional)",
+      referralOptions: {
+        google: "Google / Google Maps",
+        instagram: "Instagram",
+        facebook: "Facebook",
+        recommendation: "Empfehlung",
+        passing_by: "An der Praxis vorbeigekommen",
+        other: "Sonstiges",
+      },
       consent:
         "Ich bin einverstanden, dass meine Angaben nur verwendet werden, um mich zu dieser Anfrage zu kontaktieren.",
       submit: "Anfrage senden",

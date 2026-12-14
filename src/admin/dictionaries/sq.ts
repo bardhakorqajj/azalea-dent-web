@@ -194,6 +194,7 @@ export const sq = {
     slotAfternoon: "Pasdite",
     slotEvening: "Në mbrëmje",
     patientNotes: "Shënimi i pacientit",
+    referral: "Si na gjeti",
     internalNotes: "Shënime të brendshme",
     internalNotesHint: "Shihen vetëm në panel, nuk dërgohen kurrë te pacienti.",
     source: "Burimi",
@@ -576,6 +577,10 @@ export const sq = {
     messagesReceived: "Mesazhe të marrë",
     requestsByService: "Kërkesat sipas shërbimit",
     requestsBySource: "Kërkesat sipas burimit",
+    requestsByReferral: "Si na gjetën pacientët",
+    referralSkipped: "Pa përgjigje",
+    referralUnavailable:
+      "Përgjigjet ruhen pasi të përditësohet databaza (npm run db:migrate). Deri atëherë gjenden në emailin e kërkesës.",
     conversionsTitle: "Kontaktet",
     completionRate: "Takime të përfunduara",
     noShowRate: "Nuk erdhën",

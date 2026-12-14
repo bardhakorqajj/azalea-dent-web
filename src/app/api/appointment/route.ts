@@ -6,7 +6,7 @@ import { resolveChannels, type Channel } from "@/lib/delivery";
 import { notifyDevices } from "@/lib/push-notify";
 import { isDatabaseConfigured } from "@/lib/db/client";
 import { logActivity } from "@/lib/db/repos/activity";
-import { createAppointment } from "@/lib/db/repos/appointments";
+import { createAppointment, recordAppointmentReferral } from "@/lib/db/repos/appointments";
 import { findPatientByContact } from "@/lib/db/repos/patients";
 import { getServiceBySlug } from "@/lib/db/repos/services";
 import { publicServices } from "@/lib/public/services";
@@ -15,6 +15,7 @@ import {
   hasErrors,
   type AppointmentRequest,
 } from "@/lib/appointment";
+import { isReferral } from "@/lib/referral";
 
 /**
  * Appointment requests.
@@ -170,6 +171,9 @@ export async function POST(request: Request) {
        no preference. Validated below; never trusted as a label. */
     time: clean(body.time, 5),
     message: clean(body.message, 2000),
+    /* Optional. Anything that is not one of the offered answers is dropped
+       rather than refused: the question must never block a booking. */
+    referral: isReferral(body.referral) ? body.referral : "",
     consent: body.consent === true,
   };
 
@@ -206,6 +210,9 @@ export async function POST(request: Request) {
     `Trajtimi: ${serviceLabel}`,
     `Data:     ${appointment.date}`,
     appointment.time ? `Ora:      ${appointment.time}` : null,
+    isReferral(appointment.referral)
+      ? `Si na gjeti: ${sq.appointment.form.referralOptions[appointment.referral]}`
+      : null,
     appointment.message ? `\nMesazhi:\n${appointment.message}` : null,
     `\nDërguar nga faqja (${locale.toUpperCase()}) më ${new Date().toISOString()}.`,
   ]
@@ -321,6 +328,10 @@ async function recordInDashboard(
       internalNotes: null,
       locale,
     });
+
+    /* Separate from the insert, so an unapplied migration loses only this
+       answer (it is still in the email), never the appointment. */
+    if (appointment.referral) await recordAppointmentReferral(id, appointment.referral);
 
     await logActivity({
       kind: "appointment.requested",

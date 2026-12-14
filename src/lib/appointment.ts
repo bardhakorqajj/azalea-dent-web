@@ -25,6 +25,8 @@ export type AppointmentRequest = {
   /** 24h `"HH:MM"`, or `""` when the patient has no preferred time. */
   time: string;
   message: string;
+  /** "Si na gjetët?": a key from `lib/referral.ts`, or "" when skipped. */
+  referral: string;
   consent: boolean;
 };
 
@@ -58,6 +60,7 @@ export const emptyAppointment: AppointmentRequest = {
   date: "",
   time: "",
   message: "",
+  referral: "",
   consent: false,
 };
 
