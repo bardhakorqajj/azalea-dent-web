@@ -314,7 +314,7 @@ export const en: Dictionary = {
 
   implants: {
     eyebrow: "Dental implants",
-    title: "Dental Implants in Prishtina",
+    title: "Dental implants",
     lead: "An implant replaces the root of a missing tooth, and the crown is fitted on top of it. Treatment happens in stages and is planned in advance with an examination and imaging.",
 
     whatTitle: "What a dental implant is",

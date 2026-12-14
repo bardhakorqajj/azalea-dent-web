@@ -130,6 +130,18 @@ export default async function ServicePage({
                     </p>
                   ))}
                 </div>
+                {/* Implants are part of oral surgery; their full page is
+                    reached from here rather than listed as a ninth treatment. */}
+                {slug === "kirurgji-orale" && (
+                  <ButtonLink
+                    href={path(locale, "/implante-dentare")}
+                    variant="secondary"
+                    size="sm"
+                    className="mt-8"
+                  >
+                    {dict.implants.eyebrow}
+                  </ButtonLink>
+                )}
               </Reveal>
 
               <Reveal delay={80}>

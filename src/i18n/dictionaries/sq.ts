@@ -335,7 +335,7 @@ export const sq = {
    */
   implants: {
     eyebrow: "Implante dentare",
-    title: "Implante dentare në Prishtinë",
+    title: "Implante dentare",
     lead: "Një implant zëvendëson rrënjën e një dhëmbi që mungon, dhe mbi të vendoset kurora. Trajtimi zhvillohet në faza dhe planifikohet paraprakisht me ekzaminim dhe imazhe.",
 
     whatTitle: "Çfarë është një implant dentar",
