@@ -37,7 +37,7 @@ function Portrait({ member, sizes }: { member: PublicTeamMember; sizes: string }
       ) : (
         <span
           aria-hidden="true"
-          className="flex h-full w-full items-center justify-center font-display text-[3rem] text-gold-400"
+          className="flex h-full w-full items-center justify-center font-display text-[1.8rem] text-gold-400 sm:text-[3rem]"
         >
           {initials(member.name)}
         </span>
@@ -49,7 +49,7 @@ function Portrait({ member, sizes }: { member: PublicTeamMember; sizes: string }
 function NameAndRole({ member, locale }: { member: PublicTeamMember; locale: Locale }) {
   return (
     <>
-      <h3 className="text-[1.4rem] leading-snug text-ink-900 dark:text-bone-50">
+      <h3 className="text-[1.25rem] leading-snug sm:text-[1.4rem] text-ink-900 dark:text-bone-50">
         {member.name}
       </h3>
       <p className="eyebrow mt-2.5 text-gold-700 dark:text-gold-400">
@@ -87,23 +87,26 @@ export function Team({
         </Reveal>
 
         {/* One row per dentist: portrait, name and role on the left, the bio
-            beside them. Stacks on a phone. */}
+            beside them. On a phone a small portrait sits beside the name,
+            with the bio underneath. */}
         <ul className="mt-12 max-w-5xl space-y-14">
           {members.map((member, index) => (
             <li key={member.name}>
               <Reveal delay={Math.min(index * 70, 240)}>
-                <div className="grid items-center gap-8 sm:grid-cols-[15rem_1fr] sm:gap-12">
-                  <div className="mx-auto w-full max-w-[15rem] text-center sm:mx-0">
-                    <Portrait
-                      member={member}
-                      sizes="(min-width: 640px) 15rem, 100vw"
-                    />
-                    <div className="mt-6">
+                <div className="grid items-center gap-6 rounded-lg border border-ink-900/10 bg-bone-50/70 p-5 sm:grid-cols-[15rem_1fr] sm:gap-12 sm:border-0 sm:bg-transparent sm:p-0 dark:border-bone-100/10 dark:bg-ink-950/40 sm:dark:bg-transparent">
+                  <div className="flex items-center gap-5 sm:block sm:w-full sm:max-w-[15rem] sm:text-center">
+                    <div className="w-24 shrink-0 sm:w-full">
+                      <Portrait
+                        member={member}
+                        sizes="(min-width: 640px) 15rem, 6rem"
+                      />
+                    </div>
+                    <div className="sm:mt-6">
                       <NameAndRole member={member} locale={locale} />
                     </div>
                   </div>
                   {member.bio && (
-                    <p className="text-center text-[1.0625rem] leading-relaxed text-ink-600 sm:border-l sm:border-gold-500/50 sm:pl-10 sm:text-left dark:text-bone-300 dark:sm:border-gold-400/40">
+                    <p className="text-[1rem] leading-relaxed text-ink-600 sm:border-l sm:border-gold-500/50 sm:pl-10 sm:text-[1.0625rem] dark:text-bone-300 dark:sm:border-gold-400/40">
                       {member.bio[locale]}
                     </p>
                   )}

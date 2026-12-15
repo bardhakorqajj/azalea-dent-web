@@ -159,7 +159,7 @@ export function Gallery({
                       }}
                       onClick={() => setOpenIndex(index)}
                       className={cn(
-                        "relative block w-full cursor-zoom-in overflow-hidden bg-bone-200 dark:bg-ink-800",
+                        "relative block w-full cursor-zoom-in overflow-hidden rounded-lg bg-bone-200 dark:bg-ink-800",
                         aspect,
                       )}
                     >

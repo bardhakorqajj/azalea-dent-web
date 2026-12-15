@@ -1,10 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import { AzaleaMark } from "@/components/ui/AzaleaMark";
 import { ButtonLink } from "@/components/ui/Button";
+import { Clock, MapPin, Phone } from "@/components/ui/Icons";
+import { clinic, formatAddress, primaryPhone, telHref } from "@/content/clinic";
 import { photos } from "@/content/images";
-import { services } from "@/content/services";
+import { formatDayRange, formatHours } from "@/lib/hours";
 import { path, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
@@ -16,6 +17,10 @@ import type { Dictionary } from "@/i18n/get-dictionary";
  */
 export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const photo = photos.operatoryOak;
+  const openRule = clinic.hours.find((rule) => rule.opens);
+  const address = formatAddress();
+  const phone = primaryPhone();
+  const tel = telHref(phone);
 
   return (
     <section className="relative bg-bone-50 pt-20 lg:pt-24 dark:bg-ink-950">
@@ -46,22 +51,62 @@ export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </ButtonLink>
           </div>
 
-          {/* All eight treatments as a quick index into the services page.
-              Chips rather than a divided row: the names are long enough to
-              wrap, and a hairline divider between them would then land at the
-              start of a line. */}
-          <ul className="mt-12 flex flex-wrap gap-2 border-t border-ink-900/10 pt-7 dark:border-bone-100/12">
-            {services.map((service) => (
-              <li key={service.slug}>
-                <Link
-                  href={`${path(locale, "/services")}/${service.slug}`}
-                  className="inline-flex min-h-9 items-center rounded-sm border border-ink-900/15 px-3 text-[0.78rem] tracking-wide text-ink-600 transition-colors hover:border-ink-900/40 hover:text-ink-900 dark:border-bone-100/15 dark:text-bone-300 dark:hover:border-bone-100/40 dark:hover:text-bone-50"
-                >
-                  {service.title[locale]}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {/* The three things most visitors came for, one tap away: when the
+              clinic is open, where it is, and the number to call. */}
+          <dl className="mt-10 grid gap-x-8 gap-y-4 border-t border-ink-900/10 pt-7 sm:grid-cols-3 dark:border-bone-100/12">
+            {openRule && (
+              <div className="flex gap-3">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-gold-700 dark:text-gold-400" />
+                <div>
+                  <dt className="text-[0.82rem] text-ink-500 dark:text-bone-300">
+                    {formatDayRange(openRule.days, locale)}
+                  </dt>
+                  <dd className="mt-0.5 font-medium text-ink-900 tabular-nums dark:text-bone-50">
+                    {formatHours(openRule, dict.visit.closed)}
+                  </dd>
+                </div>
+              </div>
+            )}
+            {address && (
+              <div className="flex gap-3">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-gold-700 dark:text-gold-400" />
+                <div>
+                  <dt className="text-[0.82rem] text-ink-500 dark:text-bone-300">
+                    {dict.visit.addressTitle}
+                  </dt>
+                  <dd className="mt-0.5 font-medium text-ink-900 dark:text-bone-50">
+                    {clinic.mapsUrl ? (
+                      <a
+                        href={clinic.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {address}
+                      </a>
+                    ) : (
+                      address
+                    )}
+                  </dd>
+                </div>
+              </div>
+            )}
+            {phone && tel && (
+              <div className="flex gap-3">
+                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-gold-700 dark:text-gold-400" />
+                <div>
+                  <dt className="text-[0.82rem] text-ink-500 dark:text-bone-300">
+                    {dict.message.phone}
+                  </dt>
+                  <dd className="mt-0.5 font-medium text-ink-900 tabular-nums dark:text-bone-50">
+                    <a href={tel} className="underline-offset-4 hover:underline">
+                      {phone}
+                    </a>
+                  </dd>
+                </div>
+              </div>
+            )}
+          </dl>
         </div>
 
         <div className="relative order-1 lg:order-2 lg:col-span-6 xl:col-span-6">

@@ -209,7 +209,7 @@ export default async function ServicePage({
 
             <aside className="lg:col-span-5">
               <Reveal delay={60}>
-                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg">
                   {service.imageId ? (
                     /* The clinic's own photograph for this treatment. No
                        `placeholder="blur"`: a file uploaded after the build has
@@ -267,7 +267,7 @@ export default async function ServicePage({
                   </ul>
                 </div>
 
-                <div className="mt-10 bg-ink-950 p-7" data-surface="dark">
+                <div className="mt-10 rounded-lg bg-ink-950 p-7" data-surface="dark">
                   <h2 className="font-display text-[1.3rem] text-bone-50">
                     {dict.services.ctaTitle}
                   </h2>

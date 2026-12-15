@@ -117,7 +117,7 @@ export default async function AboutPage({
 
             <div className="lg:col-span-5">
               <Reveal delay={60}>
-                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
                   <Image
                     src={photos.reception.src}
                     alt={photos.reception.alt[locale]}
@@ -133,7 +133,7 @@ export default async function AboutPage({
               </Reveal>
 
               <Reveal delay={140}>
-                <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden">
+                <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-lg">
                   <Image
                     src={photos.glassDetail.src}
                     alt={photos.glassDetail.alt[locale]}

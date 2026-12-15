@@ -29,8 +29,8 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
     <footer className="surface-grain bg-ink-950 text-bone-100" data-surface="dark">
       <Container className="py-16 lg:py-24">
-        <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-10">
+          <div className="col-span-2 lg:col-span-4">
             <span className="flex items-center gap-3.5">
               <AzaleaMark className="h-11 w-11 text-gold-400" />
               <span className="flex flex-col leading-none">
@@ -77,7 +77,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                 <li key={service.slug}>
                   <Link
                     href={`${path(locale, "/services")}/${service.slug}`}
-                    className="text-[0.95rem] text-bone-200/75 transition-colors hover:text-gold-300"
+                    className="text-[0.9rem] leading-snug text-bone-200/75 transition-colors hover:text-gold-300 sm:text-[0.95rem]"
                   >
                     {service.title[locale]}
                   </Link>
@@ -95,7 +95,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-[0.95rem] text-bone-200/75 transition-colors hover:text-gold-300"
+                    className="text-[0.9rem] leading-snug text-bone-200/75 transition-colors hover:text-gold-300 sm:text-[0.95rem]"
                   >
                     {link.label}
                   </Link>
@@ -104,7 +104,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </ul>
           </nav>
 
-          <div className="lg:col-span-3">
+          <div className="col-span-2 lg:col-span-3">
             <h2 className="eyebrow font-sans text-gold-400">{dict.footer.contact}</h2>
             <ContactChannelList dict={dict} tone="dark" className="mt-3" />
             <h2 className="eyebrow mt-8 font-sans text-gold-400">

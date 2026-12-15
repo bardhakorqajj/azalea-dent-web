@@ -112,7 +112,7 @@ export function ClinicDetails({
             />
           ) : (
             <figure>
-              <div className="relative aspect-[4/3] w-full overflow-hidden">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
                 <Image
                   src={photos.facadeNight.src}
                   alt={photos.facadeNight.alt[locale]}

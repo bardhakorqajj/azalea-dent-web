@@ -62,7 +62,7 @@ export function VisitPlanner({
   const id = (field: string) => `${uid}-${field}`;
 
   return (
-    <div className="border border-ink-900/15 bg-bone-100 p-6 sm:p-8 dark:border-bone-100/15 dark:bg-ink-900">
+    <div className="rounded-lg border border-ink-900/15 bg-bone-100 p-6 sm:p-8 dark:border-bone-100/15 dark:bg-ink-900">
       <h2 className="font-display text-[1.5rem] text-ink-900 dark:text-bone-50">
         {copy.plannerTitle}
       </h2>
