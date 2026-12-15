@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Faq } from "@/components/sections/Faq";
+import { PlanVisitBand } from "@/components/sections/PlanVisitBand";
 import { Promotions } from "@/components/sections/Promotions";
 import { GalleryPreview } from "@/components/sections/GalleryPreview";
 import { Hero } from "@/components/sections/Hero";
@@ -74,6 +75,7 @@ export default async function HomePage({
       <Hero locale={locale} dict={dict} />
       <Intro locale={locale} dict={dict} />
       <ServicesIndex locale={locale} dict={dict} services={services} />
+      <PlanVisitBand locale={locale} />
       <WhyUs locale={locale} dict={dict} />
       <Promotions locale={locale} dict={dict} promotions={promotions} />
       <GalleryPreview locale={locale} dict={dict} />

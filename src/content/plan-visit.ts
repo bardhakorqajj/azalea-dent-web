@@ -155,6 +155,9 @@ export type PlanVisitCopy = {
 
   formAlternative: string;
   formLink: string;
+
+  /** The band on the home page that leads here. */
+  band: { eyebrow: string; title: string; body: string; cta: string; whatsapp: string };
 };
 
 /**
@@ -236,6 +239,14 @@ export const planVisitCopy: Record<Locale, PlanVisitCopy> = {
 
     formAlternative: "Preferoni formularin?",
     formLink: "Kërkesë për takim",
+
+    band: {
+      eyebrow: "Vini nga jashtë?",
+      title: "Planifikoni trajtimin para se të arrini",
+      body: "Na shkruani datat kur do të jeni në Prishtinë, për verë, për festat ose kurdo që vini, dhe ua përgatisim terminet sipas qëndrimit tuaj.",
+      cta: "Planifikoni vizitën",
+      whatsapp: "Shkruani në WhatsApp",
+    },
   },
 
   en: {
@@ -310,6 +321,14 @@ export const planVisitCopy: Record<Locale, PlanVisitCopy> = {
 
     formAlternative: "Prefer the form?",
     formLink: "Appointment request",
+
+    band: {
+      eyebrow: "Coming from abroad?",
+      title: "Plan your treatment before you arrive",
+      body: "Send us the dates you will be in Prishtina, for the summer, the holidays or whenever you come, and we will arrange your appointments around your stay.",
+      cta: "Plan your visit",
+      whatsapp: "Message on WhatsApp",
+    },
   },
 
   de: {
@@ -384,6 +403,14 @@ export const planVisitCopy: Record<Locale, PlanVisitCopy> = {
 
     formAlternative: "Lieber das Formular?",
     formLink: "Terminanfrage",
+
+    band: {
+      eyebrow: "Sie kommen aus dem Ausland?",
+      title: "Planen Sie Ihre Behandlung vor der Ankunft",
+      body: "Schreiben Sie uns, wann Sie in Prishtina sind, im Sommer, über die Feiertage oder wann immer Sie kommen, und wir legen Ihre Termine passend zu Ihrem Aufenthalt.",
+      cta: "Besuch planen",
+      whatsapp: "Auf WhatsApp schreiben",
+    },
   },
 };
 
