@@ -9,7 +9,7 @@ import {
 import { clinic, formatAddress } from "@/content/clinic";
 import { services } from "@/content/services";
 import { formatDayRange, formatHours } from "@/lib/hours";
-import { PLAN_VISIT_ROUTE, planVisitCopy } from "@/content/plan-visit";
+import { planVisitCopy, planVisitHref } from "@/content/plan-visit";
 import { path, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
@@ -23,7 +23,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
     { href: path(locale, "/gallery"), label: dict.nav.gallery },
     { href: path(locale, "/contact"), label: dict.nav.contact },
     { href: path(locale, "/appointment"), label: dict.nav.appointment },
-    { href: path(locale, PLAN_VISIT_ROUTE), label: planVisitCopy[locale].eyebrow },
+    { href: planVisitHref(locale), label: planVisitCopy[locale].eyebrow },
   ];
 
   return (
