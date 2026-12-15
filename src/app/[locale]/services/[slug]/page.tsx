@@ -160,20 +160,28 @@ export default async function ServicePage({
                 <h2 className="mt-10 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
                   {dict.services.stepsTitle}
                 </h2>
-                <ol className="mt-8 border-t border-ink-900/12 dark:border-bone-100/12">
+                {/* The care pathway: numbered nodes joined by a line, each
+                    step a quiet card beside its number. */}
+                <ol className="relative mt-8">
                   {service.steps.map((step, index) => (
                     <li
                       key={step.title[locale]}
-                      className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-ink-900/12 py-6 sm:grid-cols-[3.5rem_1fr] sm:gap-x-6 dark:border-bone-100/12"
+                      className="relative grid grid-cols-[2.75rem_1fr] gap-x-4 pb-5 last:pb-0 sm:grid-cols-[3.25rem_1fr] sm:gap-x-6"
                     >
+                      {index < service.steps.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-11 bottom-0 left-[1.375rem] w-px bg-gradient-to-b from-gold-500/60 to-ink-900/10 sm:left-[1.625rem] dark:from-gold-400/50 dark:to-bone-100/10"
+                        />
+                      )}
                       <span
                         aria-hidden="true"
-                        className="font-display text-[0.9rem] text-gold-700 tabular-nums dark:text-gold-400"
+                        className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-gold-500/50 bg-bone-50 font-display text-[0.95rem] text-gold-700 tabular-nums sm:h-[3.25rem] sm:w-[3.25rem] dark:border-gold-400/40 dark:bg-ink-900 dark:text-gold-400"
                       >
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <div>
-                        <h3 className="text-[1.15rem] text-ink-900 dark:text-bone-50">
+                      <div className="rounded-lg border border-ink-900/8 bg-bone-50/70 px-5 py-4 transition-colors hover:border-gold-500/40 sm:px-6 sm:py-5 dark:border-bone-100/10 dark:bg-ink-900/50 dark:hover:border-gold-400/35">
+                        <h3 className="text-[1.12rem] leading-snug text-ink-900 dark:text-bone-50">
                           {step.title[locale]}
                         </h3>
                         <p className="mt-2 max-w-xl text-[0.95rem] leading-relaxed text-ink-600 dark:text-bone-300">

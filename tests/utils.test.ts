@@ -48,10 +48,10 @@ describe("isLocale", () => {
 describe("formatDayRange", () => {
   it("collapses a contiguous run into a range", () => {
     expect(formatDayRange(["mon", "tue", "wed", "thu", "fri"], "en")).toBe(
-      "Monday – Friday",
+      "Monday - Friday",
     );
     expect(formatDayRange(["mon", "tue", "wed", "thu", "fri"], "sq")).toBe(
-      "E hënë – E premte",
+      "E hënë - E premte",
     );
   });
 
@@ -68,7 +68,7 @@ describe("formatHours", () => {
   it("formats an open day", () => {
     expect(
       formatHours({ days: ["mon"], opens: "09:00", closes: "19:00" }, "Closed"),
-    ).toBe("09:00 – 19:00");
+    ).toBe("09:00 - 19:00");
   });
 
   it("uses the closed label when there are no hours", () => {

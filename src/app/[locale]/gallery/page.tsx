@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { BeforeAfter } from "@/components/sections/BeforeAfter";
+import { beforeAfterCases } from "@/content/before-after";
+import { SERVICE_CATEGORIES } from "@/content/service-categories";
 import { notFound } from "next/navigation";
 
 import { CtaBand } from "@/components/sections/CtaBand";
@@ -82,6 +85,40 @@ export default async function GalleryPage({
           />
         </Container>
       </Section>
+
+      {/* Before and after sliders: hidden until real, consented cases are
+          added to `content/before-after.ts`. */}
+      {beforeAfterCases.length > 0 && (
+        <Section surface="bone">
+          <Container>
+            <SectionHeading
+              title={dict.gallery.beforeAfterTitle}
+              lead={dict.gallery.beforeAfterLead}
+              className="mb-10"
+            />
+            <BeforeAfter
+              items={beforeAfterCases.map((item) => ({
+                before: item.before,
+                after: item.after,
+                category: item.category,
+                alt: item.alt[locale],
+                caption: item.caption[locale],
+              }))}
+              categories={SERVICE_CATEGORIES.map((id) => ({
+                id,
+                label: dict.services.categories[id],
+              }))}
+              labels={{
+                before: dict.gallery.before,
+                after: dict.gallery.after,
+                slider: dict.gallery.sliderLabel,
+                filter: dict.services.filterLabel,
+                all: dict.services.categories.all,
+              }}
+            />
+          </Container>
+        </Section>
+      )}
 
       {/* Treatment photographs, shown only once there are real ones. */}
       {treatmentPhotos.length > 0 && (

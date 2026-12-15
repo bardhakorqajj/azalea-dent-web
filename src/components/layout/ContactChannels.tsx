@@ -185,9 +185,20 @@ export function ContactChannelList({
   );
 }
 
-/** WhatsApp, Viber, Instagram and Facebook as compact tappable chips. */
-export function MessagingLinks({ dict, tone = "light", className }: ToneProps) {
-  const channels = messagingChannels(dict);
+/**
+ * WhatsApp, Viber, Instagram and Facebook as compact tappable chips.
+ * WhatsApp is shown only where `withWhatsApp` is set: on the contact page.
+ * Everywhere else it would be one more copy of the same button.
+ */
+export function MessagingLinks({
+  dict,
+  tone = "light",
+  className,
+  withWhatsApp = false,
+}: ToneProps & { withWhatsApp?: boolean }) {
+  const channels = messagingChannels(dict).filter(
+    (channel) => withWhatsApp || channel.key !== "whatsapp",
+  );
   if (channels.length === 0) return null;
   const isDark = tone === "dark";
 
@@ -220,9 +231,10 @@ export function MessagingLinks({ dict, tone = "light", className }: ToneProps) {
 }
 
 /**
- * Every direct channel as square icon buttons, sized to match a primary
+ * The direct channels as square icon buttons, sized to match a primary
  * button so they sit on the same line beside it without taking the space a
- * row of labelled buttons would.
+ * row of labelled buttons would. WhatsApp is left out: it lives in the
+ * contact section and the booking confirmation only.
  */
 export function ChannelIconLinks({
   dict,
@@ -231,7 +243,6 @@ export function ChannelIconLinks({
 }: ToneProps) {
   const links: Channel[] = [];
   const tel = telHref();
-  const wa = whatsappHref();
   const viber = viberHref();
 
   if (tel && clinic.phones[0]) {
@@ -241,15 +252,6 @@ export function ChannelIconLinks({
       label: dict.actions.call,
       value: clinic.phones[0],
       Icon: Phone,
-    });
-  }
-  if (wa) {
-    links.push({
-      key: "whatsapp",
-      href: wa,
-      label: dict.actions.whatsapp,
-      value: dict.actions.whatsapp,
-      Icon: WhatsAppBrand,
     });
   }
   if (viber) {

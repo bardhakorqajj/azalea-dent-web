@@ -51,10 +51,7 @@ export function PriceList({
         <PriceBrowser
           groups={priceGroups}
           locale={locale}
-          note={dict.prices.note}
-          searchLabel={dict.prices.searchLabel}
-          searchPlaceholder={dict.prices.searchPlaceholder}
-          noResults={dict.prices.noResults}
+          labels={dict.prices}
         />
 
         <Reveal>

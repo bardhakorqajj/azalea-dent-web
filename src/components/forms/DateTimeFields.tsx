@@ -104,9 +104,12 @@ export function DateField({
   invalid,
   describedBy,
   className,
+  isDisabled,
 }: SharedProps & {
   /** Earliest selectable day, `YYYY-MM-DD`. */
   min: string;
+  /** Days that cannot be picked, such as the weekend when the clinic is closed. */
+  isDisabled?: (iso: string) => boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -163,6 +166,7 @@ export function DateField({
           value={value}
           min={min}
           labels={labels}
+          isDisabled={isDisabled}
           onPick={(picked) => {
             onChange(picked);
             setOpen(false);
@@ -180,12 +184,14 @@ function CalendarPanel({
   min,
   labels,
   onPick,
+  isDisabled,
 }: {
   id: string;
   value: string;
   min: string;
   labels: CalendarLabels;
   onPick: (value: string) => void;
+  isDisabled?: (iso: string) => boolean;
 }) {
   const floor = fromIso(min);
   const start = fromIso(value) ?? floor ?? new Date();
@@ -362,21 +368,29 @@ function CalendarPanel({
                   return <td key={iso} className="p-0.5" />;
                 }
                 const past = beforeFloor(date);
+                /* A closed day stays focusable, so the arrow keys can move
+                   across it, but it cannot be chosen. */
+                const closed = !past && Boolean(isDisabled?.(iso));
                 return (
                   <td key={iso} className="p-0.5 text-center">
                     <button
                       type="button"
                       data-date={iso}
                       disabled={past}
+                      aria-disabled={closed || undefined}
                       tabIndex={iso === active && !past ? 0 : -1}
                       aria-pressed={iso === value}
-                      onClick={() => onPick(iso)}
+                      onClick={() => {
+                        if (!closed) onPick(iso);
+                      }}
                       className={cn(
                         "flex h-9 w-full items-center justify-center rounded-sm text-[0.85rem] transition-colors",
-                        past
+                        past || closed
                           ? "cursor-default text-ink-400/70 dark:text-ink-400/60"
                           : "cursor-pointer",
+                        closed && "line-through decoration-ink-400/40",
                         !past &&
+                          !closed &&
                           (iso === value
                             ? selectedClasses
                             : "text-ink-700 hover:bg-ink-900/8 dark:text-bone-100 dark:hover:bg-bone-100/12"),

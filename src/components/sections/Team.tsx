@@ -93,12 +93,12 @@ export function Team({
           {members.map((member, index) => (
             <li key={member.name}>
               <Reveal delay={Math.min(index * 70, 240)}>
-                <div className="grid items-center gap-6 rounded-lg border border-ink-900/10 bg-bone-50/70 p-5 sm:grid-cols-[15rem_1fr] sm:gap-12 sm:border-0 sm:bg-transparent sm:p-0 dark:border-bone-100/10 dark:bg-ink-950/40 sm:dark:bg-transparent">
-                  <div className="flex items-center gap-5 sm:block sm:w-full sm:max-w-[15rem] sm:text-center">
+                <div className="grid items-center gap-6 rounded-lg border border-ink-900/10 bg-bone-50 p-5 shadow-[0_30px_70px_-50px_rgba(20,23,26,0.5)] sm:grid-cols-[13rem_1fr] sm:gap-12 sm:p-10 dark:border-bone-100/10 dark:bg-ink-950/50">
+                  <div className="flex items-center gap-5 sm:block sm:w-full sm:max-w-[13rem] sm:text-center">
                     <div className="w-24 shrink-0 sm:w-full">
                       <Portrait
                         member={member}
-                        sizes="(min-width: 640px) 15rem, 6rem"
+                        sizes="(min-width: 640px) 13rem, 6rem"
                       />
                     </div>
                     <div className="sm:mt-6">

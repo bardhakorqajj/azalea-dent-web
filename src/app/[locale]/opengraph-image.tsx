@@ -47,7 +47,7 @@ export default async function OpengraphImage({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0c0e0f",
+          backgroundColor: "#14171a",
           padding: "72px 80px",
         }}
       >
@@ -58,7 +58,7 @@ export default async function OpengraphImage({
               style={{
                 fontSize: 46,
                 letterSpacing: 8,
-                color: "#fbf9f6",
+                color: "#faf8f5",
                 fontWeight: 600,
               }}
             >

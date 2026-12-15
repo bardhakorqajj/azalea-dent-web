@@ -97,7 +97,7 @@ export function ClinicDetails({
         <h3 className="eyebrow mt-8 text-ink-500 dark:text-bone-300">
           {dict.visit.messagingTitle}
         </h3>
-        <MessagingLinks dict={dict} className="mt-4" />
+        <MessagingLinks dict={dict} className="mt-4" withWhatsApp />
       </div>
 
       {showMap && (

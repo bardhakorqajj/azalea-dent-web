@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { WorkflowTabs } from "@/components/sections/WorkflowTabs";
 import { photos } from "@/content/images";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -41,30 +42,11 @@ export function WhyUs({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               />
             </Reveal>
 
-            <ol className="mt-11 border-t border-bone-100/12">
-              {dict.why.items.map((item, index) => (
-                <li key={item.title} className="border-b border-bone-100/12">
-                  <Reveal delay={Math.min(index * 60, 220)}>
-                    <div className="grid grid-cols-[2.5rem_1fr] gap-x-4 py-6 sm:grid-cols-[3.5rem_1fr] sm:gap-x-6">
-                      <span
-                        aria-hidden="true"
-                        className="font-display text-[0.9rem] text-gold-400 tabular-nums"
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div>
-                        <h3 className="text-[1.2rem] leading-snug text-bone-50">
-                          {item.title}
-                        </h3>
-                        <p className="mt-2.5 text-[0.95rem] leading-relaxed text-bone-200/70">
-                          {item.body}
-                        </p>
-                      </div>
-                    </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
+            <Reveal delay={80}>
+              <div className="mt-10">
+                <WorkflowTabs items={dict.why.items} />
+              </div>
+            </Reveal>
           </div>
         </div>
       </div>
