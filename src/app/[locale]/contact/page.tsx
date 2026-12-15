@@ -94,35 +94,35 @@ export default async function ContactPage({
 
       <Section surface="bone" spacing="none" className="pt-2 pb-4 sm:pt-4">
         <Container>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             {choices.map(({ href, title, body, Icon, dark }) => (
               <li key={href}>
                 <a
                   href={href}
                   className={
                     dark
-                      ? "group flex h-full items-center gap-5 rounded-sm bg-ink-950 p-5 text-bone-100 transition-colors hover:bg-ink-900 sm:p-6 dark:bg-ink-800 dark:hover:bg-ink-700"
-                      : "group flex h-full items-center gap-5 rounded-sm border border-ink-900/15 bg-bone-100 p-5 text-ink-900 transition-colors hover:border-ink-900/40 sm:p-6 dark:border-bone-100/15 dark:bg-ink-900 dark:text-bone-50 dark:hover:border-bone-100/40"
+                      ? "group flex h-full items-center gap-4 rounded-sm bg-ink-950 px-4 py-4 sm:gap-5 text-bone-100 transition-colors hover:bg-ink-900 sm:p-6 dark:bg-ink-800 dark:hover:bg-ink-700"
+                      : "group flex h-full items-center gap-4 rounded-sm border border-ink-900/15 bg-bone-100 px-4 py-4 sm:gap-5 text-ink-900 transition-colors hover:border-ink-900/40 sm:p-6 dark:border-bone-100/15 dark:bg-ink-900 dark:text-bone-50 dark:hover:border-bone-100/40"
                   }
                 >
                   <span
                     className={
                       dark
-                        ? "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-400/50 text-gold-400"
-                        : "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-500/50 text-gold-700 dark:text-gold-400"
+                        ? "flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-gold-400/50 text-gold-400"
+                        : "flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-gold-500/50 text-gold-700 dark:text-gold-400"
                     }
                   >
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="flex-1">
-                    <span className="block font-display text-[1.2rem] leading-snug">
+                    <span className="block font-display text-[1.1rem] leading-snug sm:text-[1.2rem]">
                       {title}
                     </span>
                     <span
                       className={
                         dark
-                          ? "mt-1 block text-[0.92rem] leading-snug text-bone-200/75"
-                          : "mt-1 block text-[0.92rem] leading-snug text-ink-600 dark:text-bone-300"
+                          ? "mt-0.5 block text-[0.88rem] leading-snug sm:mt-1 sm:text-[0.92rem] text-bone-200/75"
+                          : "mt-0.5 block text-[0.88rem] leading-snug sm:mt-1 sm:text-[0.92rem] text-ink-600 dark:text-bone-300"
                       }
                     >
                       {body}

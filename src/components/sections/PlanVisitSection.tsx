@@ -148,24 +148,28 @@ export function PlanVisitSection({ locale, dict }: { locale: Locale; dict: Dicti
           </Reveal>
 
           <Reveal delay={60}>
-            <ul className="mt-9 grid gap-px overflow-hidden border border-ink-900/10 bg-ink-900/10 sm:grid-cols-2 lg:grid-cols-4 dark:border-bone-100/10 dark:bg-bone-100/10">
+            {/* On a phone each treatment is one compact row in a single list;
+                from 640px they become cards in a grid. */}
+            <ul className="mt-8 grid overflow-hidden rounded-sm border border-ink-900/10 bg-bone-50 sm:grid-cols-2 sm:gap-px sm:bg-ink-900/10 lg:grid-cols-4 dark:border-bone-100/10 dark:bg-ink-950 sm:dark:bg-bone-100/10">
               {visitRows.map((row) => (
                 <li
                   key={row.id}
-                  className="flex flex-col bg-bone-50 p-5 sm:p-6 dark:bg-ink-950"
+                  className="flex flex-col border-b border-ink-900/8 px-4 py-3.5 last:border-b-0 sm:flex sm:flex-col sm:border-b-0 sm:bg-bone-50 sm:p-6 dark:border-bone-100/10 sm:dark:bg-ink-950"
                 >
-                  <Link
-                    href={path(locale, row.href)}
-                    className="font-display text-[1.15rem] leading-snug text-ink-900 underline-offset-4 hover:underline dark:text-bone-50"
-                  >
-                    {row.label[locale]}
-                  </Link>
-                  <p className="mt-2 flex-1 text-[0.92rem] leading-snug text-ink-600 dark:text-bone-300">
-                    {row.visits[locale]}
-                  </p>
+                  <div className="min-w-0 sm:flex-1">
+                    <Link
+                      href={path(locale, row.href)}
+                      className="font-display text-[1.05rem] leading-snug text-ink-900 underline-offset-4 hover:underline sm:text-[1.15rem] dark:text-bone-50"
+                    >
+                      {row.label[locale]}
+                    </Link>
+                    <p className="mt-1 text-[0.88rem] leading-snug text-ink-600 sm:mt-2 sm:text-[0.92rem] dark:text-bone-300">
+                      {row.visits[locale]}
+                    </p>
+                  </div>
                   <p
                     className={cn(
-                      "mt-4 flex items-center gap-2 text-[0.8rem] font-medium",
+                      "mt-2 flex items-center gap-2 text-[0.8rem] leading-tight font-medium sm:mt-4",
                       fitText[row.fit],
                     )}
                   >
@@ -185,27 +189,37 @@ export function PlanVisitSection({ locale, dict }: { locale: Locale; dict: Dicti
           </Reveal>
 
           <Reveal delay={100}>
-            <h2 className="mt-14 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
+            <h2 className="mt-12 font-display text-[1.6rem] text-ink-900 sm:mt-14 dark:text-bone-50">
               {copy.stepsTitle}
             </h2>
-            <ol className="mt-7 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+            {/* A numbered timeline down the left on a phone; a row of four,
+                each under a gold rule, on a wide screen. */}
+            <ol className="mt-6 sm:mt-7 sm:grid sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-10">
               {copy.steps.map((step, index) => (
                 <li
                   key={step.title}
-                  className="border-t-2 border-gold-500 pt-5 dark:border-gold-400"
+                  className="relative grid grid-cols-[2.25rem_1fr] gap-x-4 pb-6 last:pb-0 sm:block sm:border-t-2 sm:border-gold-500 sm:pt-5 sm:pb-0 sm:dark:border-gold-400"
                 >
+                  {index < copy.steps.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-9 bottom-0 left-[1.125rem] w-px bg-gold-500/40 sm:hidden"
+                    />
+                  )}
                   <span
                     aria-hidden="true"
-                    className="font-display text-[1.6rem] leading-none text-gold-700 tabular-nums dark:text-gold-400"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-gold-500 font-display text-[0.95rem] text-gold-700 tabular-nums sm:h-auto sm:w-auto sm:justify-start sm:rounded-none sm:border-0 sm:text-[1.6rem] sm:leading-none dark:border-gold-400 dark:text-gold-400"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-3 text-[1.05rem] text-ink-900 dark:text-bone-50">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1.5 text-[0.93rem] leading-relaxed text-ink-600 dark:text-bone-300">
-                    {step.detail}
-                  </p>
+                  <div className="pt-1.5 sm:pt-0">
+                    <h3 className="text-[1.05rem] text-ink-900 sm:mt-3 dark:text-bone-50">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-[0.93rem] leading-relaxed text-ink-600 sm:mt-1.5 dark:text-bone-300">
+                      {step.detail}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ol>
