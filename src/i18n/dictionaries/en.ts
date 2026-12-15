@@ -16,7 +16,6 @@ export const en: Dictionary = {
     gallery: "Gallery",
     contact: "Contact",
     appointment: "Book an appointment",
-    planVisit: "Plan your visit",
     menu: "Menu",
     openMenu: "Open menu",
     closeMenu: "Close menu",

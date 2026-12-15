@@ -14,7 +14,6 @@ export const sq = {
     gallery: "Galeria",
     contact: "Kontakti",
     appointment: "Cakto takim",
-    planVisit: "Planifiko vizitën",
     menu: "Menyja",
     openMenu: "Hap menynë",
     closeMenu: "Mbyll menynë",

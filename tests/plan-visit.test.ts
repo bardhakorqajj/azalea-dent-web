@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import sitemap from "@/app/sitemap";
 import {
+  PLAN_VISIT_ANCHOR,
   PLAN_VISIT_ROUTE,
   PLAN_VISIT_TAG,
   formatPlanDate,
   planVisitCopy,
+  planVisitHref,
   planVisitMessage,
   visitRows,
 } from "@/content/plan-visit";
@@ -66,10 +68,10 @@ describe("plan your visit", () => {
     expect(formatPlanDate("2027-12-24")).toBe("24.12.2027");
   });
 
-  it("is in the sitemap in every language", () => {
+  it("lives on the contact page, and its old address is not in the sitemap", () => {
+    expect(planVisitHref("sq")).toBe(`/contact#${PLAN_VISIT_ANCHOR}`);
+    expect(planVisitHref("de")).toBe(`/de/contact#${PLAN_VISIT_ANCHOR}`);
     const urls = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(urls).toContain(PLAN_VISIT_ROUTE);
-    expect(urls).toContain(`/en${PLAN_VISIT_ROUTE}`);
-    expect(urls).toContain(`/de${PLAN_VISIT_ROUTE}`);
+    expect(urls).not.toContain(PLAN_VISIT_ROUTE);
   });
 });

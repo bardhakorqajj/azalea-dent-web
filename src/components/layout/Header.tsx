@@ -36,16 +36,12 @@ export function Header({ locale, dict }: HeaderProps) {
   const isHome = pathname === path(locale);
   const [activeSection, setActiveSection] = useState<string | null>(null);
 
-  /* Six links, three flags and a theme switch only fit side by side from
-     1280px (German is the longest); narrower screens use the menu button. */
   const links = [
     { href: path(locale, "/services"), label: dict.nav.services },
     { href: path(locale, "/prices"), label: dict.nav.prices },
     { href: path(locale, "/about"), label: dict.nav.about },
     { href: path(locale, "/gallery"), label: dict.nav.gallery },
     { href: path(locale, "/contact"), label: dict.nav.contact },
-    /* Given a place in the menu so patients coming from abroad find it. */
-    { href: path(locale, "/planifikoni-viziten"), label: dict.nav.planVisit },
   ];
 
   /* Tracks which homepage section is under the reading line, so the matching
@@ -144,15 +140,15 @@ export function Header({ locale, dict }: HeaderProps) {
           <Logo />
         </Link>
 
-        <nav aria-label={dict.nav.menu} className="hidden xl:block">
-          <ul className="flex items-center gap-7 2xl:gap-9">
+        <nav aria-label={dict.nav.menu} className="hidden lg:block">
+          <ul className="flex items-center gap-9">
             {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   aria-current={isActive(link.href) ? "page" : undefined}
                   className={cn(
-                    "relative py-2 text-[0.82rem] font-medium tracking-wide whitespace-nowrap transition-colors",
+                    "relative py-2 text-[0.82rem] font-medium tracking-wide transition-colors",
                     "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold-500 after:transition-transform after:duration-300 hover:after:scale-x-100",
                     isActive(link.href)
                       ? "text-ink-900 after:scale-x-100 dark:text-bone-50"
@@ -168,7 +164,7 @@ export function Header({ locale, dict }: HeaderProps) {
 
         <div className="flex items-center gap-3">
           <div
-            className="hidden items-center gap-1.5 text-[0.7rem] tracking-[0.1em] uppercase xl:flex"
+            className="hidden items-center gap-1.5 text-[0.7rem] tracking-[0.1em] uppercase lg:flex"
             role="group"
             aria-label={dict.nav.language}
           >
@@ -205,7 +201,7 @@ export function Header({ locale, dict }: HeaderProps) {
             ))}
           </div>
 
-          <span className="hidden xl:inline-flex">
+          <span className="hidden lg:inline-flex">
             <ThemeToggle labels={dict.nav.theme} />
           </span>
 
@@ -221,7 +217,7 @@ export function Header({ locale, dict }: HeaderProps) {
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="-mr-2 inline-flex h-12 w-12 items-center justify-center text-ink-900 xl:hidden dark:text-bone-50"
+            className="-mr-2 inline-flex h-12 w-12 items-center justify-center text-ink-900 lg:hidden dark:text-bone-50"
           >
             <span className="sr-only">
               {open ? dict.nav.closeMenu : dict.nav.openMenu}
@@ -238,7 +234,7 @@ export function Header({ locale, dict }: HeaderProps) {
       <div
         id="mobile-menu"
         hidden={!open}
-        className="border-t border-ink-900/10 bg-bone-50 xl:hidden dark:border-bone-100/12 dark:bg-ink-950"
+        className="border-t border-ink-900/10 bg-bone-50 lg:hidden dark:border-bone-100/12 dark:bg-ink-950"
       >
         <nav aria-label={dict.nav.menu} className="px-6 pt-4 pb-8 sm:px-8">
           <ul className="flex flex-col">

@@ -5,8 +5,8 @@ import { WhatsApp } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { whatsappHref } from "@/content/clinic";
-import { PLAN_VISIT_ROUTE, PLAN_VISIT_TAG, planVisitCopy } from "@/content/plan-visit";
-import { path, type Locale } from "@/i18n/config";
+import { PLAN_VISIT_TAG, planVisitCopy, planVisitHref } from "@/content/plan-visit";
+import type { Locale } from "@/i18n/config";
 
 /**
  * The home page's way into "Planifikoni vizitën", for patients who come home
@@ -36,7 +36,7 @@ export function PlanVisitBand({ locale }: { locale: Locale }) {
             </div>
 
             <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-              <ButtonLink href={path(locale, PLAN_VISIT_ROUTE)} variant="onDark" withArrow>
+              <ButtonLink href={planVisitHref(locale)} variant="onDark" withArrow>
                 {copy.band.cta}
               </ButtonLink>
               {whatsapp && (

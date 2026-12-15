@@ -1,4 +1,4 @@
-import type { Locale } from "@/i18n/config";
+import { path, type Locale } from "@/i18n/config";
 
 import type { Localised } from "./services";
 
@@ -12,7 +12,19 @@ import type { Localised } from "./services";
  * The clinic should confirm or correct them.
  */
 
+/** The old page's address; it now redirects to the section on the contact page. */
 export const PLAN_VISIT_ROUTE = "/planifikoni-viziten";
+
+/** The id of the "plan your visit" section on the contact page. */
+export const PLAN_VISIT_ANCHOR = "planifikoni-viziten";
+
+/** The id of the booking section above it, on the same page. */
+export const CONTACT_FORM_ANCHOR = "kerkese-per-takim";
+
+/** Where every "plan your visit" link goes. */
+export function planVisitHref(locale: Locale): string {
+  return `${path(locale, "/contact")}#${PLAN_VISIT_ANCHOR}`;
+}
 
 /** Whether a treatment usually fits in one stay. Drives the badge colour. */
 export type StayFit = "yes" | "startEarly" | "twoTrips";
@@ -156,6 +168,14 @@ export type PlanVisitCopy = {
   formAlternative: string;
   formLink: string;
 
+  /** The two cards at the top of the contact page, one for each kind of visitor. */
+  choice: {
+    localTitle: string;
+    localBody: string;
+    abroadTitle: string;
+    abroadBody: string;
+  };
+
   /** The band on the home page that leads here. */
   band: { eyebrow: string; title: string; body: string; cta: string; whatsapp: string };
 };
@@ -240,6 +260,13 @@ export const planVisitCopy: Record<Locale, PlanVisitCopy> = {
     formAlternative: "Preferoni formularin?",
     formLink: "Kërkesë për takim",
 
+    choice: {
+      localTitle: "Jeni në Prishtinë?",
+      localBody: "Dërgoni një kërkesë për takim ose një mesazh.",
+      abroadTitle: "Vini nga jashtë?",
+      abroadBody: "Planifikoni vizitën sipas ditëve që jeni këtu, me WhatsApp.",
+    },
+
     band: {
       eyebrow: "Vini nga jashtë?",
       title: "Planifikoni trajtimin para se të arrini",
@@ -322,6 +349,13 @@ export const planVisitCopy: Record<Locale, PlanVisitCopy> = {
     formAlternative: "Prefer the form?",
     formLink: "Appointment request",
 
+    choice: {
+      localTitle: "In Prishtina?",
+      localBody: "Send an appointment request or a message.",
+      abroadTitle: "Coming from abroad?",
+      abroadBody: "Plan your visit around the days you are here, over WhatsApp.",
+    },
+
     band: {
       eyebrow: "Coming from abroad?",
       title: "Plan your treatment before you arrive",
@@ -403,6 +437,13 @@ export const planVisitCopy: Record<Locale, PlanVisitCopy> = {
 
     formAlternative: "Lieber das Formular?",
     formLink: "Terminanfrage",
+
+    choice: {
+      localTitle: "Sie sind in Prishtina?",
+      localBody: "Senden Sie eine Terminanfrage oder eine Nachricht.",
+      abroadTitle: "Sie kommen aus dem Ausland?",
+      abroadBody: "Planen Sie Ihren Besuch passend zu Ihren Tagen hier, per WhatsApp.",
+    },
 
     band: {
       eyebrow: "Sie kommen aus dem Ausland?",

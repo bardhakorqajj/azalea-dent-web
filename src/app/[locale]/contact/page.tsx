@@ -5,7 +5,9 @@ import { AppointmentForm } from "@/components/forms/AppointmentForm";
 import { MessageForm } from "@/components/forms/MessageForm";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ClinicDetails } from "@/components/sections/ClinicDetails";
+import { PlanVisitSection } from "@/components/sections/PlanVisitSection";
 import { Container } from "@/components/ui/Container";
+import { ArrowRight, Calendar, WhatsApp } from "@/components/ui/Icons";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Section } from "@/components/ui/Section";
 import { defaultLocale, isLocale, path, type Locale } from "@/i18n/config";
@@ -15,6 +17,11 @@ import { pageMetadata } from "@/lib/seo";
 import { getPublicDictionary } from "@/lib/public/dictionary";
 import { publicServices } from "@/lib/public/services";
 import { absoluteUrl } from "@/lib/site";
+import {
+  CONTACT_FORM_ANCHOR,
+  PLAN_VISIT_ANCHOR,
+  planVisitCopy,
+} from "@/content/plan-visit";
 
 export async function generateMetadata({
   params,
@@ -52,6 +59,26 @@ export default async function ContactPage({
     label: service.title[locale],
   }));
 
+  const plan = planVisitCopy[locale];
+  /* Two ways in, side by side under the title: booking for someone already
+     in Prishtina, the visit planner for someone coming from abroad. */
+  const choices = [
+    {
+      href: `#${CONTACT_FORM_ANCHOR}`,
+      title: plan.choice.localTitle,
+      body: plan.choice.localBody,
+      Icon: Calendar,
+      dark: false,
+    },
+    {
+      href: `#${PLAN_VISIT_ANCHOR}`,
+      title: plan.choice.abroadTitle,
+      body: plan.choice.abroadBody,
+      Icon: WhatsApp,
+      dark: true,
+    },
+  ];
+
   return (
     <>
       <PageHeader
@@ -65,7 +92,51 @@ export default async function ContactPage({
         ]}
       />
 
-      <Section surface="bone">
+      <Section surface="bone" spacing="none" className="pt-2 pb-4 sm:pt-4">
+        <Container>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {choices.map(({ href, title, body, Icon, dark }) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  className={
+                    dark
+                      ? "group flex h-full items-center gap-5 rounded-sm bg-ink-950 p-5 text-bone-100 transition-colors hover:bg-ink-900 sm:p-6 dark:bg-ink-800 dark:hover:bg-ink-700"
+                      : "group flex h-full items-center gap-5 rounded-sm border border-ink-900/15 bg-bone-100 p-5 text-ink-900 transition-colors hover:border-ink-900/40 sm:p-6 dark:border-bone-100/15 dark:bg-ink-900 dark:text-bone-50 dark:hover:border-bone-100/40"
+                  }
+                >
+                  <span
+                    className={
+                      dark
+                        ? "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-400/50 text-gold-400"
+                        : "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-500/50 text-gold-700 dark:text-gold-400"
+                    }
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block font-display text-[1.2rem] leading-snug">
+                      {title}
+                    </span>
+                    <span
+                      className={
+                        dark
+                          ? "mt-1 block text-[0.92rem] leading-snug text-bone-200/75"
+                          : "mt-1 block text-[0.92rem] leading-snug text-ink-600 dark:text-bone-300"
+                      }
+                    >
+                      {body}
+                    </span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 rotate-90 opacity-60 transition-transform group-hover:translate-y-0.5" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+
+      <Section id={CONTACT_FORM_ANCHOR} surface="bone" className="scroll-mt-20">
         <Container>
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
@@ -106,6 +177,8 @@ export default async function ContactPage({
           </div>
         </Container>
       </Section>
+
+      <PlanVisitSection locale={locale} dict={dict} />
 
       <JsonLd
         data={pageSchema({

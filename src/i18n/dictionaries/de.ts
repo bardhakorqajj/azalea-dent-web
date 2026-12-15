@@ -19,7 +19,6 @@ export const de: Dictionary = {
     gallery: "Galerie",
     contact: "Kontakt",
     appointment: "Termin vereinbaren",
-    planVisit: "Besuch planen",
     menu: "Menü",
     openMenu: "Menü öffnen",
     closeMenu: "Menü schließen",
