@@ -11,17 +11,21 @@ import type { Locale } from "@/i18n/config";
 /**
  * The home page's way into "Planifikoni vizitën", for patients who come home
  * from abroad. Dark, like the other accent bands, so it is noticed between the
- * treatments and the rest of the page.
+ * treatments and the rest of the page. Set as a rounded card on the light
+ * surface, so it stays apart from the dark section that follows it.
  */
 export function PlanVisitBand({ locale }: { locale: Locale }) {
   const copy = planVisitCopy[locale];
   const whatsapp = whatsappHref(`${copy.message.greeting}\n\n${PLAN_VISIT_TAG}`);
 
   return (
-    <Section surface="ink" spacing="tight" className="surface-grain">
+    <Section surface="bone" spacing="none" className="pb-14 sm:pb-16 lg:pb-20">
       <Container>
         <Reveal>
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
+          <div
+            data-surface="dark"
+            className="surface-grain flex flex-col gap-8 overflow-hidden rounded-lg bg-ink-950 px-6 py-9 text-bone-100 sm:px-10 sm:py-11 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:px-14 dark:bg-ink-900"
+          >
             <div className="max-w-2xl">
               <p className="eyebrow flex items-center gap-3 text-gold-400">
                 <AzaleaMark className="h-6 w-6 shrink-0 text-gold-400" weight={3.6} />

@@ -213,7 +213,7 @@ export async function TreatmentLanding({ route, params }: { route: string; param
 
             <aside className="lg:col-span-5">
               <Reveal delay={60}>
-                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg">
                   <Image
                     src={photo.src}
                     alt={photo.alt[locale]}
@@ -244,7 +244,7 @@ export async function TreatmentLanding({ route, params }: { route: string; param
                   </ul>
                 </div>
 
-                <div className="mt-10 bg-ink-950 p-7" data-surface="dark">
+                <div className="mt-10 rounded-lg bg-ink-950 p-7" data-surface="dark">
                   <h2 className="font-display text-[1.3rem] text-bone-50">{copy.ctaTitle}</h2>
                   <p className="mt-3 text-[0.93rem] leading-relaxed text-bone-200/75">
                     {copy.ctaBody}

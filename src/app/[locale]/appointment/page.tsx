@@ -86,7 +86,7 @@ export default async function AppointmentPage({
             </div>
 
             <aside className="lg:col-span-5">
-              <div className="border border-ink-900/12 bg-bone-100 p-7 sm:p-9 dark:border-bone-100/12 dark:bg-ink-900">
+              <div className="rounded-lg border border-ink-900/12 bg-bone-100 p-6 sm:p-9 dark:border-bone-100/12 dark:bg-ink-900">
                 <h2 className="font-display text-[1.5rem] text-ink-900 dark:text-bone-50">
                   {dict.appointment.directTitle}
                 </h2>

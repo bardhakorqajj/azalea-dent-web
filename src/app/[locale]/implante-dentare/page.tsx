@@ -223,7 +223,7 @@ export default async function ImplantsPage({
 
             <aside className="lg:col-span-5">
               <Reveal delay={60}>
-                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg">
                   <Image
                     src={photo.src}
                     alt={photo.alt[locale]}
@@ -254,7 +254,7 @@ export default async function ImplantsPage({
                   </ul>
                 </div>
 
-                <div className="mt-10 bg-ink-950 p-7" data-surface="dark">
+                <div className="mt-10 rounded-lg bg-ink-950 p-7" data-surface="dark">
                   <h2 className="font-display text-[1.3rem] text-bone-50">
                     {dict.implants.ctaTitle}
                   </h2>

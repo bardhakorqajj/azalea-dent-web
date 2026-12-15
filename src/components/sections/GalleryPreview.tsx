@@ -9,7 +9,11 @@ import { photos, type PhotoKey } from "@/content/images";
 import { path, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
-/** Three photographs at one size, on one line, in the order you meet the clinic. */
+/**
+ * Three photographs at one size, on one line, in the order you meet the
+ * clinic. On a phone they become a row to swipe through rather than three
+ * tall pictures stacked.
+ */
 const PREVIEW: PhotoKey[] = ["facadeNight", "reception", "glassDetail"];
 
 export function GalleryPreview({
@@ -40,18 +44,18 @@ export function GalleryPreview({
           </div>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6 lg:mt-12 lg:gap-8">
+        <div className="-mx-6 mt-10 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:gap-8">
           {PREVIEW.map((key, index) => {
             const photo = photos[key];
             return (
-              <Reveal key={key} delay={index * 80}>
+              <Reveal key={key} delay={index * 80} className="w-[80%] shrink-0 snap-start sm:w-auto">
                 <figure>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
                     <Image
                       src={photo.src}
                       alt={photo.alt[locale]}
                       placeholder="blur"
-                      sizes="(min-width: 640px) 33vw, 100vw"
+                      sizes="(min-width: 640px) 33vw, 80vw"
                       className="h-full w-full object-cover"
                       style={{ objectPosition: photo.focus }}
                     />

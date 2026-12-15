@@ -107,7 +107,7 @@ export function PlanVisitSection({ locale, dict }: { locale: Locale; dict: Dicti
             <div className="lg:col-span-6">
               <Reveal delay={80}>
                 {whatsapp && (
-                  <div className="shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
+                  <div className="rounded-lg shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
                     <VisitPlanner
                       locale={locale}
                       dict={dict}

@@ -49,6 +49,11 @@
   --color-gold-700: #85621d;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Softer corners on buttons, fields and cards (`rounded-sm` everywhere on
+     the public site); `rounded-lg` is used for photographs and panels. */
+  --radius-sm: 0.5rem;
+  --radius-lg: 0.875rem;
 }
 
 @layer base {
