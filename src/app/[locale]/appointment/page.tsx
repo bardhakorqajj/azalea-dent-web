@@ -94,7 +94,12 @@ export default async function AppointmentPage({
                   dict={dict}
                   className="mt-5 border-t border-ink-900/10 dark:border-bone-100/12"
                 />
-                <MessagingLinks dict={dict} className="mt-6" />
+                <MessagingLinks
+                  dict={dict}
+                  className="mt-6"
+                  withWhatsApp
+                  iconOnly
+                />
 
                 {clinic.hours.length > 0 && (
                   <div className="mt-8">
@@ -133,7 +138,10 @@ export default async function AppointmentPage({
           name: dict.meta.appointmentTitle,
           description: dict.meta.appointmentDescription,
           breadcrumbs: [
-            { name: dict.nav.appointment, url: absoluteUrl(path(locale, "/appointment")) },
+            {
+              name: dict.nav.appointment,
+              url: absoluteUrl(path(locale, "/appointment")),
+            },
           ],
         })}
       />
