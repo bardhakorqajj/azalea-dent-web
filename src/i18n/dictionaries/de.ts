@@ -246,7 +246,7 @@ export const de: Dictionary = {
       {
         question: "Wie vereinbare ich einen Termin?",
         answer:
-          "Füllen Sie das Terminanfrageformular auf dieser Website aus oder schreiben Sie uns direkt auf Instagram. Wir melden uns, um Datum und Uhrzeit zu bestätigen.",
+          "Füllen Sie das Terminanfrageformular auf dieser Website aus oder schreiben Sie uns direkt. Wir melden uns, um Datum und Uhrzeit zu bestätigen.",
       },
       {
         question: "Wo ist die Praxis und wie finde ich Sie?",

@@ -241,7 +241,7 @@ export const sq = {
       {
         question: "Si mund të caktoj një takim?",
         answer:
-          "Plotësoni formularin e kërkesës për takim në këtë faqe, ose na shkruani direkt në Instagram. Ju kontaktojmë për të konfirmuar datën dhe orën.",
+          "Plotësoni formularin e kërkesës për takim në këtë faqe, ose na shkruani direkt. Ju kontaktojmë për të konfirmuar datën dhe orën.",
       },
       {
         question: "Ku ndodhet klinika dhe si mund t'ju gjej?",
