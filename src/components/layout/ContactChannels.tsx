@@ -186,6 +186,64 @@ export function ContactChannelList({
 }
 
 /**
+ * The phone numbers and the email address as a grid of small cards, one per
+ * number, each a single tap target. Used on the contact page.
+ */
+export function ContactChannelGrid({
+  dict,
+  className,
+}: {
+  dict: Dictionary;
+  className?: string;
+}) {
+  const cards = contactChannels(dict).flatMap((group) =>
+    group.items.map((item) => ({
+      ...item,
+      key: item.href,
+      label: group.label,
+      Icon: group.Icon,
+      kind: group.key,
+    })),
+  );
+  if (cards.length === 0) return null;
+
+  return (
+    <ul className={cn("grid grid-cols-2 gap-2.5", className)}>
+      {cards.map((card) => {
+        /* A lone last card spans the row and keeps its icon beside the text;
+           half-width cards on a phone put the icon above, so the number fits. */
+        const wide = card.kind === "email" && cards.length % 2 === 1;
+        return (
+          <li key={card.key} className={cn(wide && "col-span-2")}>
+            <a
+              href={card.href}
+              className={cn(
+                "group flex h-full gap-3.5 rounded-lg border border-ink-900/10 bg-bone-50 px-4 py-3.5 transition-colors hover:border-gold-500/60 dark:border-bone-100/12 dark:bg-ink-900/60 dark:hover:border-gold-400/50",
+                wide
+                  ? "items-center"
+                  : "flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-3.5",
+              )}
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500/12 text-gold-700 dark:bg-gold-400/12 dark:text-gold-400">
+                <card.Icon className="h-[1.1rem] w-[1.1rem]" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[0.72rem] tracking-[0.12em] text-ink-500 uppercase dark:text-bone-300/70">
+                  {card.label}
+                </span>
+                <span className="mt-0.5 block truncate text-[0.98rem] text-ink-900 tabular-nums transition-colors group-hover:text-gold-700 dark:text-bone-50 dark:group-hover:text-gold-300">
+                  {card.value}
+                </span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
  * WhatsApp, Viber, Instagram and Facebook as compact tappable chips.
  * WhatsApp is shown only where `withWhatsApp` is set: on the contact page.
  * Everywhere else it would be one more copy of the same button.
@@ -195,12 +253,40 @@ export function MessagingLinks({
   tone = "light",
   className,
   withWhatsApp = false,
-}: ToneProps & { withWhatsApp?: boolean }) {
+  iconOnly = false,
+}: ToneProps & { withWhatsApp?: boolean; iconOnly?: boolean }) {
   const channels = messagingChannels(dict).filter(
     (channel) => withWhatsApp || channel.key !== "whatsapp",
   );
   if (channels.length === 0) return null;
   const isDark = tone === "dark";
+
+  if (iconOnly) {
+    return (
+      <ul className={cn("flex flex-wrap gap-2.5", className)}>
+        {channels.map((channel) => (
+          <li key={channel.key}>
+            <a
+              href={channel.href}
+              {...(channel.href.startsWith("http")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+              aria-label={channel.label}
+              title={channel.label}
+              className={cn(
+                "inline-flex h-12 w-12 items-center justify-center rounded-full border transition-colors",
+                isDark
+                  ? "border-bone-100/25 hover:border-gold-400"
+                  : "border-ink-900/15 bg-bone-50 hover:border-gold-500 dark:border-bone-100/20 dark:bg-ink-900/60 dark:hover:border-gold-400",
+              )}
+            >
+              <channel.Icon className="h-5 w-5" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
+  }
 
   return (
     /* An even grid, so every channel button is exactly the same size
@@ -422,7 +508,7 @@ export function FallbackChannels({
   if (channels.length === 0) return null;
 
   return (
-    <ul className={cn("grid gap-2.5 sm:grid-cols-2", className)}>
+    <ul className={cn("grid grid-cols-2 gap-2.5", className)}>
       {channels.map((channel) => (
         <li key={channel.key}>
           <a
