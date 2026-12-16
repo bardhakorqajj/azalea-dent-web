@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 import {
-  ContactChannelList,
+  ContactChannelGrid,
   MessagingLinks,
 } from "@/components/layout/ContactChannels";
 import { clinic, formatAddress } from "@/content/clinic";
@@ -29,29 +29,54 @@ export function ClinicDetails({
         {dict.contact.infoTitle}
       </h2>
 
-      <div className="mt-8">
-        <h3 className="eyebrow text-ink-500 dark:text-bone-300">
-          {dict.visit.addressTitle}
-        </h3>
-        {address ? (
-          <address className="mt-3 text-[1rem] leading-relaxed text-ink-800 not-italic dark:text-bone-100">
-            {address}
-          </address>
-        ) : (
-          <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-500 dark:text-bone-300">
-            {dict.visit.addressPending}
-          </p>
-        )}
-        {clinic.mapsUrl && (
-          <a
-            href={clinic.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-block text-[0.88rem] text-ink-900 underline underline-offset-4 hover:text-gold-500 dark:text-bone-50 dark:hover:text-gold-400"
-          >
-            {dict.actions.directions}
-          </a>
-        )}
+      {/* Address beside a small map, so the two read as one place. */}
+      <div className="mt-8 grid grid-cols-[1fr_8.5rem] items-start gap-5 sm:grid-cols-[1fr_11rem]">
+        <div>
+          <h3 className="eyebrow text-ink-500 dark:text-bone-300">
+            {dict.visit.addressTitle}
+          </h3>
+          {address ? (
+            <address className="mt-3 text-[1rem] leading-relaxed text-ink-800 not-italic dark:text-bone-100">
+              {address}
+            </address>
+          ) : (
+            <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-500 dark:text-bone-300">
+              {dict.visit.addressPending}
+            </p>
+          )}
+          {clinic.mapsUrl && (
+            <a
+              href={clinic.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block text-[0.88rem] text-ink-900 underline underline-offset-4 hover:text-gold-500 dark:text-bone-50 dark:hover:text-gold-400"
+            >
+              {dict.actions.directions}
+            </a>
+          )}
+        </div>
+
+        {showMap &&
+          (clinic.mapsEmbedUrl ? (
+            <iframe
+              src={clinic.mapsEmbedUrl}
+              title={`${clinic.name}, ${dict.visit.addressTitle}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="aspect-square w-full rounded-lg border border-ink-900/12 bg-bone-100 dark:border-bone-100/12 dark:bg-ink-900"
+            />
+          ) : (
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg">
+              <Image
+                src={photos.facadeNight.src}
+                alt={photos.facadeNight.alt[locale]}
+                placeholder="blur"
+                sizes="11rem"
+                className="h-full w-full object-cover"
+                style={{ objectPosition: photos.facadeNight.focus }}
+              />
+            </div>
+          ))}
       </div>
 
       <div className="mt-9">
@@ -85,10 +110,7 @@ export function ClinicDetails({
         <h3 className="eyebrow text-ink-500 dark:text-bone-300">
           {dict.visit.contactTitle}
         </h3>
-        <ContactChannelList
-          dict={dict}
-          className="mt-2 border-t border-ink-900/10 dark:border-bone-100/12"
-        />
+        <ContactChannelGrid dict={dict} className="mt-4" />
         {clinic.phones.length === 0 && (
           <p className="mt-4 text-[0.9rem] leading-relaxed text-ink-500 dark:text-bone-300">
             {dict.visit.contactPending}
@@ -97,38 +119,8 @@ export function ClinicDetails({
         <h3 className="eyebrow mt-8 text-ink-500 dark:text-bone-300">
           {dict.visit.messagingTitle}
         </h3>
-        <MessagingLinks dict={dict} className="mt-4" withWhatsApp />
+        <MessagingLinks dict={dict} className="mt-4" withWhatsApp iconOnly />
       </div>
-
-      {showMap && (
-        <div className="mt-10">
-          {clinic.mapsEmbedUrl ? (
-            <iframe
-              src={clinic.mapsEmbedUrl}
-              title={`${clinic.name}, ${dict.visit.addressTitle}`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="aspect-[4/3] w-full border border-ink-900/12 dark:border-bone-100/12"
-            />
-          ) : (
-            <figure>
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
-                <Image
-                  src={photos.facadeNight.src}
-                  alt={photos.facadeNight.alt[locale]}
-                  placeholder="blur"
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="h-full w-full object-cover"
-                  style={{ objectPosition: photos.facadeNight.focus }}
-                />
-              </div>
-              <figcaption className="mt-3 text-[0.85rem] text-ink-500 dark:text-bone-300">
-                {dict.visit.mapUnavailable}
-              </figcaption>
-            </figure>
-          )}
-        </div>
-      )}
     </div>
   );
 }
