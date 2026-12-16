@@ -20,6 +20,9 @@ import work11 from "@/assets/images/work-11.jpg";
 import work12 from "@/assets/images/work-12.jpg";
 import work13 from "@/assets/images/work-13.jpg";
 import work14 from "@/assets/images/work-14.jpg";
+import work15 from "@/assets/images/work-15.jpg";
+import work16 from "@/assets/images/work-16.jpg";
+import work17 from "@/assets/images/work-17.jpg";
 
 import type { Localised } from "./services";
 
@@ -343,6 +346,46 @@ export const workPhotos: Photo[] = [
       sq: "Pamje ballore dhe anësore, para dhe pas",
       en: "Front and side view, before and after",
       de: "Ansicht von vorn und von der Seite, vorher und nachher",
+    },
+  },
+  /* One patient, three single photographs: before, then two views after. */
+  {
+    src: work15,
+    alt: {
+      sq: "Para: dhëmbë të verdhë e të konsumuar, me hapësira ku mungojnë dhëmbë në harkun e poshtëm.",
+      en: "Before: yellowed, worn teeth, with gaps where teeth are missing in the lower arch.",
+      de: "Vorher: verfärbte, abgenutzte Zähne mit Lücken, wo im Unterkiefer Zähne fehlen.",
+    },
+    caption: {
+      sq: "Buzëqeshja, para",
+      en: "The smile, before",
+      de: "Das Lächeln, vorher",
+    },
+  },
+  {
+    src: work16,
+    alt: {
+      sq: "Pas: i njëjti pacient me dhëmbë të bardhë dhe të rregullt në të dy harqet, pa hapësira.",
+      en: "After: the same patient with white, even teeth in both arches and no gaps.",
+      de: "Nachher: derselbe Patient mit weißen, ebenmäßigen Zähnen in beiden Kiefern, ohne Lücken.",
+    },
+    caption: {
+      sq: "Buzëqeshja, pas",
+      en: "The smile, after",
+      de: "Das Lächeln, nachher",
+    },
+  },
+  {
+    src: work17,
+    alt: {
+      sq: "Pas, nga afër: harqet e sipërm dhe të poshtëm të përfunduar, me buzët të mbajtura hapur me retraktor.",
+      en: "After, close up: the finished upper and lower arches, with the lips held open by a retractor.",
+      de: "Nachher, aus der Nähe: Ober- und Unterkiefer nach der Behandlung, die Lippen mit einem Wangenhalter geöffnet.",
+    },
+    caption: {
+      sq: "Harqet e përfunduara, nga afër",
+      en: "The finished arches, close up",
+      de: "Beide Kiefer nach der Behandlung, aus der Nähe",
     },
   },
 ];
