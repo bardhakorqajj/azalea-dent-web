@@ -1,19 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 
-import { ChevronDown } from "@/components/ui/Icons";
-import { formatPrice, type PriceGroup } from "@/content/prices";
+import { ArrowRight, ChevronDown } from "@/components/ui/Icons";
+import {
+  formatPrice,
+  lowestPrice,
+  popularPriceNames,
+  type PriceGroup,
+} from "@/content/prices";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
 /** Lower-case and strip accents, so "mbushje" finds "Mbushje" and "kurore" finds "kurorë". */
 function fold(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim();
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 }
 
 /**
@@ -25,7 +27,9 @@ function stems(query: string): string[] {
   return fold(query)
     .split(/\s+/)
     .filter(Boolean)
-    .map((word) => (word.length >= 4 ? word.replace(/[aeiouy]{1,2}$/, "") : word));
+    .map((word) =>
+      word.length >= 4 ? word.replace(/[aeiouy]{1,2}$/, "") : word,
+    );
 }
 
 /** Every query word must appear in the text. */
@@ -41,6 +45,9 @@ export type PriceBrowserLabels = {
   noResults: string;
   filterLabel: string;
   all: string;
+  popularTitle: string;
+  from: string;
+  aboutCategory: string;
 };
 
 /**
@@ -55,13 +62,26 @@ export function PriceBrowser({
   groups,
   locale,
   labels,
+  groupHrefs,
 }: {
   groups: PriceGroup[];
   locale: Locale;
   labels: PriceBrowserLabels;
+  /** Treatment page for each group id, linked under its prices. */
+  groupHrefs: Record<string, string>;
 }) {
   const baseId = useId();
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  // Every group starts open: the prices are what the visitor came for.
+  const [open, setOpen] = useState<Set<string>>(
+    () => new Set(groups.map((group) => group.id)),
+  );
+  const popular = popularPriceNames.flatMap((name) => {
+    for (const group of groups) {
+      const item = group.items.find((entry) => entry.name.sq === name);
+      if (item) return [{ item, group }];
+    }
+    return [];
+  });
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const words = stems(query);
@@ -70,7 +90,10 @@ export function PriceBrowser({
   const visible = groups
     .filter((group) => category === "all" || group.id === category)
     .map((group) => {
-      const items = group.items.map((item, index) => ({ item, key: `${group.id}/${index}` }));
+      const items = group.items.map((item, index) => ({
+        item,
+        key: `${group.id}/${index}`,
+      }));
       if (!searching) return { group, items };
       const groupMatches =
         matches(group.title[locale], words) || matches(group.title.sq, words);
@@ -79,7 +102,9 @@ export function PriceBrowser({
         items: groupMatches
           ? items
           : items.filter(
-              ({ item }) => matches(item.name[locale], words) || matches(item.name.sq, words),
+              ({ item }) =>
+                matches(item.name[locale], words) ||
+                matches(item.name.sq, words),
             ),
       };
     })
@@ -96,6 +121,36 @@ export function PriceBrowser({
 
   return (
     <>
+      {popular.length > 0 && (
+        <div className="mb-10">
+          <h2 className="eyebrow font-sans text-gold-700 dark:text-gold-400">
+            {labels.popularTitle}
+          </h2>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {popular.map(({ item, group }) => (
+              <li key={item.name.sq}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setCategory(group.id);
+                    setOpen((current) => new Set(current).add(group.id));
+                  }}
+                  className="flex h-full w-full flex-col justify-between gap-4 rounded-2xl border border-ink-900/10 bg-bone-50 p-4 text-left transition-colors duration-300 hover:border-gold-500 dark:border-bone-100/12 dark:bg-ink-900 dark:hover:border-gold-400"
+                >
+                  <span className="text-[0.88rem] leading-snug text-ink-700 dark:text-bone-200">
+                    {item.name[locale]}
+                  </span>
+                  <span className="font-display text-[1.6rem] leading-none text-ink-900 tabular-nums dark:text-bone-50">
+                    {formatPrice(item.price)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
         <p className="max-w-2xl border-l-2 border-gold-500 pl-5 text-[0.95rem] leading-relaxed text-ink-600 dark:border-gold-400 dark:text-bone-300">
           {labels.note}
@@ -134,55 +189,68 @@ export function PriceBrowser({
         aria-label={labels.filterLabel}
         className="-mx-6 mt-7 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
       >
-        {[{ id: "all", label: labels.all }, ...groups.map((group) => ({ id: group.id, label: group.title[locale] }))].map(
-          (chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              aria-pressed={category === chip.id}
-              onClick={() => {
-                setCategory(chip.id);
-                if (chip.id !== "all") setOpen((current) => new Set(current).add(chip.id));
-              }}
-              className={cn(
-                "min-h-10 shrink-0 rounded-full border px-4 text-[0.82rem] whitespace-nowrap transition-colors duration-300",
-                category === chip.id
-                  ? "border-ink-900 bg-ink-900 text-bone-50 dark:border-gold-400 dark:bg-gold-400 dark:text-ink-950"
-                  : "border-ink-900/15 text-ink-700 hover:border-ink-900/40 dark:border-bone-100/15 dark:text-bone-200 dark:hover:border-bone-100/40",
-              )}
-            >
-              {chip.label}
-            </button>
-          ),
-        )}
+        {[
+          { id: "all", label: labels.all },
+          ...groups.map((group) => ({
+            id: group.id,
+            label: group.title[locale],
+          })),
+        ].map((chip) => (
+          <button
+            key={chip.id}
+            type="button"
+            aria-pressed={category === chip.id}
+            onClick={() => {
+              setCategory(chip.id);
+              if (chip.id !== "all")
+                setOpen((current) => new Set(current).add(chip.id));
+            }}
+            className={cn(
+              "min-h-10 shrink-0 rounded-full border px-4 text-[0.82rem] whitespace-nowrap transition-colors duration-300",
+              category === chip.id
+                ? "border-ink-900 bg-ink-900 text-bone-50 dark:border-gold-400 dark:bg-gold-400 dark:text-ink-950"
+                : "border-ink-900/15 text-ink-700 hover:border-ink-900/40 dark:border-bone-100/15 dark:text-bone-200 dark:hover:border-bone-100/40",
+            )}
+          >
+            {chip.label}
+          </button>
+        ))}
       </div>
 
       <div className="mt-8 grid items-start gap-x-12 lg:grid-cols-2">
-          {visible.map(({ group, items }) => {
-            const expanded = searching || category === group.id || open.has(group.id);
-            const panelId = `${baseId}-${group.id}`;
-            return (
-              <section key={group.id} aria-labelledby={`${panelId}-title`}>
-                <h2 id={`${panelId}-title`} className="m-0">
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    aria-controls={panelId}
-                    onClick={() => toggle(group.id)}
-                    disabled={searching || category === group.id}
-                    className="eyebrow flex w-full items-center justify-between gap-4 border-b border-ink-900/15 py-4 text-left font-sans text-gold-700 transition-colors hover:text-ink-900 disabled:cursor-default dark:border-bone-100/15 dark:text-gold-400 dark:hover:text-bone-50"
-                  >
-                    <span>{group.title[locale]}</span>
-                    <span className="flex items-center gap-3 text-ink-500 dark:text-bone-300">
-                      <span className="tabular-nums">{items.length}</span>
-                      <ChevronDown
-                        className={cn("h-4 w-4 transition-transform duration-200", expanded && "rotate-180")}
-                      />
+        {visible.map(({ group, items }) => {
+          const expanded =
+            searching || category === group.id || open.has(group.id);
+          const panelId = `${baseId}-${group.id}`;
+          const href = groupHrefs[group.id];
+          return (
+            <section key={group.id} aria-labelledby={`${panelId}-title`}>
+              <h2 id={`${panelId}-title`} className="m-0">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={panelId}
+                  onClick={() => toggle(group.id)}
+                  disabled={searching || category === group.id}
+                  className="eyebrow flex w-full items-center justify-between gap-4 border-b border-ink-900/15 py-4 text-left font-sans text-gold-700 transition-colors hover:text-ink-900 disabled:cursor-default dark:border-bone-100/15 dark:text-gold-400 dark:hover:text-bone-50"
+                >
+                  <span>{group.title[locale]}</span>
+                  <span className="flex items-center gap-3 text-ink-500 dark:text-bone-300">
+                    <span className="tabular-nums">
+                      {labels.from} {formatPrice(lowestPrice(group))}
                     </span>
-                  </button>
-                </h2>
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 transition-transform duration-200",
+                        expanded && "rotate-180",
+                      )}
+                    />
+                  </span>
+                </button>
+              </h2>
 
-                <dl id={panelId} hidden={!expanded} className="pb-4">
+              <div id={panelId} hidden={!expanded} className="pb-4">
+                <dl>
                   {items.map(({ item, key }) => (
                     <div
                       key={key}
@@ -197,14 +265,27 @@ export function PriceBrowser({
                     </div>
                   ))}
                 </dl>
-              </section>
-            );
-          })}
-          {visible.length === 0 && (
-            <p className="text-[0.95rem] text-ink-600 dark:text-bone-300" role="status">
-              {labels.noResults}
-            </p>
-          )}
+                {href && (
+                  <Link
+                    href={href}
+                    className="mt-3 inline-flex items-center gap-2 text-[0.85rem] font-medium text-gold-700 hover:text-ink-900 dark:text-gold-400 dark:hover:text-bone-50"
+                  >
+                    {labels.aboutCategory}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+              </div>
+            </section>
+          );
+        })}
+        {visible.length === 0 && (
+          <p
+            className="text-[0.95rem] text-ink-600 dark:text-bone-300"
+            role="status"
+          >
+            {labels.noResults}
+          </p>
+        )}
       </div>
     </>
   );

@@ -3,7 +3,12 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { PriceBrowser } from "@/components/sections/PriceBrowser";
-import { formatPrice, priceGroups, type PriceGroup } from "@/content/prices";
+import {
+  formatPrice,
+  priceGroupService,
+  priceGroups,
+  type PriceGroup,
+} from "@/content/prices";
 import { path, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
@@ -52,6 +57,12 @@ export function PriceList({
           groups={priceGroups}
           locale={locale}
           labels={dict.prices}
+          groupHrefs={Object.fromEntries(
+            Object.entries(priceGroupService).map(([id, slug]) => [
+              id,
+              path(locale, `/services/${slug}`),
+            ]),
+          )}
         />
 
         <Reveal>

@@ -337,3 +337,30 @@ export function implantPrices(): PriceItem[] {
     (item): item is PriceItem => Boolean(item),
   );
 }
+
+/** Rows shown as quick cards above the full list, by their Albanian name. */
+export const popularPriceNames = [
+  "Kontrollë stomatologjike",
+  "Mbushje kompoziti e dhëmbëve të përhershëm",
+  "Pastrimi i dhëmbëve",
+  "Zbardhimi i dhëmbëve",
+  "Kurora zircon",
+  "Implanti",
+];
+
+/** The treatment page each price group belongs to (service slug). */
+export const priceGroupService: Record<string, string> = {
+  "e-pergjithshme": "stomatologji-e-pergjithshme",
+  pedodonci: "pedodonci",
+  "kirurgji-orale": "kirurgji-orale",
+  endodonci: "endodonci",
+  protetike: "protetike",
+  estetike: "estetike-dentare",
+  ortodonci: "ortodonci",
+  parodontologji: "parodontologji",
+};
+
+/** The lowest price in a group, for the "from" figure on its heading. */
+export function lowestPrice(group: PriceGroup): number {
+  return Math.min(...group.items.map((item) => item.price));
+}
