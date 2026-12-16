@@ -38,7 +38,9 @@ export type PhotoSource =
   | { url: string; width: number; height: number };
 
 /** Whether a source is a build-time import, and so has blur data. */
-export function isImportedPhoto(source: PhotoSource): source is StaticImageData {
+export function isImportedPhoto(
+  source: PhotoSource,
+): source is StaticImageData {
   return typeof (source as StaticImageData).src === "string";
 }
 
@@ -72,7 +74,7 @@ export const photos = {
       en: "The clinic entrance",
       de: "Der Eingang der Praxis",
     },
-    focus: "center 45%",
+    focus: "68% 12%",
   },
   reception: {
     src: reception,

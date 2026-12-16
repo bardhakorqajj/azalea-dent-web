@@ -17,7 +17,13 @@ import type { Dictionary } from "@/i18n/get-dictionary";
  * details of visiting on the other. Address and opening hours appear only once
  * they are set in `content/clinic.ts`.
  */
-export function VisitBand({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function VisitBand({
+  locale,
+  dict,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+}) {
   const photo = photos.facadeNight;
   const address = formatAddress();
   const hasHours = clinic.hours.length > 0;
@@ -28,22 +34,25 @@ export function VisitBand({ locale, dict }: { locale: Locale; dict: Dictionary }
       data-surface="dark"
       className="surface-grain bg-ink-950 text-bone-100"
     >
-      <div className="grid lg:grid-cols-2">
-        <div className="relative h-[62vw] max-h-[34rem] min-h-[18rem] w-full lg:h-full lg:max-h-none lg:min-h-[34rem]">
+      <div className="grid min-[1360px]:grid-cols-[1.3fr_1fr]">
+        <div className="relative h-[62vw] max-h-[34rem] min-h-[18rem] w-full min-[1360px]:h-full min-[1360px]:max-h-none min-[1360px]:min-h-[34rem]">
           <Image
             src={photo.src}
             alt={photo.alt[locale]}
             placeholder="blur"
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1360px) 57vw, 100vw"
             className="h-full w-full object-cover"
             style={{ objectPosition: photo.focus }}
           />
         </div>
 
-        <div className="flex items-center px-6 py-12 sm:px-10 lg:px-16 lg:py-16 xl:px-24">
+        <div className="flex items-center px-6 py-12 sm:px-10 lg:px-16 lg:py-16 xl:px-14">
           <Reveal className="w-full">
             <p className="eyebrow flex items-center gap-3 text-gold-400">
-              <span aria-hidden="true" className="h-px w-8 bg-current opacity-60" />
+              <span
+                aria-hidden="true"
+                className="h-px w-8 bg-current opacity-60"
+              />
               {dict.visit.eyebrow}
             </p>
             <h2 className="mt-5 text-[2rem] leading-[1.12] text-bone-50 sm:text-[2.5rem]">
@@ -107,7 +116,11 @@ export function VisitBand({ locale, dict }: { locale: Locale; dict: Dictionary }
               </div>
             </div>
 
-            <ContactChannelList dict={dict} tone="dark" className="mt-10 border-t border-bone-100/12" />
+            <ContactChannelList
+              dict={dict}
+              tone="dark"
+              className="mt-10 border-t border-bone-100/12"
+            />
 
             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-3">
               <ButtonLink
