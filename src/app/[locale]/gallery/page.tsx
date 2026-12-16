@@ -138,6 +138,7 @@ export default async function GalleryPage({
                  clinic's watermark, so the tile holds the whole frame
                  rather than cropping to a landscape shape. */
               aspect="aspect-[9/10]"
+              tileWidth="w-[66%] sm:w-[44%] lg:w-[34%]"
               fit="object-contain"
             />
           </Container>
