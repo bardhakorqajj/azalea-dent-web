@@ -54,7 +54,7 @@ export const en: Dictionary = {
     steps: ["Treatment", "Date and time", "Your details"],
     serviceTitle: "Treatment",
     dateTitle: "Date and time",
-    hoursNote: "Monday - Friday, 14:00 - 20:00. Appointments start every 30 minutes.",
+    hoursNote: "Monday - Friday, 08:00 - 20:00.",
     slotsLabel: "Preferred time",
     slotRequired: "Please pick a time.",
     detailsTitle: "Your details",
