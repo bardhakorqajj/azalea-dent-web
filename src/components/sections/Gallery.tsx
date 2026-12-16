@@ -52,6 +52,7 @@ export function Gallery({
   label,
   aspect = "aspect-[4/3]",
   tileWidth = "w-[78%] sm:w-[58%] lg:w-[46%]",
+  interval = 2500,
   fit = "object-cover",
 }: {
   locale: Locale;
@@ -62,6 +63,11 @@ export function Gallery({
   aspect?: string;
   /** Width of the front tile, as classes; narrower for portrait tiles. */
   tileWidth?: string;
+  /**
+   * Milliseconds between turns. Give each ring on a page its own, so they
+   * drift apart instead of turning in step.
+   */
+  interval?: number;
   /**
    * `object-contain` for photographs that must not lose an edge — a
    * before/after pair cropped to a landscape tile would drop half the point.
@@ -98,9 +104,9 @@ export function Gallery({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) turn(1);
-    }, 3200);
+    }, interval);
     return () => window.clearInterval(timer);
-  }, [paused, openIndex, total, turn]);
+  }, [paused, openIndex, total, turn, interval]);
 
   /* A horizontal swipe turns the ring; the click that ends it is ignored. */
   const swipe = useRef<{ x: number; moved: boolean } | null>(null);

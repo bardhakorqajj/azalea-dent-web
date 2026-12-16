@@ -139,6 +139,7 @@ export default async function GalleryPage({
                  rather than cropping to a landscape shape. */
               aspect="aspect-[9/10]"
               tileWidth="w-[66%] sm:w-[44%] lg:w-[34%]"
+              interval={2800}
               fit="object-contain"
             />
           </Container>
@@ -154,7 +155,10 @@ export default async function GalleryPage({
           name: dict.meta.galleryTitle,
           description: dict.meta.galleryDescription,
           breadcrumbs: [
-            { name: dict.nav.gallery, url: absoluteUrl(path(locale, "/gallery")) },
+            {
+              name: dict.nav.gallery,
+              url: absoluteUrl(path(locale, "/gallery")),
+            },
           ],
         })}
       />
