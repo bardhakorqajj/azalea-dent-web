@@ -243,6 +243,7 @@ export function ChannelIconLinks({
 }: ToneProps) {
   const links: Channel[] = [];
   const tel = telHref();
+  const wa = whatsappHref();
   const viber = viberHref();
 
   if (tel && clinic.phones[0]) {
@@ -252,6 +253,15 @@ export function ChannelIconLinks({
       label: dict.actions.call,
       value: clinic.phones[0],
       Icon: Phone,
+    });
+  }
+  if (wa) {
+    links.push({
+      key: "whatsapp",
+      href: wa,
+      label: dict.actions.whatsapp,
+      value: dict.actions.whatsapp,
+      Icon: WhatsAppBrand,
     });
   }
   if (viber) {

@@ -243,7 +243,7 @@ export const en: Dictionary = {
       {
         question: "How do I book an appointment?",
         answer:
-          "Fill in the appointment request form on this site, or message us directly on Instagram. We will get in touch to confirm the date and time.",
+          "Fill in the appointment request form on this site, or message us directly. We will get in touch to confirm the date and time.",
       },
       {
         question: "Where is the clinic and how do I find you?",
