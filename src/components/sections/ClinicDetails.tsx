@@ -30,7 +30,7 @@ export function ClinicDetails({
       </h2>
 
       {/* Address beside a small map, so the two read as one place. */}
-      <div className="mt-8 grid grid-cols-[1fr_8.5rem] items-start gap-5 sm:grid-cols-[1fr_11rem]">
+      <div className="mt-8 grid grid-cols-[1fr_10rem] items-start gap-5 sm:grid-cols-[1fr_14rem]">
         <div>
           <h3 className="eyebrow text-ink-500 dark:text-bone-300">
             {dict.visit.addressTitle}
@@ -43,16 +43,6 @@ export function ClinicDetails({
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-500 dark:text-bone-300">
               {dict.visit.addressPending}
             </p>
-          )}
-          {clinic.mapsUrl && (
-            <a
-              href={clinic.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-block text-[0.88rem] text-ink-900 underline underline-offset-4 hover:text-gold-500 dark:text-bone-50 dark:hover:text-gold-400"
-            >
-              {dict.actions.directions}
-            </a>
           )}
         </div>
 
@@ -71,7 +61,7 @@ export function ClinicDetails({
                 src={photos.facadeNight.src}
                 alt={photos.facadeNight.alt[locale]}
                 placeholder="blur"
-                sizes="11rem"
+                sizes="14rem"
                 className="h-full w-full object-cover"
                 style={{ objectPosition: photos.facadeNight.focus }}
               />
