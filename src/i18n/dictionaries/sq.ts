@@ -14,6 +14,8 @@ export const sq = {
     gallery: "Galeria",
     contact: "Kontakti",
     appointment: "Cakto takim",
+    openNow: "Hapur tani",
+    closedNow: "Mbyllur tani",
     menu: "Menyja",
     openMenu: "Hap menynë",
     closeMenu: "Mbyll menynë",
@@ -28,26 +30,45 @@ export const sq = {
 
   actions: {
     bookAppointment: "Cakto takim",
-    seeTreatments: "Shiko trajtimet",
+    seeTreatments: "Trajtimet",
     allTreatments: "Të gjitha trajtimet",
-    learnMore: "Mëso më shumë",
-    call: "Telefono",
+    learnMore: "Rreth klinikës",
+    call: "Telefoni",
     whatsapp: "WhatsApp",
     viber: "Viber",
     instagram: "Instagram",
     facebook: "Facebook",
     email: "Email",
-    directions: "Shiko në hartë",
-    back: "Kthehu",
-    backToHome: "Kthehu në ballinë",
-    viewGallery: "Shiko galerinë",
-    viewPrices: "Shiko çmimet",
+    directions: "Google Maps",
+    back: "Prapa",
+    backToHome: "Ballina",
+    viewGallery: "Galeria",
+    viewPrices: "Çmimet",
+  },
+
+  booking: {
+    title: "Cakto takim",
+    lead: "Tre hapa të shkurtër. Klinika ju kontakton për ta konfirmuar orën.",
+    steps: ["Shërbimi", "Data dhe ora", "Të dhënat"],
+    serviceTitle: "Trajtimi",
+    dateTitle: "Data dhe ora",
+    hoursNote: "E hënë - E premte, 14:00 - 20:00. Takimet fillojnë çdo 30 minuta.",
+    slotsLabel: "Ora e preferuar",
+    slotRequired: "Zgjidhni një orë.",
+    detailsTitle: "Të dhënat tuaja",
+    next: "Vazhdo",
+    back: "Prapa",
+    close: "Mbyll",
+    summaryTitle: "Përmbledhje",
+    estimateLabel: "Nga vlerësuesi i çmimeve",
+    whatsappLabel: "Përmbledhja në WhatsApp",
+    stepOf: "Hapi {step} nga {total}",
   },
 
   hero: {
     eyebrow: "Klinikë dentare në Prishtinë",
     title: "Kujdes dentar, me përkushtim ndaj buzëqeshjes suaj.",
-    lead: "Azalea Dent është klinikë dentare në Prishtinë, në rrugën Holger Petersen, me ambient të qetë pritjeje dhe dhomë trajtimi të pajisur plotësisht. Nga kontrolli, pastrimi dhe mbushjet te endodontia, protetika dhe implantet dentare, çdo plan trajtimi e diskutojmë bashkë me ju përpara se të fillojë.",
+    lead: "Klinikë dentare në rrugën Holger Petersen në Prishtinë. Çdo plan trajtimi diskutohet bashkë me ju para se të fillojë.",
     imageCaption: "Dhoma e trajtimit",
     scroll: "Zbrit",
   },
@@ -61,7 +82,7 @@ export const sq = {
     ],
     stats: [
       { value: "8", label: "Trajtime" },
-      { value: "14:00 – 20:00", label: "E hënë – E premte" },
+      { value: "14:00 - 20:00", label: "E hënë - E premte" },
     ],
   },
 
@@ -75,6 +96,14 @@ export const sq = {
     priceTitle: "Çmimi",
     highlightsTitle: "Të mira për t'u ditur",
     stepsTitle: "Si zhvillohet",
+    filterLabel: "Kategoria",
+    categories: {
+      all: "Të gjitha",
+      prevention: "Kontroll dhe parandalim",
+      restorative: "Mjekim dhe restaurim",
+      surgery: "Kirurgji dhe implante",
+      aesthetic: "Estetikë dhe drejtim",
+    },
     otherTitle: "Trajtime të tjera",
     ctaTitle: "Keni pyetje për këtë trajtim?",
     ctaBody:
@@ -89,6 +118,19 @@ export const sq = {
     searchLabel: "Kërko trajtimin",
     searchPlaceholder: "p.sh. mbushje, kurorë, pastrim",
     noResults: "Asnjë trajtim nuk përputhet me kërkimin.",
+    filterLabel: "Kategoria",
+    all: "Të gjitha",
+    estimateTitle: "Vlerësimi i trajtimit",
+    estimateNote: "Vlerësim i përafërt, jo detyrues. Kostoja përfundimtare caktohet pas ekzaminimit.",
+    countOne: "1 shërbim",
+    countMany: "{count} shërbime",
+    estimateTotal: "Totali i përafërt",
+    estimateSend: "Kërkesë për takim",
+    estimateClear: "Pastro",
+    add: "Shto: {item}",
+    remove: "Hiq: {item}",
+    estimateMessage: "Vlerësim nga lista e çmimeve",
+    estimateEmpty: "Shërbimet e shtuara me + shfaqen këtu.",
     ctaTitle: "Nuk e gjeni shërbimin që kërkoni?",
     ctaBody:
       "Na telefononi ose na shkruani dhe ju themi saktësisht se çfarë përfshin trajtimi dhe sa kushton.",
@@ -99,19 +141,19 @@ export const sq = {
     title: "Mënyra si punojmë",
     items: [
       {
-        title: "Plani vjen para trajtimit",
+        title: "Plani para trajtimit",
         body: "Ekzaminimi dhe imazhet e para përcaktojnë planin. Ju e dini kohëzgjatjen dhe koston përpara se të fillojë çdo ndërhyrje.",
       },
       {
-        title: "Shpjegim pa terma të vështirë",
+        title: "Shpjegim i thjeshtë",
         body: "Çdo hap përshkruhet me fjalë të thjeshta. Pyetjet janë pjesë e vizitës, jo ndërprerje e saj.",
       },
       {
-        title: "Pajisje dhe sterilizim për çdo pacient",
+        title: "Sterilizim rigoroz",
         body: "Dhoma e trajtimit është e pajisur plotësisht dhe instrumentet sterilizohen sipas protokollit përpara çdo pacienti.",
       },
       {
-        title: "Nga kontrolli te kirurgjia",
+        title: "Nën një çati",
         body: "Pastrimi, mbushjet, endodontia, protetika dhe implantologjia kryhen në të njëjtën klinikë.",
       },
     ],
@@ -134,6 +176,11 @@ export const sq = {
     previous: "Fotografia e mëparshme",
     next: "Fotografia tjetër",
     counter: "{current} nga {total}",
+    beforeAfterTitle: "Para & Pas",
+    beforeAfterLead: "Krahasimi me vijë të lëvizshme.",
+    before: "Para",
+    after: "Pas",
+    sliderLabel: "Krahasimi para dhe pas",
   },
 
   team: {
@@ -291,6 +338,7 @@ export const sq = {
       service: "Zgjidhni një trajtim.",
       date: "Zgjidhni një datë.",
       datePast: "Zgjidhni një datë në të ardhmen.",
+      dateClosed: "Klinika punon nga e hëna deri të premten. Zgjidhni një ditë pune.",
       time: "Zgjidhni një orë të vlefshme brenda orarit të klinikës.",
       consent: "Ju lutemi pranoni kushtet për të vazhduar.",
       generic: "Diçka shkoi keq. Provoni sërish ose na kontaktoni direkt.",
@@ -336,6 +384,23 @@ export const sq = {
       "Kur ka më shumë se një zgjidhje, i shpjegojmë të gjitha, përfshirë edhe atë që nuk kërkon ndërhyrje. Vendimi mbetet gjithmonë i juaji.",
     ],
     servicesTitle: "Trajtimet në klinikë",
+    spaceTitle: "Hapësira nga afër",
+    spaceLead: "Detajet e hapësirës, të shënuara në fotografi.",
+    hotspots: [
+      {
+        title: "Dritë natyrale",
+        body: "Dritare të mëdha në zonën e pritjes dhe në dhomën e trajtimit sjellin dritë ditore gjatë gjithë vizitës.",
+      },
+      {
+        title: "Dru lisi dhe antracit",
+        body: "Paleta e klinikës, antracit, dru lisi dhe të bardhë të ngrohtë, është zgjedhur që ambienti të mos ndihet i ftohtë.",
+      },
+      {
+        title: "Sterilizim rigoroz",
+        body: "Instrumentet sterilizohen sipas protokollit përpara çdo pacienti.",
+      },
+    ],
+    hotspotLabel: "Detaj: {title}",
   },
 
   /**
@@ -354,7 +419,7 @@ export const sq = {
 
     whatTitle: "Çfarë është një implant dentar",
     what: [
-      "Implanti dentar është një rrënjë artificiale prej titani që vendoset në kockën e nofullës dhe merr rolin e rrënjës natyrale të dhëmbit. Mbi të, pasi kocka është shëruar rreth tij, fiksohet kurora — pjesa e dukshme që kryen përtypjen.",
+      "Implanti dentar është një rrënjë artificiale prej titani që vendoset në kockën e nofullës dhe merr rolin e rrënjës natyrale të dhëmbit. Mbi të, pasi kocka është shëruar rreth tij, fiksohet kurora, pjesa e dukshme që kryen përtypjen.",
       "Ndryshe nga një urë, implanti nuk kërkon që dhëmbët fqinjë të bluhen për ta mbajtur. Ndryshe nga një protezë e lëvizshme, ai qëndron i fiksuar në kockë. Kjo është arsyeja pse implantologjia përdoret kur mungon një dhëmb i vetëm, disa dhëmbë, ose kur një protezë ekzistuese ka nevojë për mbështetje.",
     ],
 
@@ -495,7 +560,7 @@ export const sq = {
   meta: {
     homeTitle: "Klinikë Dentare në Prishtinë | Azalea Dent",
     homeDescription:
-      "Azalea Dent është klinikë dentare në Prishtinë: implante dentare, protetikë, endodonci, kirurgji orale, ortodonci, pastrim dhe zbardhim dhëmbësh. Hapur e hënë – e premte, 14:00 – 20:00.",
+      "Azalea Dent është klinikë dentare në Prishtinë: implante dentare, protetikë, endodonci, kirurgji orale, ortodonci, pastrim dhe zbardhim dhëmbësh. Hapur e hënë - e premte, 14:00 - 20:00.",
 
     servicesTitle: "Trajtimet dentare në Prishtinë",
     servicesDescription:
@@ -515,7 +580,7 @@ export const sq = {
 
     contactTitle: "Kontakti dhe adresa në Prishtinë",
     contactDescription:
-      "Kontaktoni klinikën dentare Azalea Dent në Prishtinë, rr. Holger Petersen. Telefon +383 48 306 376, hapur e hënë – e premte, 14:00 – 20:00.",
+      "Kontaktoni klinikën dentare Azalea Dent në Prishtinë, rr. Holger Petersen. Telefon +383 48 306 376, hapur e hënë - e premte, 14:00 - 20:00.",
 
     appointmentTitle: "Cakto takim te dentisti në Prishtinë",
     appointmentDescription:

@@ -46,7 +46,7 @@ describe("plan your visit", () => {
       name: "",
       referral: "Instagram",
     });
-    expect(message).toContain("Do të jem në Prishtinë: 12.07.2027 – 03.08.2027");
+    expect(message).toContain("Do të jem në Prishtinë: 12.07.2027 - 03.08.2027");
     expect(message).toContain("Trajtimi: Kurorat");
     expect(message).toContain("Si ju gjeta: Instagram");
     expect(message).not.toContain("Emri:");

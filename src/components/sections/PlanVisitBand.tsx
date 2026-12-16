@@ -1,11 +1,9 @@
 import { AzaleaMark } from "@/components/ui/AzaleaMark";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { WhatsApp } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
-import { whatsappHref } from "@/content/clinic";
-import { PLAN_VISIT_TAG, planVisitCopy, planVisitHref } from "@/content/plan-visit";
+import { planVisitCopy, planVisitHref } from "@/content/plan-visit";
 import type { Locale } from "@/i18n/config";
 
 /**
@@ -16,7 +14,6 @@ import type { Locale } from "@/i18n/config";
  */
 export function PlanVisitBand({ locale }: { locale: Locale }) {
   const copy = planVisitCopy[locale];
-  const whatsapp = whatsappHref(`${copy.message.greeting}\n\n${PLAN_VISIT_TAG}`);
 
   return (
     <Section surface="bone" spacing="none" className="pb-14 sm:pb-16 lg:pb-20">
@@ -43,17 +40,6 @@ export function PlanVisitBand({ locale }: { locale: Locale }) {
               <ButtonLink href={planVisitHref(locale)} variant="onDark" withArrow>
                 {copy.band.cta}
               </ButtonLink>
-              {whatsapp && (
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm border border-bone-100/30 px-7 py-3.5 text-[0.72rem] font-medium tracking-[0.14em] text-bone-100 uppercase transition-colors duration-300 hover:border-gold-400 hover:text-gold-300"
-                >
-                  <WhatsApp className="h-4 w-4" />
-                  {copy.band.whatsapp}
-                </a>
-              )}
             </div>
           </div>
         </Reveal>

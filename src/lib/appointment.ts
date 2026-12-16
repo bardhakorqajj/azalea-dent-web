@@ -1,18 +1,50 @@
 import { serviceSlugs } from "@/content/services";
 
+import { clinic, type Weekday } from "@/content/clinic";
+
 /**
- * The hours a patient may ask for on the booking form.
- *
- * Deliberately wider than the clinic's published shift, which runs from 14:00:
- * a request is a request, not a booking, and someone who can only come in the
- * morning should be able to say so and let the clinic answer. It is not a
- * claim about when the clinic is open — `clinic.hours` is what the site
- * publishes, and the two are meant to differ.
- *
- * Both ends are checked here and offered by the picker, so changing this one
- * line changes both.
+ * The appointment slots a patient can ask for: every half hour from 14:00,
+ * when the clinic opens, to 19:30, the last start that still ends by 20:00.
+ * The pickers offer exactly these, and the validation below accepts nothing
+ * else, so changing these two lines changes both.
  */
-export const BOOKING_HOURS = { opens: "09:00", closes: "20:00" };
+export const BOOKING_HOURS = { opens: "14:00", closes: "19:30" };
+export const BOOKING_STEP_MINUTES = 30;
+
+/** Every slot, `HH:MM`, in order. */
+export function bookingSlots(): string[] {
+  const minutesOf = (time: string) => {
+    const [hours, minutes] = time.split(":");
+    return Number(hours) * 60 + Number(minutes);
+  };
+  const out: string[] = [];
+  for (
+    let minute = minutesOf(BOOKING_HOURS.opens);
+    minute <= minutesOf(BOOKING_HOURS.closes);
+    minute += BOOKING_STEP_MINUTES
+  ) {
+    out.push(
+      `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`,
+    );
+  }
+  return out;
+}
+
+const WEEKDAY_BY_INDEX: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+/**
+ * Whether the clinic works on this `YYYY-MM-DD` day, by its published hours:
+ * Monday to Friday today. Weekends are blocked in the calendar and refused
+ * by the validation.
+ */
+export function isOpenDay(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const weekday = WEEKDAY_BY_INDEX[new Date(year!, month! - 1, day!).getDay()];
+  return clinic.hours.some(
+    (rule) => weekday !== undefined && rule.days.includes(weekday) && Boolean(rule.opens),
+  );
+}
 
 export type AppointmentRequest = {
   name: string;
@@ -47,6 +79,7 @@ export type ErrorKey =
   | "service"
   | "date"
   | "datePast"
+  | "dateClosed"
   | "time"
   | "consent";
 
@@ -120,16 +153,18 @@ export function validateAppointment(
     errors.date = "date";
   } else if (!isFutureDate(request.date, today)) {
     errors.date = "datePast";
+  } else if (!isOpenDay(request.date)) {
+    errors.date = "dateClosed";
   }
 
-  /* The time stays a preference rather than a requirement: a patient who does
-     not mind when leaves it empty. A time that is filled in has to be a real
-     one inside the bookable hours, so a request for 03:00 is caught here
-     instead of reaching the clinic as something it cannot honour. */
+  /* The time stays a preference rather than a requirement on the contact
+     form: a patient who does not mind when leaves it empty. A time that is
+     filled in has to be one of the half-hour slots, so a request for 03:00 or
+     14:10 is caught here instead of reaching the clinic. */
   if (request.time !== "") {
-    const outsideHours =
-      request.time < BOOKING_HOURS.opens || request.time > BOOKING_HOURS.closes;
-    if (!isValidTime(request.time) || outsideHours) errors.time = "time";
+    if (!isValidTime(request.time) || !bookingSlots().includes(request.time)) {
+      errors.time = "time";
+    }
   }
 
   if (!request.consent) errors.consent = "consent";

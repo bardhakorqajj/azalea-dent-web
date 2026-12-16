@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ClinicHotspots } from "@/components/sections/ClinicHotspots";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Team } from "@/components/sections/Team";
 import { Testimonials } from "@/components/sections/Testimonials";
@@ -12,7 +13,8 @@ import { Container } from "@/components/ui/Container";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
-import { photos } from "@/content/images";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { photos, type PhotoKey } from "@/content/images";
 import { services } from "@/content/services";
 import { defaultLocale, isLocale, path, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -40,6 +42,13 @@ export async function generateMetadata({
     description: dict.meta.aboutDescription,
   });
 }
+
+/** Where each of `dict.about.hotspots` sits: photo, then x and y in percent. */
+const HOTSPOT_PLACES: [PhotoKey, number, number][] = [
+  ["operatoryDaylight", 50, 33],
+  ["operatoryOak", 24, 57],
+  ["operatoryOak", 76, 71],
+];
 
 export default async function AboutPage({
   params,
@@ -152,8 +161,34 @@ export default async function AboutPage({
         </Container>
       </Section>
 
-      <WhyUs locale={locale} dict={dict} />
+      {/* The rooms with marked points: daylight, the oak and charcoal
+          fittings, the instruments. Positions are on a square crop. */}
+      <Section surface="bone-warm">
+        <Container>
+          <Reveal>
+            <SectionHeading
+              title={dict.about.spaceTitle}
+              lead={dict.about.spaceLead}
+              className="mb-10"
+            />
+          </Reveal>
+          <ClinicHotspots
+            label={dict.about.hotspotLabel}
+            hotspots={dict.about.hotspots.map((spot, index) => {
+              const [key, x, y] = HOTSPOT_PLACES[index % HOTSPOT_PLACES.length]!;
+              return {
+                ...spot,
+                photo: { key, src: photos[key].src, alt: photos[key].alt[locale] },
+                x,
+                y,
+              };
+            })}
+          />
+        </Container>
+      </Section>
+
       <Team locale={locale} dict={dict} members={team} />
+      <WhyUs locale={locale} dict={dict} />
       <Testimonials locale={locale} dict={dict} reviews={reviews} />
       <VisitBand locale={locale} dict={dict} />
       <CtaBand locale={locale} dict={dict} />

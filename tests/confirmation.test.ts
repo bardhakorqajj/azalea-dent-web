@@ -71,7 +71,7 @@ describe("buildConfirmation", () => {
   it("greets the patient by name and gives the email a subject", () => {
     const message = buildConfirmation(details, "sq");
     expect(message.body.startsWith("Përshëndetje Arta Krasniqi,")).toBe(true);
-    expect(message.subject).toBe("Takimi juaj është konfirmuar — Azalea Dent");
+    expect(message.subject).toBe("Takimi juaj është konfirmuar - Azalea Dent");
   });
 
   it("keeps the SMS compact by dropping blank lines", () => {
@@ -95,7 +95,7 @@ describe("the clinic's own wording", () => {
 
   it("falls back to the default for a field left empty", () => {
     const message = buildConfirmation(details, "en", { subject: "  ", body: "" });
-    expect(message.subject).toBe("Your appointment is confirmed — Azalea Dent");
+    expect(message.subject).toBe("Your appointment is confirmed - Azalea Dent");
     expect(message.body).toBe(buildConfirmation(details, "en").body);
   });
 

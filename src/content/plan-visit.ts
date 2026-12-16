@@ -480,11 +480,11 @@ export function planVisitMessage(
   const m = planVisitCopy[locale].message;
   const dates =
     input.arrival && input.departure
-      ? `${formatPlanDate(input.arrival)} – ${formatPlanDate(input.departure)}`
+      ? `${formatPlanDate(input.arrival)} - ${formatPlanDate(input.departure)}`
       : input.arrival
-        ? `${formatPlanDate(input.arrival)} –`
+        ? `${formatPlanDate(input.arrival)} -`
         : input.departure
-          ? `– ${formatPlanDate(input.departure)}`
+          ? `- ${formatPlanDate(input.departure)}`
           : "";
 
   return [

@@ -12,7 +12,10 @@ const ORIGINAL_ENV = { ...process.env };
 let seq = 0;
 
 function makeRequest(overrides: Record<string, unknown> = {}) {
-  const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  /* The next weekday: the clinic takes no requests for a Saturday or Sunday. */
+  const day = new Date(Date.now() + 86_400_000);
+  while (day.getDay() === 0 || day.getDay() === 6) day.setDate(day.getDate() + 1);
+  const tomorrow = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
   seq += 1;
   return new Request("http://localhost/api/appointment", {
     method: "POST",
@@ -170,8 +173,8 @@ describe("what the clinic reads", () => {
   }
 
   it("passes on the exact time the patient picked", async () => {
-    const body = await sentEmail({ time: "16:45" });
-    expect(body.text).toContain("Ora:      16:45");
+    const body = await sentEmail({ time: "16:30" });
+    expect(body.text).toContain("Ora:      16:30");
   });
 
   it("leaves the time line out when no time was picked", async () => {

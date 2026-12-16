@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   BOOKING_HOURS,
+  bookingSlots,
   emptyAppointment,
   formatRequest,
   hasErrors,
   isFutureDate,
+  isOpenDay,
   isValidEmail,
   isValidPhone,
   isValidTime,
@@ -25,7 +27,7 @@ function valid(overrides: Partial<AppointmentRequest> = {}): AppointmentRequest 
     name: "Arta Berisha",
     phone: "+383 44 123 456",
     service: "kirurgji-orale",
-    date: "2026-06-20",
+    date: "2026-06-19", // a Friday
     consent: true,
     ...overrides,
   };
@@ -76,12 +78,24 @@ describe("isValidTime", () => {
 });
 
 describe("BOOKING_HOURS", () => {
-  it("opens earlier than the clinic's shift, on purpose", () => {
-    /* The site publishes a 14:00 start; the form takes requests from 09:00 so
-       a patient who can only come in the morning can ask. Guarded here so the
-       two are not quietly made the same again. */
-    expect(BOOKING_HOURS).toEqual({ opens: "09:00", closes: "20:00" });
-    expect(BOOKING_HOURS.opens < "14:00").toBe(true);
+  it("offers half-hour slots from 14:00 to 19:30", () => {
+    expect(BOOKING_HOURS).toEqual({ opens: "14:00", closes: "19:30" });
+    const slots = bookingSlots();
+    expect(slots[0]).toBe("14:00");
+    expect(slots.at(-1)).toBe("19:30");
+    expect(slots).toHaveLength(12);
+    expect(slots).toContain("16:30");
+    expect(slots).not.toContain("16:15");
+  });
+});
+
+describe("isOpenDay", () => {
+  it("takes weekdays and blocks the weekend", () => {
+    expect(isOpenDay("2026-06-15")).toBe(true); // Monday
+    expect(isOpenDay("2026-06-19")).toBe(true); // Friday
+    expect(isOpenDay("2026-06-20")).toBe(false); // Saturday
+    expect(isOpenDay("2026-06-21")).toBe(false); // Sunday
+    expect(isOpenDay("not a date")).toBe(false);
   });
 });
 
@@ -135,16 +149,17 @@ describe("validateAppointment", () => {
     expect(validateAppointment(valid({ time: "not a time" }), TODAY).time).toBe("time");
   });
 
-  it("takes a morning request, which the published hours would not", () => {
-    expect(validateAppointment(valid({ time: "09:00" }), TODAY).time).toBeUndefined();
-    expect(validateAppointment(valid({ time: "11:15" }), TODAY).time).toBeUndefined();
+  it("refuses a weekend day", () => {
+    expect(validateAppointment(valid({ date: "2026-06-20" }), TODAY).date).toBe("dateClosed");
   });
 
-  it("refuses a time outside the bookable hours at either end", () => {
-    expect(validateAppointment(valid({ time: "08:45" }), TODAY).time).toBe("time");
+  it("takes only the half-hour slots inside the clinic's hours", () => {
+    expect(validateAppointment(valid({ time: "14:00" }), TODAY).time).toBeUndefined();
+    expect(validateAppointment(valid({ time: "19:30" }), TODAY).time).toBeUndefined();
+    expect(validateAppointment(valid({ time: "09:00" }), TODAY).time).toBe("time");
+    expect(validateAppointment(valid({ time: "15:15" }), TODAY).time).toBe("time");
+    expect(validateAppointment(valid({ time: "20:00" }), TODAY).time).toBe("time");
     expect(validateAppointment(valid({ time: "03:00" }), TODAY).time).toBe("time");
-    expect(validateAppointment(valid({ time: "20:15" }), TODAY).time).toBe("time");
-    expect(validateAppointment(valid({ time: "20:00" }), TODAY).time).toBeUndefined();
   });
 
   it("requires consent", () => {

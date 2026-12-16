@@ -16,6 +16,8 @@ export const en: Dictionary = {
     gallery: "Gallery",
     contact: "Contact",
     appointment: "Book an appointment",
+    openNow: "Open now",
+    closedNow: "Closed now",
     menu: "Menu",
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -30,26 +32,45 @@ export const en: Dictionary = {
 
   actions: {
     bookAppointment: "Book an appointment",
-    seeTreatments: "See treatments",
+    seeTreatments: "Treatments",
     allTreatments: "All treatments",
-    learnMore: "Learn more",
-    call: "Call",
+    learnMore: "About the clinic",
+    call: "Phone",
     whatsapp: "WhatsApp",
     viber: "Viber",
     instagram: "Instagram",
     facebook: "Facebook",
     email: "Email",
-    directions: "View on map",
+    directions: "Google Maps",
     back: "Back",
-    backToHome: "Back to home",
-    viewGallery: "View gallery",
-    viewPrices: "View prices",
+    backToHome: "Home",
+    viewGallery: "Gallery",
+    viewPrices: "Prices",
+  },
+
+  booking: {
+    title: "Book an appointment",
+    lead: "Three short steps. The clinic contacts you to confirm the time.",
+    steps: ["Treatment", "Date and time", "Your details"],
+    serviceTitle: "Treatment",
+    dateTitle: "Date and time",
+    hoursNote: "Monday - Friday, 14:00 - 20:00. Appointments start every 30 minutes.",
+    slotsLabel: "Preferred time",
+    slotRequired: "Please pick a time.",
+    detailsTitle: "Your details",
+    next: "Continue",
+    back: "Back",
+    close: "Close",
+    summaryTitle: "Summary",
+    estimateLabel: "From the price estimator",
+    whatsappLabel: "Summary on WhatsApp",
+    stepOf: "Step {step} of {total}",
   },
 
   hero: {
     eyebrow: "Dental clinic in Prishtina",
     title: "Dental care, devoted to your smile.",
-    lead: "Azalea Dent is a dental clinic in Prishtina, on Holger Petersen street, with a calm waiting area and a fully equipped treatment room. From check-ups, cleanings and fillings to root canals, crowns and dental implants, we talk through every treatment plan with you before it begins.",
+    lead: "A dental clinic on Holger Petersen street in Prishtina. Every treatment plan is discussed with you before it begins.",
     imageCaption: "The treatment room",
     scroll: "Scroll",
   },
@@ -63,7 +84,7 @@ export const en: Dictionary = {
     ],
     stats: [
       { value: "8", label: "Treatments" },
-      { value: "14:00 – 20:00", label: "Monday – Friday" },
+      { value: "14:00 - 20:00", label: "Monday - Friday" },
     ],
   },
 
@@ -77,6 +98,14 @@ export const en: Dictionary = {
     priceTitle: "Price",
     highlightsTitle: "Good to know",
     stepsTitle: "How it works",
+    filterLabel: "Category",
+    categories: {
+      all: "All",
+      prevention: "Check-ups and prevention",
+      restorative: "Treatment and restoration",
+      surgery: "Surgery and implants",
+      aesthetic: "Aesthetics and alignment",
+    },
     otherTitle: "Other treatments",
     ctaTitle: "Questions about this treatment?",
     ctaBody:
@@ -91,6 +120,19 @@ export const en: Dictionary = {
     searchLabel: "Search treatments",
     searchPlaceholder: "e.g. filling, crown, cleaning",
     noResults: "No treatment matches your search.",
+    filterLabel: "Category",
+    all: "All",
+    estimateTitle: "Treatment estimate",
+    estimateNote: "An approximate, non-binding estimate. The final cost is set after the examination.",
+    countOne: "1 service",
+    countMany: "{count} services",
+    estimateTotal: "Approximate total",
+    estimateSend: "Appointment request",
+    estimateClear: "Clear",
+    add: "Add: {item}",
+    remove: "Remove: {item}",
+    estimateMessage: "Estimate from the price list",
+    estimateEmpty: "Services added with + appear here.",
     ctaTitle: "Cannot find the treatment you are looking for?",
     ctaBody:
       "Call or message us and we will tell you exactly what the treatment involves and what it costs.",
@@ -101,19 +143,19 @@ export const en: Dictionary = {
     title: "How we work",
     items: [
       {
-        title: "The plan comes before the treatment",
+        title: "A plan before treatment",
         body: "An examination and imaging come first and set the plan. You know the timeline and the cost before any procedure starts.",
       },
       {
-        title: "Explained without the jargon",
+        title: "Plain explanations",
         body: "Every step is described in plain words. Questions are part of the appointment, not an interruption to it.",
       },
       {
-        title: "Equipment and sterilisation for every patient",
+        title: "Rigorous sterilisation",
         body: "The treatment room is fully equipped, and instruments are sterilised to protocol before every patient.",
       },
       {
-        title: "From check-up to surgery",
+        title: "Under one roof",
         body: "Cleanings, fillings, root canals, prosthetics and implants are all carried out at the same clinic.",
       },
     ],
@@ -136,6 +178,11 @@ export const en: Dictionary = {
     previous: "Previous photograph",
     next: "Next photograph",
     counter: "{current} of {total}",
+    beforeAfterTitle: "Before & After",
+    beforeAfterLead: "Side by side, with a movable line.",
+    before: "Before",
+    after: "After",
+    sliderLabel: "Before and after comparison",
   },
 
   team: {
@@ -284,6 +331,7 @@ export const en: Dictionary = {
       service: "Please choose a treatment.",
       date: "Please choose a date.",
       datePast: "Please choose a date in the future.",
+      dateClosed: "The clinic works Monday to Friday. Please pick a weekday.",
       time: "Please choose a valid time within the clinic's opening hours.",
       consent: "Please accept the terms to continue.",
       generic: "Something went wrong. Please try again or contact us directly.",
@@ -324,6 +372,23 @@ export const en: Dictionary = {
       "When there is more than one solution, we explain all of them, including the one that involves no treatment at all. The decision is always yours.",
     ],
     servicesTitle: "Treatments at the clinic",
+    spaceTitle: "The space up close",
+    spaceLead: "Details of the space, marked on the photo.",
+    hotspots: [
+      {
+        title: "Natural daylight",
+        body: "Large windows in the waiting area and the treatment room bring in daylight throughout the visit.",
+      },
+      {
+        title: "Oak and charcoal",
+        body: "The clinic's palette, charcoal, oak and warm white, was chosen so the space does not feel cold.",
+      },
+      {
+        title: "Rigorous sterilisation",
+        body: "Instruments are sterilised to protocol before every patient.",
+      },
+    ],
+    hotspotLabel: "Detail: {title}",
   },
 
   implants: {
@@ -333,7 +398,7 @@ export const en: Dictionary = {
 
     whatTitle: "What a dental implant is",
     what: [
-      "A dental implant is an artificial titanium root placed in the jawbone that takes over the role of the natural tooth root. Once the bone has healed around it, the crown is fixed on top — the visible part that does the chewing.",
+      "A dental implant is an artificial titanium root placed in the jawbone that takes over the role of the natural tooth root. Once the bone has healed around it, the crown is fixed on top. The crown is the visible part that does the chewing.",
       "Unlike a bridge, an implant does not require the neighbouring teeth to be ground down to hold it. Unlike a removable denture, it stays fixed in the bone. That is why implants are used when a single tooth is missing, when several are, or when an existing denture needs support.",
     ],
 
@@ -468,7 +533,7 @@ export const en: Dictionary = {
   meta: {
     homeTitle: "Dental Clinic in Prishtina | Azalea Dent",
     homeDescription:
-      "Azalea Dent is a dental clinic in Prishtina, Kosovo: dental implants, prosthetics, endodontics, oral surgery, orthodontics, cleaning and whitening. Open Monday to Friday, 14:00 – 20:00.",
+      "Azalea Dent is a dental clinic in Prishtina, Kosovo: dental implants, prosthetics, endodontics, oral surgery, orthodontics, cleaning and whitening. Open Monday to Friday, 14:00 - 20:00.",
 
     servicesTitle: "Dental Treatments in Prishtina",
     servicesDescription:
@@ -488,7 +553,7 @@ export const en: Dictionary = {
 
     contactTitle: "Contact and Address in Prishtina",
     contactDescription:
-      "Contact the Azalea Dent dental clinic in Prishtina, Holger Petersen street. Phone +383 48 306 376, open Monday to Friday, 14:00 – 20:00.",
+      "Contact the Azalea Dent dental clinic in Prishtina, Holger Petersen street. Phone +383 48 306 376, open Monday to Friday, 14:00 - 20:00.",
 
     appointmentTitle: "Book a Dentist Appointment in Prishtina",
     appointmentDescription:

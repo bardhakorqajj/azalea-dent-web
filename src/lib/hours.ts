@@ -44,7 +44,7 @@ const SCHEMA_DAYS: Record<Weekday, string> = {
   sun: "Sunday",
 };
 
-/** "E hënë – E premte" for a run of days, or a single day name. */
+/** "E hënë - E premte" for a run of days, or a single day name. */
 export function formatDayRange(days: Weekday[], locale: Locale): string {
   const labels = WEEKDAY_LABELS[locale];
   const sorted = [...days].sort(
@@ -58,13 +58,13 @@ export function formatDayRange(days: Weekday[], locale: Locale): string {
   const isContiguous = sorted.every(
     (day, index) => WEEKDAY_ORDER.indexOf(day) === WEEKDAY_ORDER.indexOf(first) + index,
   );
-  if (isContiguous) return `${labels[first]} – ${labels[last]}`;
+  if (isContiguous) return `${labels[first]} - ${labels[last]}`;
   return sorted.map((day) => labels[day]).join(", ");
 }
 
 export function formatHours(rule: OpeningHours, closedLabel: string): string {
   if (!rule.opens || !rule.closes) return closedLabel;
-  return `${rule.opens} – ${rule.closes}`;
+  return `${rule.opens} - ${rule.closes}`;
 }
 
 export function hasHours(): boolean {
@@ -82,4 +82,49 @@ export function openingHoursSchema() {
       opens: rule.opens as string,
       closes: rule.closes as string,
     }));
+}
+
+/** The clinic's time zone: Kosovo keeps Central European Time. */
+export const CLINIC_TIME_ZONE = "Europe/Belgrade";
+
+const WEEKDAY_FROM_SHORT: Record<string, Weekday> = {
+  Mon: "mon",
+  Tue: "tue",
+  Wed: "wed",
+  Thu: "thu",
+  Fri: "fri",
+  Sat: "sat",
+  Sun: "sun",
+};
+
+/** The weekday and `HH:MM` it is in Prishtina at `now`, wherever the visitor is. */
+export function clinicClock(now: Date): { day: Weekday; time: string } {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: CLINIC_TIME_ZONE,
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return {
+    day: WEEKDAY_FROM_SHORT[get("weekday")] ?? "mon",
+    time: `${get("hour")}:${get("minute")}`,
+  };
+}
+
+/**
+ * Whether the clinic is open at `now`, and the hours that apply today (or,
+ * on a closed day, the first opening hours of the week) for the status label.
+ */
+export function openStatus(
+  now: Date,
+  hours: OpeningHours[] = clinic.hours,
+): { open: boolean; rule: OpeningHours | null } {
+  const { day, time } = clinicClock(now);
+  const today = hours.find((rule) => rule.days.includes(day) && rule.opens && rule.closes);
+  if (today && today.opens && today.closes) {
+    return { open: time >= today.opens && time < today.closes, rule: today };
+  }
+  return { open: false, rule: hours.find((rule) => rule.opens && rule.closes) ?? null };
 }

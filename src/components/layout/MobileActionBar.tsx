@@ -1,14 +1,14 @@
 import Link from "next/link";
 
-import { clinic, telHref, whatsappHref } from "@/content/clinic";
-import { InstagramBrand, WhatsAppBrand } from "@/components/ui/BrandIcons";
+import { clinic, telHref } from "@/content/clinic";
+import { InstagramBrand } from "@/components/ui/BrandIcons";
 import { Phone } from "@/components/ui/Icons";
 import { path, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
 /**
- * Sticky bar on small screens: booking is always one tap away, alongside
- * whichever direct channels the clinic has configured.
+ * Sticky bar on small screens: booking is always one tap away, beside the
+ * phone. WhatsApp is not repeated here; it is in the contact section.
  */
 export function MobileActionBar({
   locale,
@@ -18,7 +18,6 @@ export function MobileActionBar({
   dict: Dictionary;
 }) {
   const tel = telHref();
-  const wa = whatsappHref();
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-900/10 bg-bone-50/97 backdrop-blur-md lg:hidden dark:border-bone-100/12 dark:bg-ink-950/97">
@@ -40,19 +39,8 @@ export function MobileActionBar({
           </a>
         )}
 
-        {wa && (
-          <a
-            href={wa}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-ink-900/20 text-ink-900 dark:border-bone-100/20 dark:text-bone-50"
-          >
-            <span className="sr-only">{dict.actions.whatsapp}</span>
-            <WhatsAppBrand className="h-5 w-5" />
-          </a>
-        )}
 
-        {!tel && !wa && (
+        {!tel && (
           <a
             href={clinic.social.instagram.url}
             target="_blank"

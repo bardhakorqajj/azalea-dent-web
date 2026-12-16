@@ -86,7 +86,7 @@ export type ConfirmationTemplate = { subject: string; body: string };
  */
 export const DEFAULT_TEMPLATES: Record<Locale, ConfirmationTemplate> = {
   sq: {
-    subject: "Takimi juaj është konfirmuar — {clinic}",
+    subject: "Takimi juaj është konfirmuar - {clinic}",
     body: [
       "Përshëndetje {patient},",
       "",
@@ -100,7 +100,7 @@ export const DEFAULT_TEMPLATES: Record<Locale, ConfirmationTemplate> = {
     ].join("\n"),
   },
   en: {
-    subject: "Your appointment is confirmed — {clinic}",
+    subject: "Your appointment is confirmed - {clinic}",
     body: [
       "Hello {patient},",
       "",
@@ -114,7 +114,7 @@ export const DEFAULT_TEMPLATES: Record<Locale, ConfirmationTemplate> = {
     ].join("\n"),
   },
   de: {
-    subject: "Ihr Termin ist bestätigt — {clinic}",
+    subject: "Ihr Termin ist bestätigt - {clinic}",
     body: [
       "Guten Tag {patient},",
       "",

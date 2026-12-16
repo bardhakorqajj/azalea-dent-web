@@ -3,6 +3,7 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 
 import { DevContentNotice } from "@/components/layout/DevContentNotice";
 import { Footer } from "@/components/layout/Footer";
+import { BookingProvider } from "@/components/booking/BookingDrawer";
 import { Header } from "@/components/layout/Header";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -17,6 +18,7 @@ import {
 } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getPublicDictionary } from "@/lib/public/dictionary";
+import { publicServices } from "@/lib/public/services";
 import { dentistSchema } from "@/lib/schema";
 import {
   absoluteUrl,
@@ -52,8 +54,8 @@ export function generateStaticParams() {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf9f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0e0f" },
+    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#14171a" },
   ],
   colorScheme: "light dark",
 };
@@ -162,7 +164,15 @@ export default async function LocaleLayout({
      rendered here rather than on any page — so this reads the same merged
      dictionary the pages do. It falls back to the shipped copy, so an
      unreachable database changes nothing. */
-  const dict = await getPublicDictionary(locale);
+  const [dict, services] = await Promise.all([
+    getPublicDictionary(locale),
+    publicServices(),
+  ]);
+  /* The treatments the booking drawer offers: the same list as the forms. */
+  const bookingOptions = services.map((service) => ({
+    slug: service.slug,
+    label: service.title[locale],
+  }));
 
   return (
     <html
@@ -195,14 +205,16 @@ export default async function LocaleLayout({
           {dict.nav.skipToContent}
         </a>
 
-        <Header locale={locale} dict={dict} />
+        <BookingProvider locale={locale} dict={dict} options={bookingOptions}>
+          <Header locale={locale} dict={dict} />
 
-        <main id="main" className="pb-[var(--mobile-bar)]">
-          {children}
-        </main>
+          <main id="main" className="pb-[var(--mobile-bar)]">
+            {children}
+          </main>
 
-        <Footer locale={locale} dict={dict} />
-        <MobileActionBar locale={locale} dict={dict} />
+          <Footer locale={locale} dict={dict} />
+          <MobileActionBar locale={locale} dict={dict} />
+        </BookingProvider>
         <DevContentNotice />
 
         <JsonLd data={dentistSchema(locale)} />

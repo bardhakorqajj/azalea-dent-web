@@ -8,9 +8,11 @@ import { FallbackChannels } from "@/components/layout/ContactChannels";
 import { Check } from "@/components/ui/Icons";
 import {
   BOOKING_HOURS,
+  BOOKING_STEP_MINUTES,
   emptyAppointment,
   formatRequest,
   hasErrors,
+  isOpenDay,
   validateAppointment,
   type AppointmentRequest,
   type FieldName,
@@ -280,6 +282,7 @@ export function AppointmentForm({
             labelId={labelId("date")}
             name="date"
             min={today}
+            isDisabled={(iso) => !isOpenDay(iso)}
             value={values.date}
             onChange={(value) => update("date", value)}
             labels={dict.calendar}
@@ -295,14 +298,13 @@ export function AppointmentForm({
           error={errors.time}
           errorId={errorId("time")}
         >
-          {/* Quarter hours: finer than the clinic books in, coarse enough that
-              the list is a short scroll rather than a wall of minutes. */}
+          {/* The clinic's half-hour slots, 14:00 to 19:30. */}
           <TimeField
             id={fieldId("time")}
             labelId={labelId("time")}
             name="time"
             window={BOOKING_HOURS}
-            stepMinutes={15}
+            stepMinutes={BOOKING_STEP_MINUTES}
             value={values.time}
             onChange={(value) => update("time", value)}
             labels={dict.calendar}

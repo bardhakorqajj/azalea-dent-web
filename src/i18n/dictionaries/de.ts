@@ -19,6 +19,8 @@ export const de: Dictionary = {
     gallery: "Galerie",
     contact: "Kontakt",
     appointment: "Termin vereinbaren",
+    openNow: "Jetzt geöffnet",
+    closedNow: "Jetzt geschlossen",
     menu: "Menü",
     openMenu: "Menü öffnen",
     closeMenu: "Menü schließen",
@@ -33,26 +35,45 @@ export const de: Dictionary = {
 
   actions: {
     bookAppointment: "Termin vereinbaren",
-    seeTreatments: "Behandlungen ansehen",
+    seeTreatments: "Behandlungen",
     allTreatments: "Alle Behandlungen",
-    learnMore: "Mehr erfahren",
-    call: "Anrufen",
+    learnMore: "Über die Praxis",
+    call: "Telefon",
     whatsapp: "WhatsApp",
     viber: "Viber",
     instagram: "Instagram",
     facebook: "Facebook",
     email: "E-Mail",
-    directions: "Auf der Karte ansehen",
+    directions: "Google Maps",
     back: "Zurück",
-    backToHome: "Zurück zur Startseite",
-    viewGallery: "Galerie ansehen",
-    viewPrices: "Preise ansehen",
+    backToHome: "Startseite",
+    viewGallery: "Galerie",
+    viewPrices: "Preise",
+  },
+
+  booking: {
+    title: "Termin vereinbaren",
+    lead: "Drei kurze Schritte. Die Praxis meldet sich, um die Uhrzeit zu bestätigen.",
+    steps: ["Behandlung", "Datum und Uhrzeit", "Ihre Angaben"],
+    serviceTitle: "Behandlung",
+    dateTitle: "Datum und Uhrzeit",
+    hoursNote: "Montag - Freitag, 14:00 - 20:00. Termine beginnen alle 30 Minuten.",
+    slotsLabel: "Gewünschte Uhrzeit",
+    slotRequired: "Bitte wählen Sie eine Uhrzeit.",
+    detailsTitle: "Ihre Angaben",
+    next: "Weiter",
+    back: "Zurück",
+    close: "Schließen",
+    summaryTitle: "Zusammenfassung",
+    estimateLabel: "Aus dem Preisrechner",
+    whatsappLabel: "Zusammenfassung per WhatsApp",
+    stepOf: "Schritt {step} von {total}",
   },
 
   hero: {
     eyebrow: "Zahnarztpraxis in Prishtina",
     title: "Zahnmedizin, die sich ganz Ihrem Lächeln widmet.",
-    lead: "Azalea Dent ist eine Zahnarztpraxis in Prishtina, in der Holger-Petersen-Straße, mit einem ruhigen Wartebereich und einem voll ausgestatteten Behandlungsraum. Von Kontrolle, Reinigung und Füllungen bis zu Wurzelbehandlungen, Kronen und Zahnimplantaten: Jeden Behandlungsplan besprechen wir mit Ihnen, bevor wir beginnen.",
+    lead: "Zahnarztpraxis in der Holger-Petersen-Straße in Prishtina. Jeder Behandlungsplan wird vor Beginn mit Ihnen besprochen.",
     imageCaption: "Der Behandlungsraum",
     scroll: "Scrollen",
   },
@@ -66,7 +87,7 @@ export const de: Dictionary = {
     ],
     stats: [
       { value: "8", label: "Behandlungen" },
-      { value: "14:00 – 20:00", label: "Montag – Freitag" },
+      { value: "14:00 - 20:00", label: "Montag - Freitag" },
     ],
   },
 
@@ -80,6 +101,14 @@ export const de: Dictionary = {
     priceTitle: "Preis",
     highlightsTitle: "Gut zu wissen",
     stepsTitle: "So läuft es ab",
+    filterLabel: "Kategorie",
+    categories: {
+      all: "Alle",
+      prevention: "Kontrolle und Vorsorge",
+      restorative: "Behandlung und Zahnersatz",
+      surgery: "Chirurgie und Implantate",
+      aesthetic: "Ästhetik und Zahnstellung",
+    },
     otherTitle: "Weitere Behandlungen",
     ctaTitle: "Fragen zu dieser Behandlung?",
     ctaBody:
@@ -94,6 +123,19 @@ export const de: Dictionary = {
     searchLabel: "Behandlung suchen",
     searchPlaceholder: "z. B. Füllung, Krone, Reinigung",
     noResults: "Keine Behandlung passt zu Ihrer Suche.",
+    filterLabel: "Kategorie",
+    all: "Alle",
+    estimateTitle: "Behandlungsschätzung",
+    estimateNote: "Eine ungefähre, unverbindliche Schätzung. Die endgültigen Kosten werden nach der Untersuchung festgelegt.",
+    countOne: "1 Leistung",
+    countMany: "{count} Leistungen",
+    estimateTotal: "Ungefähre Summe",
+    estimateSend: "Terminanfrage",
+    estimateClear: "Zurücksetzen",
+    add: "Hinzufügen: {item}",
+    remove: "Entfernen: {item}",
+    estimateMessage: "Schätzung aus der Preisliste",
+    estimateEmpty: "Mit + hinzugefügte Leistungen erscheinen hier.",
     ctaTitle: "Sie finden die gesuchte Behandlung nicht?",
     ctaBody:
       "Rufen Sie uns an oder schreiben Sie uns, und wir sagen Ihnen genau, was die Behandlung umfasst und was sie kostet.",
@@ -104,19 +146,19 @@ export const de: Dictionary = {
     title: "So arbeiten wir",
     items: [
       {
-        title: "Erst der Plan, dann die Behandlung",
+        title: "Ein Plan vor der Behandlung",
         body: "Zuerst kommen Untersuchung und Bildgebung, und sie bestimmen den Plan. Sie kennen Zeitrahmen und Kosten, bevor ein Eingriff beginnt.",
       },
       {
-        title: "Ohne Fachchinesisch erklärt",
+        title: "Einfach erklärt",
         body: "Jeder Schritt wird in einfachen Worten beschrieben. Fragen gehören zum Termin und sind keine Unterbrechung.",
       },
       {
-        title: "Ausstattung und Sterilisation für jeden Patienten",
+        title: "Sorgfältige Sterilisation",
         body: "Der Behandlungsraum ist voll ausgestattet, und die Instrumente werden vor jedem Patienten nach Protokoll sterilisiert.",
       },
       {
-        title: "Von der Kontrolle bis zur Chirurgie",
+        title: "Alles unter einem Dach",
         body: "Reinigung, Füllungen, Wurzelbehandlungen, Zahnersatz und Implantate werden alle in derselben Praxis durchgeführt.",
       },
     ],
@@ -139,6 +181,11 @@ export const de: Dictionary = {
     previous: "Vorheriges Foto",
     next: "Nächstes Foto",
     counter: "{current} von {total}",
+    beforeAfterTitle: "Vorher & Nachher",
+    beforeAfterLead: "Im Vergleich, mit verschiebbarer Linie.",
+    before: "Vorher",
+    after: "Nachher",
+    sliderLabel: "Vorher-Nachher-Vergleich",
   },
 
   team: {
@@ -287,6 +334,7 @@ export const de: Dictionary = {
       service: "Bitte wählen Sie eine Behandlung.",
       date: "Bitte wählen Sie ein Datum.",
       datePast: "Bitte wählen Sie ein Datum in der Zukunft.",
+      dateClosed: "Die Praxis ist Montag bis Freitag geöffnet. Bitte wählen Sie einen Werktag.",
       time: "Bitte wählen Sie eine gültige Uhrzeit innerhalb der Öffnungszeiten.",
       consent: "Bitte stimmen Sie den Bedingungen zu, um fortzufahren.",
       generic:
@@ -328,6 +376,23 @@ export const de: Dictionary = {
       "Wenn es mehr als eine Lösung gibt, erklären wir alle, auch diejenige, bei der gar nicht behandelt wird. Die Entscheidung liegt immer bei Ihnen.",
     ],
     servicesTitle: "Behandlungen in der Praxis",
+    spaceTitle: "Die Räume aus der Nähe",
+    spaceLead: "Details der Räume, im Foto markiert.",
+    hotspots: [
+      {
+        title: "Tageslicht",
+        body: "Große Fenster im Wartebereich und im Behandlungsraum sorgen während des ganzen Besuchs für Tageslicht.",
+      },
+      {
+        title: "Eiche und Anthrazit",
+        body: "Die Farben der Praxis, Anthrazit, Eiche und warmes Weiß, sind so gewählt, dass der Raum nicht kalt wirkt.",
+      },
+      {
+        title: "Sorgfältige Sterilisation",
+        body: "Die Instrumente werden vor jedem Patienten nach Protokoll sterilisiert.",
+      },
+    ],
+    hotspotLabel: "Einzelheit: {title}",
   },
 
   implants: {
@@ -475,7 +540,7 @@ export const de: Dictionary = {
   meta: {
     homeTitle: "Zahnarzt in Prishtina | Azalea Dent",
     homeDescription:
-      "Azalea Dent ist eine Zahnarztpraxis in Prishtina, Kosovo: Zahnimplantate, Zahnersatz, Wurzelbehandlung, Oralchirurgie, Kieferorthopädie, Zahnreinigung und Bleaching. Geöffnet Montag bis Freitag, 14:00 – 20:00 Uhr.",
+      "Azalea Dent ist eine Zahnarztpraxis in Prishtina, Kosovo: Zahnimplantate, Zahnersatz, Wurzelbehandlung, Oralchirurgie, Kieferorthopädie, Zahnreinigung und Bleaching. Geöffnet Montag bis Freitag, 14:00 - 20:00 Uhr.",
 
     servicesTitle: "Zahnbehandlungen in Prishtina",
     servicesDescription:
@@ -495,7 +560,7 @@ export const de: Dictionary = {
 
     contactTitle: "Kontakt und Adresse in Prishtina",
     contactDescription:
-      "Kontaktieren Sie die Zahnarztpraxis Azalea Dent in Prishtina, Holger-Petersen-Straße. Telefon +383 48 306 376, geöffnet Montag bis Freitag, 14:00 – 20:00 Uhr.",
+      "Kontaktieren Sie die Zahnarztpraxis Azalea Dent in Prishtina, Holger-Petersen-Straße. Telefon +383 48 306 376, geöffnet Montag bis Freitag, 14:00 - 20:00 Uhr.",
 
     appointmentTitle: "Zahnarzttermin in Prishtina vereinbaren",
     appointmentDescription:

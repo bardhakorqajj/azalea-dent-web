@@ -325,6 +325,7 @@ describe("German copy", () => {
      copy-paste, not a translation. Proper names, numbers and the few words
      that are spelt the same in both languages are listed here and allowed. */
   const SAME_IN_BOTH = new Set([
+    "Google Maps",
     "WhatsApp",
     "Viber",
     "Instagram",
@@ -333,7 +334,7 @@ describe("German copy", () => {
     "Name",
     "optional",
     "8",
-    "14:00 – 20:00",
+    "14:00 - 20:00",
     "+383 48 306 376",
     "April",
     "August",

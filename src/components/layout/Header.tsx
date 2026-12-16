@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { OpenStatus } from "@/components/layout/OpenStatus";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Close, Menu } from "@/components/ui/Icons";
@@ -126,9 +127,13 @@ export function Header({ locale, dict }: HeaderProps) {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        /* Frosted glass: the page shows through, softened, as it scrolls
+           underneath. A touch more opaque once scrolled, so the links stay
+           easy to read over photographs. */
+        "border-b backdrop-blur-xl backdrop-saturate-150",
         scrolled || open
-          ? "border-b border-ink-900/10 bg-bone-50/95 backdrop-blur-md dark:border-bone-100/12 dark:bg-ink-950/95"
-          : "border-b border-transparent bg-bone-50 dark:bg-ink-950",
+          ? "border-ink-900/8 bg-bone-50/80 shadow-[0_8px_30px_-20px_rgba(20,23,26,0.25)] dark:border-bone-100/10 dark:bg-ink-950/80"
+          : "border-transparent bg-bone-50/60 dark:bg-ink-950/60",
       )}
     >
       <div className="mx-auto flex h-20 w-full max-w-[100rem] items-center justify-between gap-6 px-6 sm:px-8 lg:h-24 lg:px-12">
@@ -163,30 +168,30 @@ export function Header({ locale, dict }: HeaderProps) {
         </nav>
 
         <div className="flex items-center gap-3">
+          <OpenStatus
+            labels={{
+              openNow: dict.nav.openNow,
+              closedNow: dict.nav.closedNow,
+              closed: dict.visit.closed,
+            }}
+            className="hidden xl:inline-flex"
+          />
           <div
-            className="hidden items-center gap-1.5 text-[0.7rem] tracking-[0.1em] uppercase lg:flex"
+            className="hidden items-center gap-1 lg:flex"
             role="group"
             aria-label={dict.nav.language}
           >
-            {locales.map((option, index) => (
+            {locales.map((option) => (
               <span key={option} className="flex items-center gap-1.5">
-                {index > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="text-ink-300 dark:text-bone-400"
-                  >
-                    /
-                  </span>
-                )}
                 <a
                   href={swapLocale(option)}
                   hrefLang={option}
                   aria-current={option === locale ? "true" : undefined}
                   className={cn(
-                    "px-0.5 py-1 transition-colors",
+                    "flex h-9 w-9 items-center justify-center rounded-full transition-all",
                     option === locale
-                      ? "text-ink-900 dark:text-bone-50"
-                      : "text-ink-500 hover:text-ink-900 dark:text-bone-400 dark:hover:text-bone-50",
+                      ? "bg-ink-900/6 ring-1 ring-ink-900/12 dark:bg-bone-100/10 dark:ring-bone-100/20"
+                      : "opacity-60 grayscale-[35%] hover:opacity-100 hover:grayscale-0",
                   )}
                 >
                   <span className="sr-only">{localeNames[option]}</span>
@@ -207,7 +212,7 @@ export function Header({ locale, dict }: HeaderProps) {
 
           <Link
             href={path(locale, "/appointment")}
-            className="hidden min-h-11 items-center rounded-sm bg-ink-900 px-6 text-[0.7rem] font-medium tracking-[0.14em] text-bone-50 uppercase transition-colors duration-300 hover:bg-ink-700 lg:inline-flex dark:bg-gold-400 dark:text-ink-950 dark:hover:bg-gold-300"
+            className="hidden min-h-11 items-center rounded-full bg-ink-900 px-6 text-[0.7rem] font-medium tracking-[0.14em] text-bone-50 uppercase transition-colors duration-300 hover:bg-ink-700 lg:inline-flex dark:bg-gold-400 dark:text-ink-950 dark:hover:bg-gold-300"
           >
             {dict.nav.appointment}
           </Link>
@@ -234,9 +239,17 @@ export function Header({ locale, dict }: HeaderProps) {
       <div
         id="mobile-menu"
         hidden={!open}
-        className="border-t border-ink-900/10 bg-bone-50 lg:hidden dark:border-bone-100/12 dark:bg-ink-950"
+        className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-ink-900/10 bg-bone-50/95 lg:hidden dark:border-bone-100/12 dark:bg-ink-950/95"
       >
-        <nav aria-label={dict.nav.menu} className="px-6 pt-4 pb-8 sm:px-8">
+        <nav aria-label={dict.nav.menu} className="px-6 pt-5 pb-8 sm:px-8">
+          <OpenStatus
+            labels={{
+              openNow: dict.nav.openNow,
+              closedNow: dict.nav.closedNow,
+              closed: dict.visit.closed,
+            }}
+            className="mb-3 inline-flex"
+          />
           <ul className="flex flex-col">
             {[{ href: path(locale), label: dict.nav.home }, ...links].map(
               (link) => (
@@ -265,29 +278,21 @@ export function Header({ locale, dict }: HeaderProps) {
 
           <div className="mt-7 flex items-center gap-4">
             <div
-              className="flex items-center gap-1.5 text-[0.75rem] tracking-[0.1em] uppercase"
+              className="flex items-center gap-1"
               role="group"
               aria-label={dict.nav.language}
             >
-              {locales.map((option, index) => (
+              {locales.map((option) => (
                 <span key={option} className="flex items-center gap-1.5">
-                  {index > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="text-ink-300 dark:text-bone-400"
-                    >
-                      /
-                    </span>
-                  )}
                   <a
                     href={swapLocale(option)}
                     hrefLang={option}
                     aria-current={option === locale ? "true" : undefined}
                     className={cn(
-                      "px-1 py-2",
+                      "flex h-11 w-11 items-center justify-center rounded-full",
                       option === locale
-                        ? "text-ink-900 dark:text-bone-50"
-                        : "text-ink-500 dark:text-bone-400",
+                        ? "bg-ink-900/6 ring-1 ring-ink-900/12 dark:bg-bone-100/10 dark:ring-bone-100/20"
+                        : "opacity-60",
                     )}
                   >
                     <span className="sr-only">{localeNames[option]}</span>
