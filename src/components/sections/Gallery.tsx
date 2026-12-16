@@ -17,41 +17,51 @@ import { cn, interpolate } from "@/lib/utils";
 /** The clinic's rooms, in the order a patient meets them. */
 const CLINIC_PHOTOS: Photo[] = galleryOrder.map((key) => photos[key]);
 
-/** Where a tile sits relative to the front one, on a ring: 0 is the front. */
-function ringOffset(index: number, front: number, total: number): number {
-  let d = (((index - front) % total) + total) % total;
-  if (d > total / 2) d -= total;
-  return d;
+/** Tile shapes: the class for the frame and its height as a share of width. */
+const SHAPES = {
+  landscape: { aspect: "aspect-[4/3]", ratio: 3 / 4 },
+  portrait: { aspect: "aspect-[9/10]", ratio: 10 / 9 },
+} as const;
+
+/** Card width for a stage of a given width. */
+function cardWidth(stage: number, shape: keyof typeof SHAPES): number {
+  if (shape === "portrait") {
+    return stage < 640
+      ? stage * 0.56
+      : Math.min(300, Math.max(220, stage * 0.22));
+  }
+  return stage < 640
+    ? stage * 0.68
+    : Math.min(380, Math.max(260, stage * 0.28));
 }
 
-/* Per distance from the front: sideways shift (in tile widths, %), turn,
-   size and how much the tile is dimmed. Beyond two places a tile is hidden. */
-const SHIFT = [0, 62, 108, 140];
-const TURN = [0, 30, 42, 48];
-const SCALE = [1, 0.8, 0.66, 0.55];
-const OPACITY = [1, 1, 0.55, 0];
-const DIM = [0, 0.28, 0.5, 0.6];
+/** Gap between neighbouring cards, as a share of the card width. */
+const GAP = 0.12;
+/** How much bigger the card at the top of the wheel is drawn. */
+const FRONT_GROWTH = 0.14;
 
 /**
- * Photographs on a turning ring: the one in front is full size and the ones
- * beside it step back, smaller, angled and dimmer, as if set around a circle.
- * The ring turns on its own every few seconds and holds still while someone
- * is hovering, has focus inside it, has the lightbox open, or has asked for
- * reduced motion. Arrow buttons, the arrow keys and a swipe turn it by hand;
- * a side photo comes to the front when chosen, and the front one opens in a
- * lightbox.
+ * Photographs on a slowly turning wheel. The cards sit along the top of a
+ * large circle, so they form an arch: each one tilts to follow the curve and
+ * dips lower towards the sides, and the card at the top is drawn larger.
  *
- * Every photograph is in the server-rendered HTML. Takes its photographs as a
- * prop so the same ring serves both the clinic rooms and the treatment
- * gallery, each with its own accessible name, tile shape and fit.
+ * The wheel turns on its own at a steady pace and stops while someone hovers
+ * over it, has focus inside it, is dragging it, or has the lightbox open; it
+ * does not turn at all for visitors who ask for reduced motion. It can be
+ * dragged sideways, turned a card at a time with the arrow buttons or the
+ * arrow keys, and a card opens in the lightbox when clicked (Enter opens the
+ * card at the top).
+ *
+ * Positions are written straight to the cards on each frame rather than
+ * through React state, so the turning costs no re-renders. Every photograph
+ * is in the server-rendered HTML.
  */
 export function Gallery({
   locale,
   dict,
   items = CLINIC_PHOTOS,
   label,
-  aspect = "aspect-[4/3]",
-  tileWidth = "w-[78%] sm:w-[58%] lg:w-[46%]",
+  shape = "landscape",
   interval = 2500,
   fit = "object-cover",
 }: {
@@ -59,13 +69,11 @@ export function Gallery({
   dict: Dictionary;
   items?: Photo[];
   label?: string;
-  /** Tile shape. Room photographs are landscape; before/after pairs are not. */
-  aspect?: string;
-  /** Width of the front tile, as classes; narrower for portrait tiles. */
-  tileWidth?: string;
+  /** Room photographs are landscape; the before/after pairs are portrait. */
+  shape?: keyof typeof SHAPES;
   /**
-   * Milliseconds between turns. Give each ring on a page its own, so they
-   * drift apart instead of turning in step.
+   * Roughly how long, in milliseconds, one card takes to move a place. Give
+   * each wheel on a page its own, so they do not turn in step.
    */
   interval?: number;
   /**
@@ -75,41 +83,159 @@ export function Gallery({
   fit?: string;
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const total = items.length;
+  const { aspect, ratio } = SHAPES[shape];
 
-  /* `front` is the photo facing the viewer; `from` is where it was before the
-     last turn, so a tile that wraps round the back of the ring can jump
-     there without being seen to fly across the front. */
-  const [ring, setRing] = useState({ front: 0, from: 0 });
-  const turn = useCallback(
-    (delta: number) =>
-      setRing((current) => ({
-        front: (current.front + delta + total) % total,
-        from: current.front,
-      })),
-    [total],
-  );
-  const bringToFront = (index: number) =>
-    setRing((current) => ({ front: index, from: current.front }));
-
-  /* Turns on its own, and holds still while someone is looking closely. */
-  const [paused, setPaused] = useState(false);
-
+  /* The stage's width decides the card size and the curve. 0 until measured,
+     and the cards stay hidden until then. */
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageWidth, setStageWidth] = useState(0);
   useEffect(() => {
-    if (total < 2 || paused || openIndex !== null) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) turn(1);
-    }, interval);
-    return () => window.clearInterval(timer);
-  }, [paused, openIndex, total, turn, interval]);
+    const stage = stageRef.current;
+    if (!stage) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setStageWidth(Math.round(entry.contentRect.width));
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
 
-  /* A horizontal swipe turns the ring; the click that ends it is ignored. */
-  const swipe = useRef<{ x: number; moved: boolean } | null>(null);
+  const card = stageWidth ? cardWidth(stageWidth, shape) : 0;
+  const spacing = card * (1 + GAP);
+  const radius = Math.max(stageWidth * 1.15, card * 2.6);
+  /* Enough copies of the set to fill the arch from edge to edge. */
+  const copies =
+    total && spacing
+      ? Math.max(1, Math.ceil((stageWidth + 3 * card) / (total * spacing)))
+      : 1;
+  const slots = total * copies;
+  const loop = slots * spacing;
+  const edgeAngle = radius ? Math.min(stageWidth / 2 / radius, 1) : 0;
+  /* Room above the top card for the extra size it is drawn at. */
+  const topSpace = Math.round((card * ratio * FRONT_GROWTH) / 2) + 16;
+  const stageHeight = card
+    ? Math.round(
+        topSpace +
+          card * ratio * (1 + FRONT_GROWTH / 2) +
+          radius * (1 - Math.cos(edgeAngle)) * 0.55 +
+          24,
+      )
+    : 0;
+
+  const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
+  /* Distance the wheel has turned, along the arc, in pixels. */
+  const offset = useRef(0);
+  /* A card-sized turn asked for by a button or key, eased towards. */
+  const target = useRef<number | null>(null);
+  const [front, setFront] = useState(0);
+  const frontRef = useRef(0);
+
+  const hovered = useRef(false);
+  const focused = useRef(false);
+  const drag = useRef<{ x: number; start: number; moved: boolean } | null>(
+    null,
+  );
+  const openRef = useRef(false);
+  useEffect(() => {
+    openRef.current = openIndex !== null;
+  }, [openIndex]);
+
+  /* Lay the cards out for the current offset, and report the top one. */
+  const layout = useCallback(() => {
+    if (!card) return;
+    let nearest = 0;
+    let nearestDistance = Infinity;
+    for (let slot = 0; slot < slots; slot++) {
+      const node = cardRefs.current[slot];
+      if (!node) continue;
+      /* Position along the arc, wrapped so the set repeats endlessly. */
+      let x = (slot * spacing + offset.current) % loop;
+      if (x < -loop / 2) x += loop;
+      if (x > loop / 2) x -= loop;
+      if (Math.abs(x) < nearestDistance) {
+        nearestDistance = Math.abs(x);
+        nearest = slot % total;
+      }
+      if (Math.abs(x) > stageWidth / 2 + card) {
+        node.style.visibility = "hidden";
+        continue;
+      }
+      const angle = x / radius;
+      const grow = 1 + FRONT_GROWTH * Math.max(0, 1 - Math.abs(x) / spacing);
+      node.style.visibility = "visible";
+      node.style.transform =
+        `translate(-50%, 0) translate(${(radius * Math.sin(angle)).toFixed(1)}px, ` +
+        `${(radius * (1 - Math.cos(angle))).toFixed(1)}px) rotate(${angle.toFixed(4)}rad) scale(${grow.toFixed(3)})`;
+      node.style.zIndex = String(100 - Math.round(Math.abs(x) / 10));
+    }
+    if (nearest !== frontRef.current) {
+      frontRef.current = nearest;
+      setFront(nearest);
+    }
+  }, [card, slots, spacing, loop, total, stageWidth, radius]);
+
+  /* The turning itself: one animation frame loop per wheel, idle while the
+     wheel is off screen. */
+  useEffect(() => {
+    if (!card || total === 0) return;
+    const stage = stageRef.current;
+    let onScreen = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry?.isIntersecting ?? true;
+    });
+    if (stage) observer.observe(stage);
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const speed = spacing / (interval / 1000);
+    let last = performance.now();
+    let frame = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 50) / 1000;
+      last = now;
+      if (onScreen) {
+        if (target.current !== null) {
+          const gap = target.current - offset.current;
+          if (still || Math.abs(gap) < 0.5) {
+            offset.current = target.current;
+            target.current = null;
+          } else {
+            offset.current += gap * Math.min(1, dt * 9);
+          }
+        } else if (
+          !still &&
+          total > 1 &&
+          !hovered.current &&
+          !focused.current &&
+          !drag.current &&
+          !openRef.current
+        ) {
+          offset.current -= speed * dt;
+        }
+        layout();
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    layout();
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [card, total, spacing, interval, layout]);
+
+  /* One card along, snapping to the next card position. */
+  const turn = useCallback(
+    (delta: number) => {
+      if (!spacing) return;
+      const from = target.current ?? offset.current;
+      target.current = (Math.round(from / spacing) - delta) * spacing;
+    },
+    [spacing],
+  );
 
   const close = useCallback(() => setOpenIndex(null), []);
   const step = useCallback(
@@ -174,103 +300,85 @@ export function Gallery({
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") turn(1);
           else if (event.key === "ArrowLeft") turn(-1);
+          else if (
+            event.key === "Enter" &&
+            event.target === event.currentTarget
+          )
+            setOpenIndex(frontRef.current);
           else return;
           event.preventDefault();
         }}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={() => setPaused(false)}
-        className="relative -mx-6 overflow-hidden px-6 focus-visible:outline-none sm:mx-0 sm:px-0"
+        onMouseEnter={() => (hovered.current = true)}
+        onMouseLeave={() => (hovered.current = false)}
+        onFocusCapture={() => (focused.current = true)}
+        onBlurCapture={() => (focused.current = false)}
+        className="relative focus-visible:outline-none"
       >
-        <ul
-          className="relative mx-auto touch-pan-y select-none"
-          style={{ perspective: "1600px" }}
+        <div
+          ref={stageRef}
+          className="relative -mx-6 cursor-grab touch-pan-y overflow-hidden select-none active:cursor-grabbing sm:mx-0"
+          style={{ height: stageHeight || undefined }}
           onPointerDown={(event) => {
-            swipe.current = { x: event.clientX, moved: false };
-            setPaused(true);
+            if (event.button !== 0) return;
+            drag.current = {
+              x: event.clientX,
+              start: offset.current,
+              moved: false,
+            };
+            target.current = null;
           }}
-          onPointerUp={(event) => {
-            const start = swipe.current;
-            if (!start) return;
-            const dx = event.clientX - start.x;
-            if (Math.abs(dx) > 40) {
-              start.moved = true;
-              turn(dx < 0 ? 1 : -1);
+          onPointerMove={(event) => {
+            const current = drag.current;
+            if (!current) return;
+            const dx = event.clientX - current.x;
+            if (!current.moved && Math.abs(dx) > 6) {
+              current.moved = true;
+              event.currentTarget.setPointerCapture(event.pointerId);
             }
+            if (current.moved) offset.current = current.start + dx;
           }}
-          onPointerCancel={() => {
-            swipe.current = null;
+          onPointerUp={() => {
+            /* Keep the flag for the click that follows a drag. */
+            if (drag.current && !drag.current.moved) drag.current = null;
+            else window.setTimeout(() => (drag.current = null), 0);
           }}
+          onPointerCancel={() => (drag.current = null)}
         >
-          {/* Holds the ring's height: an invisible copy of the front tile. */}
-          <li
-            aria-hidden="true"
-            className={cn("invisible mx-auto py-4", tileWidth)}
-          >
-            <div className={aspect} />
-          </li>
-
-          {items.map((photo, index) => {
-            const d = ringOffset(index, ring.front, total);
-            const before = ringOffset(index, ring.from, total);
-            const travel = ringOffset(ring.front, ring.from, total);
-            /* Moved by more than the ring turned: it wrapped round the back. */
-            const wrapped = Math.abs(before - d) !== Math.abs(travel);
-            const far = Math.min(Math.abs(d), 3);
-            const side = Math.sign(d);
-            const hidden = far > 2;
-            const isFront = d === 0;
-
-            return (
-              <li
-                key={`${index}-${photo.caption.sq}`}
-                aria-hidden={hidden || undefined}
-                className={cn(
-                  "absolute top-4 left-1/2 will-change-transform",
-                  tileWidth,
-                  hidden && "pointer-events-none",
-                  !wrapped &&
-                    "transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                )}
-                style={{
-                  zIndex: 10 - far,
-                  opacity: OPACITY[far],
-                  transform: `translateX(calc(-50% + ${side * SHIFT[far]!}%)) rotateY(${-side * TURN[far]!}deg) scale(${SCALE[far]})`,
-                }}
-              >
-                <figure className="group">
+          {/* Before the stage is measured: hold its height. */}
+          {!stageWidth && <div className={cn("mx-auto w-[46%]", aspect)} />}
+          <ul>
+            {Array.from({ length: stageWidth ? slots : total }, (_, slot) => {
+              const index = slot % total;
+              const photo = items[index]!;
+              const copy = slot >= total;
+              return (
+                <li
+                  key={slot}
+                  ref={(node) => {
+                    cardRefs.current[slot] = node;
+                  }}
+                  aria-hidden={copy || undefined}
+                  className="invisible absolute left-1/2 origin-center will-change-transform"
+                  style={{ width: card || undefined, top: topSpace }}
+                >
                   <button
                     type="button"
-                    tabIndex={hidden ? -1 : 0}
-                    ref={(node) => {
-                      triggerRefs.current[index] = node;
-                    }}
+                    tabIndex={-1}
                     onClick={() => {
-                      if (swipe.current?.moved) {
-                        swipe.current = null;
-                        return;
-                      }
-                      swipe.current = null;
-                      if (isFront) setOpenIndex(index);
-                      else bringToFront(index);
+                      if (drag.current?.moved) return;
+                      setOpenIndex(index);
                     }}
                     className={cn(
-                      "relative block w-full overflow-hidden rounded-lg bg-bone-200 transition-shadow duration-700 dark:bg-ink-800",
-                      isFront
-                        ? "cursor-zoom-in shadow-[0_40px_80px_-40px_rgba(20,23,26,0.6)]"
-                        : "cursor-pointer",
+                      "relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-bone-200 shadow-[0_30px_60px_-30px_rgba(20,23,26,0.55)] dark:bg-ink-800",
                       aspect,
                     )}
                   >
-                    <span className="sr-only">
-                      {isFront ? dict.gallery.open : photo.caption[locale]}
-                    </span>
+                    <span className="sr-only">{dict.gallery.open}</span>
                     <Image
                       src={
                         isImportedPhoto(photo.src) ? photo.src : photo.src.url
                       }
-                      alt={photo.alt[locale]}
+                      alt={copy ? "" : photo.alt[locale]}
                       /* Only a bundled import has blur data; an uploaded
                          file did not exist when the site was built. */
                       placeholder={
@@ -279,24 +387,19 @@ export function Gallery({
                       {...(isImportedPhoto(photo.src)
                         ? {}
                         : { width: photo.src.width, height: photo.src.height })}
-                      sizes="(min-width: 1024px) 46vw, (min-width: 640px) 58vw, 80vw"
+                      sizes="(min-width: 640px) 380px, 70vw"
                       draggable={false}
-                      className={cn("h-full w-full", fit)}
+                      className={cn("pointer-events-none h-full w-full", fit)}
                       style={{ objectPosition: photo.focus }}
                     />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-ink-950 transition-opacity duration-700"
-                      style={{ opacity: DIM[far] }}
-                    />
                   </button>
-                </figure>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-        {/* The front photo's caption, with the controls either side. */}
+        {/* The top card's caption, with the controls either side. */}
         <div className="mt-6 flex items-center justify-center gap-4 sm:gap-6">
           {total > 1 && (
             <button
@@ -308,18 +411,17 @@ export function Gallery({
               <ChevronLeft className="h-4 w-4" />
             </button>
           )}
-          <p
-            aria-live="polite"
-            className="eyebrow flex min-w-0 items-center gap-2.5 text-center text-ink-500 dark:text-bone-300"
+          <button
+            type="button"
+            onClick={() => setOpenIndex(front)}
+            className="eyebrow flex min-w-0 items-center gap-2.5 text-center text-ink-500 transition-colors hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50"
           >
-            <span className="text-gold-700 tabular-nums dark:text-gold-400">
-              {String(ring.front + 1).padStart(2, "0")} /{" "}
+            <span className="shrink-0 whitespace-nowrap text-gold-700 tabular-nums dark:text-gold-400">
+              {String(front + 1).padStart(2, "0")} /{" "}
               {String(total).padStart(2, "0")}
             </span>
-            <span className="truncate">
-              {items[ring.front]?.caption[locale]}
-            </span>
-          </p>
+            <span className="truncate">{items[front]?.caption[locale]}</span>
+          </button>
           {total > 1 && (
             <button
               type="button"
