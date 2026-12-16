@@ -66,20 +66,23 @@ export function PriceList({
         />
 
         <Reveal>
-          <div className="mt-12 border-t border-ink-900/12 pt-8 dark:border-bone-100/12">
-            <h2 className="font-display text-[1.5rem] text-ink-900 dark:text-bone-50">
-              {dict.prices.ctaTitle}
-            </h2>
-            <p className="mt-3 max-w-xl text-[0.98rem] leading-relaxed text-ink-600 dark:text-bone-300">
-              {dict.prices.ctaBody}
-            </p>
-            <ButtonLink
-              href={path(locale, "/contact")}
-              variant="secondary"
-              className="mt-7"
-            >
-              {dict.nav.contact}
-            </ButtonLink>
+          <div className="mt-10 flex flex-col gap-6 rounded-3xl border border-ink-900/8 bg-bone-100 p-6 sm:p-8 md:flex-row md:items-center md:justify-between dark:border-bone-100/10 dark:bg-ink-900">
+            <div className="max-w-xl">
+              <h2 className="font-display text-[1.5rem] leading-tight text-ink-900 dark:text-bone-50">
+                {dict.prices.ctaTitle}
+              </h2>
+              <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600 dark:text-bone-300">
+                {dict.prices.ctaBody}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <ButtonLink href={path(locale, "/appointment")}>
+                {dict.actions.bookAppointment}
+              </ButtonLink>
+              <ButtonLink href={path(locale, "/contact")} variant="secondary">
+                {dict.nav.contact}
+              </ButtonLink>
+            </div>
           </div>
         </Reveal>
       </Container>

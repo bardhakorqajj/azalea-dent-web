@@ -349,8 +349,3 @@ export const priceGroupService: Record<string, string> = {
   ortodonci: "ortodonci",
   parodontologji: "parodontologji",
 };
-
-/** The lowest price in a group, for the "from" figure on its heading. */
-export function lowestPrice(group: PriceGroup): number {
-  return Math.min(...group.items.map((item) => item.price));
-}

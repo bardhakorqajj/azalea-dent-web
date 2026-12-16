@@ -119,8 +119,7 @@ export const sq = {
     noResults: "Asnjë trajtim nuk përputhet me kërkimin.",
     filterLabel: "Kategoria",
     all: "Të gjitha",
-    from: "nga",
-    aboutCategory: "Rreth trajtimit",
+    aboutCategory: "Detajet e trajtimit",
     ctaTitle: "Nuk e gjeni shërbimin që kërkoni?",
     ctaBody:
       "Na telefononi ose na shkruani dhe ju themi saktësisht se çfarë përfshin trajtimi dhe sa kushton.",
