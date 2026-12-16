@@ -52,7 +52,7 @@ export const sq = {
     steps: ["Shërbimi", "Data dhe ora", "Të dhënat"],
     serviceTitle: "Trajtimi",
     dateTitle: "Data dhe ora",
-    hoursNote: "E hënë - E premte, 14:00 - 20:00. Takimet fillojnë çdo 30 minuta.",
+    hoursNote: "E hënë - E premte, 08:00 - 20:00.",
     slotsLabel: "Ora e preferuar",
     slotRequired: "Zgjidhni një orë.",
     detailsTitle: "Të dhënat tuaja",

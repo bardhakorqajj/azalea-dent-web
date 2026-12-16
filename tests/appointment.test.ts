@@ -78,14 +78,15 @@ describe("isValidTime", () => {
 });
 
 describe("BOOKING_HOURS", () => {
-  it("offers half-hour slots from 14:00 to 19:30", () => {
-    expect(BOOKING_HOURS).toEqual({ opens: "14:00", closes: "19:30" });
+  it("offers every 5 minutes from 08:00 to 20:00", () => {
+    expect(BOOKING_HOURS).toEqual({ opens: "08:00", closes: "20:00" });
     const slots = bookingSlots();
-    expect(slots[0]).toBe("14:00");
-    expect(slots.at(-1)).toBe("19:30");
-    expect(slots).toHaveLength(12);
-    expect(slots).toContain("16:30");
-    expect(slots).not.toContain("16:15");
+    expect(slots[0]).toBe("08:00");
+    expect(slots[1]).toBe("08:05");
+    expect(slots.at(-1)).toBe("20:00");
+    expect(slots).toHaveLength(145);
+    expect(slots).toContain("16:35");
+    expect(slots).not.toContain("16:37");
   });
 });
 
@@ -153,12 +154,13 @@ describe("validateAppointment", () => {
     expect(validateAppointment(valid({ date: "2026-06-20" }), TODAY).date).toBe("dateClosed");
   });
 
-  it("takes only the half-hour slots inside the clinic's hours", () => {
-    expect(validateAppointment(valid({ time: "14:00" }), TODAY).time).toBeUndefined();
-    expect(validateAppointment(valid({ time: "19:30" }), TODAY).time).toBeUndefined();
-    expect(validateAppointment(valid({ time: "09:00" }), TODAY).time).toBe("time");
-    expect(validateAppointment(valid({ time: "15:15" }), TODAY).time).toBe("time");
-    expect(validateAppointment(valid({ time: "20:00" }), TODAY).time).toBe("time");
+  it("takes only 5-minute times from 08:00 to 20:00", () => {
+    expect(validateAppointment(valid({ time: "08:00" }), TODAY).time).toBeUndefined();
+    expect(validateAppointment(valid({ time: "15:15" }), TODAY).time).toBeUndefined();
+    expect(validateAppointment(valid({ time: "20:00" }), TODAY).time).toBeUndefined();
+    expect(validateAppointment(valid({ time: "07:55" }), TODAY).time).toBe("time");
+    expect(validateAppointment(valid({ time: "14:07" }), TODAY).time).toBe("time");
+    expect(validateAppointment(valid({ time: "20:05" }), TODAY).time).toBe("time");
     expect(validateAppointment(valid({ time: "03:00" }), TODAY).time).toBe("time");
   });
 

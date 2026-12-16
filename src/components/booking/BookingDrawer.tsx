@@ -11,13 +11,14 @@ import {
   useState,
 } from "react";
 
-import { DateField } from "@/components/forms/DateTimeFields";
+import { DateField, TimeField } from "@/components/forms/DateTimeFields";
 import { Check, Close, WhatsApp } from "@/components/ui/Icons";
 import { whatsappHref } from "@/content/clinic";
 import { path, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import {
-  bookingSlots,
+  BOOKING_HOURS,
+  BOOKING_STEP_MINUTES,
   emptyAppointment,
   formatRequest,
   isOpenDay,
@@ -430,36 +431,25 @@ function Drawer({
                 </div>
                 <FieldError id={id("date-error")} message={errors.date} />
 
-                <fieldset className="mt-7">
-                  <legend className="eyebrow text-ink-500 dark:text-bone-300">{copy.slotsLabel}</legend>
-                  <div className="mt-3 grid grid-cols-4 gap-2">
-                    {bookingSlots().map((slot) => {
-                      const selected = values.time === slot;
-                      return (
-                        <label
-                          key={slot}
-                          className={cn(
-                            "flex min-h-11 cursor-pointer items-center justify-center rounded-sm border text-[0.88rem] tabular-nums transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold-500",
-                            selected
-                              ? "border-ink-900 bg-ink-900 text-bone-50 dark:border-gold-400 dark:bg-gold-400 dark:text-ink-950"
-                              : "border-ink-900/12 text-ink-800 hover:border-ink-900/35 dark:border-bone-100/12 dark:text-bone-100 dark:hover:border-bone-100/35",
-                          )}
-                        >
-                          <input
-                            type="radio"
-                            name="time"
-                            value={slot}
-                            checked={selected}
-                            onChange={() => update("time", slot)}
-                            className="sr-only"
-                          />
-                          {slot}
-                        </label>
-                      );
-                    })}
-                  </div>
-                  <FieldError id={id("time-error")} message={errors.time} />
-                </fieldset>
+                <label id={`${id("time")}-label`} htmlFor={id("time")} className="eyebrow mt-7 block text-ink-500 dark:text-bone-300">
+                  {copy.slotsLabel}
+                </label>
+                <div className="mt-3">
+                  <TimeField
+                    id={id("time")}
+                    labelId={`${id("time")}-label`}
+                    name="time"
+                    window={BOOKING_HOURS}
+                    stepMinutes={BOOKING_STEP_MINUTES}
+                    value={values.time}
+                    onChange={(value) => update("time", value)}
+                    labels={dict.calendar}
+                    invalid={Boolean(errors.time)}
+                    describedBy={errors.time ? id("time-error") : undefined}
+                    className={fieldClasses}
+                  />
+                </div>
+                <FieldError id={id("time-error")} message={errors.time} />
               </div>
             ) : (
               <div>

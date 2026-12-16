@@ -298,7 +298,7 @@ export function AppointmentForm({
           error={errors.time}
           errorId={errorId("time")}
         >
-          {/* The clinic's half-hour slots, 14:00 to 19:30. */}
+          {/* Every 5 minutes from 08:00 to 20:00. */}
           <TimeField
             id={fieldId("time")}
             labelId={labelId("time")}

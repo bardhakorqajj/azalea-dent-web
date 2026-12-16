@@ -3,13 +3,13 @@ import { serviceSlugs } from "@/content/services";
 import { clinic, type Weekday } from "@/content/clinic";
 
 /**
- * The appointment slots a patient can ask for: every half hour from 14:00,
- * when the clinic opens, to 19:30, the last start that still ends by 20:00.
- * The pickers offer exactly these, and the validation below accepts nothing
- * else, so changing these two lines changes both.
+ * The times a patient can ask for: every 5 minutes from 08:00 to 20:00. It is
+ * a request, and the clinic confirms the time by phone. The pickers offer
+ * exactly these, and the validation below accepts nothing else, so changing
+ * these two lines changes both.
  */
-export const BOOKING_HOURS = { opens: "14:00", closes: "19:30" };
-export const BOOKING_STEP_MINUTES = 30;
+export const BOOKING_HOURS = { opens: "08:00", closes: "20:00" };
+export const BOOKING_STEP_MINUTES = 5;
 
 /** Every slot, `HH:MM`, in order. */
 export function bookingSlots(): string[] {
@@ -159,8 +159,8 @@ export function validateAppointment(
 
   /* The time stays a preference rather than a requirement on the contact
      form: a patient who does not mind when leaves it empty. A time that is
-     filled in has to be one of the half-hour slots, so a request for 03:00 or
-     14:10 is caught here instead of reaching the clinic. */
+     filled in has to be one of the 5-minute times between 08:00 and 20:00,
+     so a request for 03:00 or 14:07 is caught here instead of reaching the clinic. */
   if (request.time !== "") {
     if (!isValidTime(request.time) || !bookingSlots().includes(request.time)) {
       errors.time = "time";
