@@ -401,9 +401,6 @@ function Drawer({
                   })}
                 </div>
                 <FieldError id={id("service-error")} message={errors.service} />
-                {values.message && prefill?.message && (
-                  <Summary title={copy.estimateLabel} text={values.message} />
-                )}
               </fieldset>
             ) : step === 1 ? (
               <div>
