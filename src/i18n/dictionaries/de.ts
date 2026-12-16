@@ -124,7 +124,6 @@ export const de: Dictionary = {
     noResults: "Keine Behandlung passt zu Ihrer Suche.",
     filterLabel: "Kategorie",
     all: "Alle",
-    popularTitle: "Am häufigsten gefragt",
     from: "ab",
     aboutCategory: "Zur Behandlung",
     ctaTitle: "Sie finden die gesuchte Behandlung nicht?",

@@ -119,7 +119,6 @@ export const sq = {
     noResults: "Asnjë trajtim nuk përputhet me kërkimin.",
     filterLabel: "Kategoria",
     all: "Të gjitha",
-    popularTitle: "Më të kërkuarat",
     from: "nga",
     aboutCategory: "Rreth trajtimit",
     ctaTitle: "Nuk e gjeni shërbimin që kërkoni?",

@@ -121,7 +121,6 @@ export const en: Dictionary = {
     noResults: "No treatment matches your search.",
     filterLabel: "Category",
     all: "All",
-    popularTitle: "Most asked for",
     from: "from",
     aboutCategory: "About this treatment",
     ctaTitle: "Cannot find the treatment you are looking for?",

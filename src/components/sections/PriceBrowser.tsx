@@ -4,12 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 import { ArrowRight, ChevronDown } from "@/components/ui/Icons";
-import {
-  formatPrice,
-  lowestPrice,
-  popularPriceNames,
-  type PriceGroup,
-} from "@/content/prices";
+import { formatPrice, lowestPrice, type PriceGroup } from "@/content/prices";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +40,6 @@ export type PriceBrowserLabels = {
   noResults: string;
   filterLabel: string;
   all: string;
-  popularTitle: string;
   from: string;
   aboutCategory: string;
 };
@@ -75,13 +69,6 @@ export function PriceBrowser({
   const [open, setOpen] = useState<Set<string>>(
     () => new Set(groups.map((group) => group.id)),
   );
-  const popular = popularPriceNames.flatMap((name) => {
-    for (const group of groups) {
-      const item = group.items.find((entry) => entry.name.sq === name);
-      if (item) return [{ item, group }];
-    }
-    return [];
-  });
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const words = stems(query);
@@ -121,36 +108,6 @@ export function PriceBrowser({
 
   return (
     <>
-      {popular.length > 0 && (
-        <div className="mb-10">
-          <h2 className="eyebrow font-sans text-gold-700 dark:text-gold-400">
-            {labels.popularTitle}
-          </h2>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {popular.map(({ item, group }) => (
-              <li key={item.name.sq}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setCategory(group.id);
-                    setOpen((current) => new Set(current).add(group.id));
-                  }}
-                  className="flex h-full w-full flex-col justify-between gap-4 rounded-2xl border border-ink-900/10 bg-bone-50 p-4 text-left transition-colors duration-300 hover:border-gold-500 dark:border-bone-100/12 dark:bg-ink-900 dark:hover:border-gold-400"
-                >
-                  <span className="text-[0.88rem] leading-snug text-ink-700 dark:text-bone-200">
-                    {item.name[locale]}
-                  </span>
-                  <span className="font-display text-[1.6rem] leading-none text-ink-900 tabular-nums dark:text-bone-50">
-                    {formatPrice(item.price)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
         <p className="max-w-2xl border-l-2 border-gold-500 pl-5 text-[0.95rem] leading-relaxed text-ink-600 dark:border-gold-400 dark:text-bone-300">
           {labels.note}
