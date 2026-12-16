@@ -27,7 +27,10 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   ];
 
   return (
-    <footer className="surface-grain bg-ink-950 text-bone-100" data-surface="dark">
+    <footer
+      className="surface-grain bg-ink-950 text-bone-100"
+      data-surface="dark"
+    >
       <Container className="py-16 lg:py-24">
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-10">
           <div className="col-span-2 lg:col-span-4">
@@ -69,7 +72,10 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </div>
 
           <nav className="lg:col-span-3" aria-labelledby="footer-treatments">
-            <h2 id="footer-treatments" className="eyebrow font-sans text-gold-400">
+            <h2
+              id="footer-treatments"
+              className="eyebrow font-sans text-gold-400"
+            >
               {dict.footer.treatments}
             </h2>
             <ul className="mt-6 space-y-3">
@@ -105,12 +111,20 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </nav>
 
           <div className="col-span-2 lg:col-span-3">
-            <h2 className="eyebrow font-sans text-gold-400">{dict.footer.contact}</h2>
+            <h2 className="eyebrow font-sans text-gold-400">
+              {dict.footer.contact}
+            </h2>
             <ContactChannelList dict={dict} tone="dark" className="mt-3" />
             <h2 className="eyebrow mt-8 font-sans text-gold-400">
               {dict.visit.messagingTitle}
             </h2>
-            <MessagingLinks dict={dict} tone="dark" className="mt-4" />
+            <MessagingLinks
+              dict={dict}
+              tone="dark"
+              className="mt-4"
+              withWhatsApp
+              iconOnly
+            />
           </div>
         </div>
 

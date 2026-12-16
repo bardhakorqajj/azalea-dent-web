@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ClinicDetails } from "@/components/sections/ClinicDetails";
 import { PlanVisitSection } from "@/components/sections/PlanVisitSection";
 import { Container } from "@/components/ui/Container";
-import { ArrowRight, Calendar, WhatsApp } from "@/components/ui/Icons";
+import { ArrowRight, Calendar, ChevronDown, WhatsApp } from "@/components/ui/Icons";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Section } from "@/components/ui/Section";
 import { defaultLocale, isLocale, path, type Locale } from "@/i18n/config";
@@ -156,19 +156,29 @@ export default async function ContactPage({
 
               {/* For a visitor who has a question rather than a date in mind.
                   It goes to the clinic's dashboard inbox, where the booking
-                  form's requests do not: those are delivered by email and text
-                  because they need answering the same day. */}
-              <div className="mt-12 border-t border-ink-900/12 pt-12 dark:border-bone-100/12">
-                <h2 className="font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
-                  {dict.message.title}
-                </h2>
-                <p className="mt-3 max-w-xl text-[0.98rem] leading-relaxed text-ink-600 dark:text-bone-300">
-                  {dict.message.lead}
-                </p>
-                <div className="mt-9">
+                  form's requests do not. Folded into one line until opened,
+                  so the booking form stays the page's main form. */}
+              <details className="group mt-12 rounded-lg border border-ink-900/10 bg-bone-100/60 open:bg-transparent dark:border-bone-100/12 dark:bg-ink-900/40 dark:open:bg-transparent">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
+                  <span>
+                    <span className="block font-display text-[1.2rem] text-ink-900 dark:text-bone-50">
+                      {dict.message.title}
+                    </span>
+                    <span className="mt-1 block text-[0.92rem] leading-relaxed text-ink-600 dark:text-bone-300">
+                      {dict.message.lead}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-900/15 text-ink-700 transition-transform duration-300 group-open:rotate-180 dark:border-bone-100/20 dark:text-bone-200"
+                  >
+                    <ChevronDown className="h-4 w-4" />
+                  </span>
+                </summary>
+                <div className="border-t border-ink-900/10 px-5 pt-6 pb-6 sm:px-6 dark:border-bone-100/12">
                   <MessageForm locale={locale} dict={dict} />
                 </div>
-              </div>
+              </details>
             </div>
 
             <div className="lg:col-span-5">
