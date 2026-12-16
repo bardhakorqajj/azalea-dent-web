@@ -29,8 +29,9 @@ export function ClinicDetails({
         {dict.contact.infoTitle}
       </h2>
 
-      {/* Address beside a small map, so the two read as one place. */}
-      <div className="mt-8 grid grid-cols-[1fr_10rem] items-start gap-5 sm:grid-cols-[1fr_14rem]">
+      {/* The address with the map directly under it, across the full width
+          of the section. */}
+      <div className="mt-8">
         <div>
           <h3 className="eyebrow text-ink-500 dark:text-bone-300">
             {dict.visit.addressTitle}
@@ -53,15 +54,15 @@ export function ClinicDetails({
               title={`${clinic.name}, ${dict.visit.addressTitle}`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="aspect-square w-full rounded-lg border border-ink-900/12 bg-bone-100 dark:border-bone-100/12 dark:bg-ink-900"
+              className="mt-4 aspect-[16/10] w-full rounded-lg border border-ink-900/12 bg-bone-100 dark:border-bone-100/12 dark:bg-ink-900"
             />
           ) : (
-            <div className="relative aspect-square w-full overflow-hidden rounded-lg">
+            <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-lg">
               <Image
                 src={photos.facadeNight.src}
                 alt={photos.facadeNight.alt[locale]}
                 placeholder="blur"
-                sizes="14rem"
+                sizes="(min-width: 1024px) 40vw, 100vw"
                 className="h-full w-full object-cover"
                 style={{ objectPosition: photos.facadeNight.focus }}
               />
