@@ -124,6 +124,7 @@ export const de: Dictionary = {
     noResults: "Keine Behandlung passt zu Ihrer Suche.",
     filterLabel: "Kategorie",
     all: "Alle",
+    aboutCategory: "Details zur Behandlung",
     ctaTitle: "Sie finden die gesuchte Behandlung nicht?",
     ctaBody:
       "Rufen Sie uns an oder schreiben Sie uns, und wir sagen Ihnen genau, was die Behandlung umfasst und was sie kostet.",

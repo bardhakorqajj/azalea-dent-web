@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/PageHeader";
-import { CtaBand } from "@/components/sections/CtaBand";
 import { PriceList } from "@/components/sections/PriceList";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { defaultLocale, isLocale, path, type Locale } from "@/i18n/config";
@@ -50,7 +49,6 @@ export default async function PricesPage({
       />
 
       <PriceList locale={locale} dict={dict} />
-      <CtaBand locale={locale} dict={dict} />
 
       <JsonLd
         data={pageSchema({

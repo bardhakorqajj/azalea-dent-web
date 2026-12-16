@@ -337,3 +337,15 @@ export function implantPrices(): PriceItem[] {
     (item): item is PriceItem => Boolean(item),
   );
 }
+
+/** The treatment page each price group belongs to (service slug). */
+export const priceGroupService: Record<string, string> = {
+  "e-pergjithshme": "stomatologji-e-pergjithshme",
+  pedodonci: "pedodonci",
+  "kirurgji-orale": "kirurgji-orale",
+  endodonci: "endodonci",
+  protetike: "protetike",
+  estetike: "estetike-dentare",
+  ortodonci: "ortodonci",
+  parodontologji: "parodontologji",
+};
