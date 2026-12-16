@@ -263,12 +263,12 @@ export const planVisitCopy: Record<Locale, PlanVisitCopy> = {
     choice: {
       localTitle: "Jeni në Prishtinë?",
       localBody: "Dërgoni një kërkesë për takim ose një mesazh.",
-      abroadTitle: "Vini nga jashtë?",
+      abroadTitle: "Vini nga jashtë Kosovës?",
       abroadBody: "Planifikoni vizitën sipas ditëve që jeni këtu, me WhatsApp.",
     },
 
     band: {
-      eyebrow: "Vini nga jashtë?",
+      eyebrow: "Vini nga jashtë Kosovës?",
       title: "Planifikoni trajtimin para se të arrini",
       body: "Na shkruani datat kur do të jeni në Prishtinë, për verë, për festat ose kurdo që vini, dhe ua përgatisim terminet sipas qëndrimit tuaj.",
       cta: "Planifikoni vizitën",
