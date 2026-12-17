@@ -19,7 +19,9 @@ import { assistantSystemPrompt, pageLanguageNote } from "@/lib/assistant/prompt"
 
 export const runtime = "nodejs";
 
-const MODEL = "claude-opus-5-5";
+/** Claude Haiku 5.5: the cheapest current model, plenty for short answers
+    drawn from the clinic's own content. */
+const MODEL = "claude-haiku-5-5";
 
 /** The most turns of history sent, and the longest message accepted. */
 const MAX_TURNS = 12;
@@ -102,15 +104,11 @@ export async function POST(request: Request) {
 
   client ??= new Anthropic();
 
-  const stream = client.beta.messages.stream({
+  const stream = client.messages.stream({
     model: MODEL,
-    max_tokens: 2048,
+    max_tokens: 1024,
     /* Short factual answers: low effort keeps replies quick and cheap. */
     output_config: { effort: "low" },
-    /* If the model declines a question, the API retries it on a suitable
-       fallback model inside the same request. */
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     system: [
       {
         type: "text",
