@@ -40,19 +40,26 @@ export default async function LoginPage({
   const accountReady = status.state === "ready" ? await adminAccountAvailable() : false;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-5 py-12">
-      <main className="w-full max-w-[24rem]">
+    <div className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 py-12">
+      {/* A soft wash of the oak accent behind the card — the only decoration
+          on the page, and gone for anyone printing it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_32rem_at_50%_-8rem,color-mix(in_oklab,var(--admin-accent)_22%,transparent),transparent_70%)] print:hidden"
+      />
+
+      <main className="w-full max-w-[25rem]">
         <div className="mb-8 flex flex-col items-center text-center">
-          <AzaleaMark className="h-11 w-11 text-gold-500 dark:text-gold-400" />
-          <h1 className="mt-5 font-display text-[1.625rem] leading-tight text-ink-900 dark:text-bone-50">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface shadow-raised ring-1 ring-line">
+            <AzaleaMark className="h-9 w-9 text-accent" />
+          </span>
+          <h1 className="mt-6 font-display text-[1.875rem] leading-tight text-fg">
             {dict.auth.signInTitle}
           </h1>
-          <p className="mt-1.5 text-[0.875rem] text-ink-500 dark:text-bone-300">
-            {dict.auth.signInSubtitle}
-          </p>
+          <p className="mt-1.5 text-[0.9375rem] text-fg-muted">{dict.auth.signInSubtitle}</p>
         </div>
 
-        <div className="admin-card px-6 py-7">
+        <div className="admin-card px-6 py-7 shadow-raised sm:px-8">
           {notice === "signed_out" && (
             <Callout tone="success" className="mb-5">
               {dict.auth.signedOut}
@@ -89,13 +96,13 @@ export default async function LoginPage({
         {/* On a development machine the dashboard shares the site's hostname.
             Saying so avoids the impression that the domain split is missing. */}
         {!adminHostConfigured() && (
-          <p className="mt-6 text-center text-[0.75rem] leading-relaxed text-ink-400 dark:text-ink-300">
+          <p className="mt-6 text-center text-[0.75rem] leading-relaxed text-fg-subtle">
             ADMIN_HOST is not set, so the dashboard is being served from this
             hostname. In production it answers only on its own subdomain.
           </p>
         )}
 
-        <p className="mt-8 text-center text-[0.75rem] text-ink-400 dark:text-ink-300">
+        <p className="mt-8 text-center text-[0.75rem] text-fg-subtle">
           {clinic.name} · {clinic.descriptor}
         </p>
       </main>

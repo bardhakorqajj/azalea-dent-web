@@ -167,7 +167,7 @@ export function PushSwitch({
             (state === "on"
               ? "text-[#175637] dark:text-[#9fdcbe]"
               : state === "failed" || state === "denied" || state === "unavailable"
-                ? "text-[#96371f] dark:text-[#e8a08d]"
+                ? "text-danger"
                 : "text-ink-600 dark:text-bone-300")
           }
           role="status"

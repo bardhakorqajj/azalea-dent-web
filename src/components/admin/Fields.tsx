@@ -45,7 +45,7 @@ export function Field({
         <span>
           {label}
           {required && (
-            <span aria-hidden="true" className="ml-0.5 text-[#b4442f] dark:text-[#e0806b]">
+            <span aria-hidden="true" className="ml-0.5 text-danger">
               *
             </span>
           )}
@@ -67,7 +67,7 @@ export function Field({
       {error && (
         <p
           id={errorId}
-          className="mt-1.5 text-[0.8125rem] font-medium text-[#96371f] dark:text-[#e8a08d]"
+          className="mt-1.5 text-[0.8125rem] font-medium text-danger"
         >
           {error}
         </p>
@@ -332,7 +332,7 @@ export function LocalisedField({
       <legend className="admin-label mb-1.5">
         {label}
         {required && (
-          <span aria-hidden="true" className="ml-0.5 text-[#b4442f] dark:text-[#e0806b]">
+          <span aria-hidden="true" className="ml-0.5 text-danger">
             *
           </span>
         )}
@@ -375,7 +375,7 @@ export function LocalisedField({
               {error && (
                 <p
                   id={`${fieldName}-error`}
-                  className="mt-1.5 text-[0.8125rem] font-medium text-[#96371f] dark:text-[#e8a08d]"
+                  className="mt-1.5 text-[0.8125rem] font-medium text-danger"
                 >
                   {error}
                 </p>

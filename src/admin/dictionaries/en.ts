@@ -107,6 +107,22 @@ export const en: AdminDictionary = {
     closeMenu: "Close menu",
     skipToContent: "Skip to content",
     breadcrumbHome: "Dashboard",
+    account: "Account",
+    signedInAs: "Signed in as",
+  },
+
+  palette: {
+    open: "Open the command palette",
+    placeholder: "Jump to a page, start a task or search…",
+    actions: "Quick actions",
+    navigate: "Go to",
+    search: "Search",
+    searchFor: "Search everywhere for “{query}”",
+    empty: "Nothing matches",
+    openSite: "Open the public website",
+    hintNavigate: "move",
+    hintSelect: "open",
+    hintClose: "close",
   },
 
   theme: {
@@ -134,6 +150,9 @@ export const en: AdminDictionary = {
   },
 
   dashboard: {
+    greetingMorning: "Good morning",
+    greetingAfternoon: "Good afternoon",
+    greetingEvening: "Good evening",
     title: "Dashboard",
     greeting: "Welcome",
     subtitle: "An overview of the clinic",

@@ -93,7 +93,7 @@ export function NotificationsMenu({
         {unread > 0 && (
           <span
             aria-hidden="true"
-            className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b4442f] px-1 text-[0.625rem] font-semibold text-bone-50"
+            className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[0.625rem] font-semibold text-white ring-2 ring-surface dark:text-ink-950"
           >
             {unread > 9 ? "9+" : unread}
           </span>
@@ -107,10 +107,10 @@ export function NotificationsMenu({
           /* On a phone the bell is not at the screen's edge, so a panel
              anchored to it ran off the left side. There it spans the screen
              under the top bar instead; from `sm` up it hangs from the bell. */
-          className="admin-card fixed inset-x-3 top-[4.25rem] z-40 overflow-hidden shadow-xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[22rem]"
+          className="admin-card fixed inset-x-3 top-[4.25rem] z-40 overflow-hidden shadow-overlay sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[22rem]"
         >
           <div className="admin-divide flex items-center justify-between gap-2 border-b px-4 py-2.5">
-            <p className="text-[0.875rem] font-medium text-ink-900 dark:text-bone-50">
+            <p className="text-[0.875rem] font-semibold text-fg">
               {labels.title}
             </p>
             {unread > 0 && (
@@ -120,7 +120,7 @@ export function NotificationsMenu({
                 <input type="hidden" name="csrf" value={csrfToken} />
                 <button
                   type="submit"
-                  className="text-[0.75rem] text-ink-500 underline hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50"
+                  className="rounded-md px-1.5 py-0.5 text-[0.75rem] font-medium text-fg-muted hover:bg-fg/5 hover:text-fg"
                 >
                   {labels.markAllRead}
                 </button>
@@ -129,7 +129,7 @@ export function NotificationsMenu({
           </div>
 
           {items.length === 0 ? (
-            <p className="px-4 py-8 text-center text-[0.875rem] text-ink-400 dark:text-ink-300">
+            <p className="px-4 py-8 text-center text-[0.875rem] text-fg-subtle">
               {labels.empty}
             </p>
           ) : (
@@ -141,14 +141,14 @@ export function NotificationsMenu({
                       {isUnread(item) && (
                         <span
                           aria-hidden="true"
-                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500 dark:bg-gold-400"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
                         />
                       )}
                       <span className={cn("min-w-0", !isUnread(item) && "pl-4")}>
-                        <span className="block text-[0.875rem] leading-snug text-ink-800 dark:text-bone-100">
+                        <span className="block text-[0.875rem] leading-snug text-fg">
                           {item.summary}
                         </span>
-                        <span className="mt-0.5 block text-[0.75rem] text-ink-400 dark:text-ink-300">
+                        <span className="mt-0.5 block text-[0.75rem] text-fg-subtle">
                           {item.createdAt}
                         </span>
                       </span>
@@ -165,7 +165,7 @@ export function NotificationsMenu({
                           markRead(item);
                           setOpen(false);
                         }}
-                        className="block px-4 py-3 transition-colors hover:bg-ink-900/[0.04] dark:hover:bg-bone-100/[0.06]"
+                        className="block px-4 py-3 transition-colors hover:bg-fg/[0.04]"
                       >
                         {content}
                       </Link>
@@ -174,7 +174,7 @@ export function NotificationsMenu({
                       <button
                         type="button"
                         onClick={() => markRead(item)}
-                        className="block w-full px-4 py-3 text-left transition-colors hover:bg-ink-900/[0.04] dark:hover:bg-bone-100/[0.06]"
+                        className="block w-full px-4 py-3 text-left transition-colors hover:bg-fg/[0.04]"
                       >
                         {content}
                       </button>

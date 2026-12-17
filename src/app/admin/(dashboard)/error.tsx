@@ -31,7 +31,7 @@ export default function DashboardError({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#b4442f]/10 text-[#96371f] dark:bg-[#e0806b]/12 dark:text-[#e8a08d]">
+      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-danger/10 text-danger">
         <IconWarning />
       </div>
 

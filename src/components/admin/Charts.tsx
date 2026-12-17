@@ -47,35 +47,76 @@ export function BarChart({
   }
 
   const max = axisMax(data.map((point) => point.value));
+  const last = data.length - 1;
 
   return (
     <div className={cn("w-full", className)}>
-      <div className="flex items-end gap-[3px]" style={{ height }} role="presentation">
-        {data.map((point, index) => {
-          const ratio = point.value / max;
-          return (
-            <div key={`${point.label}-${index}`} className="flex min-w-0 flex-1 flex-col justify-end">
-              <div
-                title={point.hint ?? `${point.label}: ${point.value}`}
-                className="rounded-t-[2px] bg-ink-800 transition-colors dark:bg-gold-400"
-                /* A non-zero value always gets a visible sliver, so "1" does
-                   not look the same as "0". */
-                style={{ height: `${Math.max(ratio * 100, point.value > 0 ? 3 : 0)}%` }}
-              />
-            </div>
-          );
-        })}
-      </div>
+      {/* Two columns: the scale, then the plot; the labels sit in the second
+          column of the row below, so they line up with the bars whatever the
+          width of the numbers on the scale. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+        {/* The scale: top, middle and zero. */}
+        <div
+          aria-hidden="true"
+          className="tnum flex shrink-0 flex-col justify-between text-right text-[0.6875rem] leading-none text-fg-subtle"
+          style={{ height }}
+        >
+          <span>{max}</span>
+          <span>{Number.isInteger(max / 2) ? max / 2 : ""}</span>
+          <span>0</span>
+        </div>
 
-      <div className="mt-2 flex gap-[3px] text-[0.6875rem] text-ink-400 dark:text-ink-300">
-        {data.map((point, index) => (
-          <div
-            key={`label-${point.label}-${index}`}
-            className="min-w-0 flex-1 truncate text-center"
-          >
-            {index % labelEvery === 0 ? point.label : ""}
+        <div className="relative min-w-0 flex-1" style={{ height }}>
+          {/* Gridlines behind the bars, at the same three heights. */}
+          <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-between">
+            <span className="border-t border-dashed border-line" />
+            <span className="border-t border-dashed border-line" />
+            <span className="border-t border-line-strong" />
           </div>
-        ))}
+
+          {/* Each column stretches to the full height (`h-full`): the bars'
+              percentage heights resolve against it. Without that the column
+              shrinks to its content, a percentage of nothing is nothing, and
+              the chart draws empty however much data it has. */}
+          <div className="relative flex h-full items-end gap-[3px] sm:gap-1" role="presentation">
+            {data.map((point, index) => {
+              const ratio = point.value / max;
+              return (
+                <div
+                  key={`${point.label}-${index}`}
+                  className="group flex h-full min-w-0 flex-1 flex-col justify-end"
+                  title={point.hint ?? `${point.label}: ${point.value}`}
+                >
+                  <div
+                    className={cn(
+                      "rounded-t-[4px] transition-colors",
+                      /* The current week is drawn solid; the weeks before
+                         it a step quieter, so "now" is where the eye lands. */
+                      index === last
+                        ? "bg-accent"
+                        : "bg-accent/45 group-hover:bg-accent/75",
+                    )}
+                    /* A non-zero value always gets a visible sliver, so "1"
+                       does not look the same as "0". */
+                    style={{ height: `${Math.max(ratio * 100, point.value > 0 ? 3 : 0)}%` }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div aria-hidden="true" />
+        <div className="mt-2 flex gap-[3px] text-[0.6875rem] text-fg-subtle sm:gap-1">
+          {data.map((point, index) => (
+            <div
+              key={`label-${point.label}-${index}`}
+              className="min-w-0 flex-1 truncate text-center"
+            >
+              {index % labelEvery === 0 ? point.label : ""}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* The numbers themselves, for anyone who cannot see the bars. */}
@@ -108,7 +149,7 @@ export function RankedBars({
 }) {
   if (data.length === 0) {
     return (
-      <p className={cn("py-6 text-center text-[0.875rem] text-ink-400 dark:text-ink-300", className)}>
+      <p className={cn("py-6 text-center text-[0.875rem] text-fg-subtle", className)}>
         {emptyLabel}
       </p>
     );
@@ -121,16 +162,16 @@ export function RankedBars({
       {data.map((point, index) => (
         <li key={`${point.label}-${index}`}>
           <div className="flex items-baseline justify-between gap-3 text-[0.875rem]">
-            <span className="min-w-0 truncate text-ink-700 dark:text-bone-200">
+            <span className="min-w-0 truncate text-fg-muted">
               {point.label}
             </span>
-            <span className="tnum shrink-0 font-medium text-ink-900 dark:text-bone-50">
+            <span className="tnum shrink-0 font-medium text-fg">
               {point.value}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-900/[0.08] dark:bg-bone-100/[0.10]">
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-fg/[0.07]">
             <div
-              className="h-full rounded-full bg-oak-400 dark:bg-gold-400"
+              className="h-full rounded-full bg-accent"
               style={{ width: `${Math.max((point.value / max) * 100, 2)}%` }}
             />
           </div>
@@ -163,7 +204,7 @@ export function DonutChart({
 
   if (total === 0) {
     return (
-      <p className={cn("py-6 text-center text-[0.875rem] text-ink-400 dark:text-ink-300", className)}>
+      <p className={cn("py-6 text-center text-[0.875rem] text-fg-subtle", className)}>
         {emptyLabel}
       </p>
     );
@@ -197,7 +238,9 @@ export function DonutChart({
                 r={RADIUS}
                 fill="none"
                 strokeWidth="12"
-                stroke={slice.colour}
+                /* A style rather than the attribute, so a CSS variable
+                   (the first colour follows the theme) resolves. */
+                style={{ stroke: slice.colour }}
                 strokeDasharray={`${slice.length} ${CIRCUMFERENCE - slice.length}`}
                 strokeDashoffset={-slice.offset}
               />
@@ -208,12 +251,12 @@ export function DonutChart({
         {(centreValue !== undefined || centreLabel) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             {centreValue !== undefined && (
-              <span className="tnum font-display text-[1.5rem] leading-none text-ink-900 dark:text-bone-50">
+              <span className="tnum font-display text-[1.5rem] leading-none text-fg">
                 {centreValue}
               </span>
             )}
             {centreLabel && (
-              <span className="mt-1 max-w-[5rem] text-[0.6875rem] leading-tight text-ink-400 dark:text-ink-300">
+              <span className="mt-1 max-w-[5rem] text-[0.6875rem] leading-tight text-fg-subtle">
                 {centreLabel}
               </span>
             )}
@@ -232,10 +275,10 @@ export function DonutChart({
               className="h-2.5 w-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: slice.colour }}
             />
-            <span className="min-w-0 truncate text-ink-600 dark:text-bone-300">
+            <span className="min-w-0 truncate text-fg-muted">
               {slice.point.label}
             </span>
-            <span className="tnum ml-auto shrink-0 font-medium text-ink-900 dark:text-bone-50">
+            <span className="tnum ml-auto shrink-0 font-medium text-fg">
               {slice.point.value}
             </span>
           </li>
@@ -248,9 +291,11 @@ export function DonutChart({
 /**
  * Slice colours, drawn from the clinic's palette rather than a generic chart
  * ramp: oak and gold from the reception desk and the sign, with two muted
- * supporting tones. All of them hold up on both the light and the dark ground.
+ * supporting tones. All of them hold up on both the light and the dark ground;
+ * the first, charcoal on a light card, turns to bone on a dark one, where
+ * charcoal would all but vanish.
  */
-const DONUT_COLOURS = ["#2e3438", "#c9a276", "#e3b657", "#838c91", "#b1885c", "#a9b0b4"];
+const DONUT_COLOURS = ["var(--admin-chart-ink)", "#c9a276", "#e3b657", "#838c91", "#b1885c", "#a9b0b4"];
 
 function ChartEmpty({
   label,
@@ -264,7 +309,7 @@ function ChartEmpty({
   return (
     <div
       className={cn(
-        "flex items-center justify-center rounded-sm border border-dashed border-ink-900/12 text-[0.875rem] text-ink-400 dark:border-bone-100/12 dark:text-ink-300",
+        "flex items-center justify-center rounded-xl border border-dashed border-line-strong text-[0.875rem] text-fg-subtle",
         className,
       )}
       style={{ height }}

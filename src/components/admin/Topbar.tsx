@@ -7,14 +7,17 @@ import { locales, localeNames, type Locale } from "@/i18n/config";
 import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-import { IconExternal, IconSearch } from "./Icons";
+import { CommandPalette } from "./CommandPalette";
+import { IconExternal, IconLogout, IconSearch } from "./Icons";
 import { NotificationsMenu, type NotificationItem } from "./NotificationsMenu";
 import { SidebarToggle } from "./SidebarToggle";
 import { buttonClass } from "./Ui";
 
 /**
- * The bar across the top: the mobile menu button, global search, notifications,
- * the language and theme switches, and the admin's own menu.
+ * The bar across the top: the mobile menu button, global search (and the
+ * command palette behind ⌘K), notifications, and the language and theme
+ * switches. The signed-in account and signing out live at the foot of the
+ * sidebar — see `AccountCard` — so they are reachable on a phone too.
  *
  * Search is a GET form pointing at `/search`, so it works before hydration and
  * a result page has a real address.
@@ -26,7 +29,6 @@ export function Topbar({
   sidebar,
   notifications,
   unreadCount,
-  accountEmail,
   searchQuery,
 }: {
   dict: AdminDictionary;
@@ -36,14 +38,13 @@ export function Topbar({
   sidebar: React.ReactNode;
   notifications: NotificationItem[];
   unreadCount: number;
-  accountEmail: string | null;
   searchQuery?: string;
 }) {
   const otherLocale: Locale = locales.find((candidate) => candidate !== locale) ?? locale;
 
   return (
-    <header className="admin-divide sticky top-0 z-30 border-b bg-bone-50/95 backdrop-blur-sm dark:bg-ink-900/95">
-      <div className="flex h-[var(--admin-topbar)] items-center gap-2 px-4 sm:gap-3 sm:px-6">
+    <header className="admin-divide sticky top-0 z-30 border-b bg-canvas/80 backdrop-blur-md backdrop-saturate-150">
+      <div className="flex h-[var(--admin-topbar)] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
         <SidebarToggle openLabel={dict.nav.openMenu} closeLabel={dict.nav.closeMenu}>
           {sidebar}
         </SidebarToggle>
@@ -53,14 +54,24 @@ export function Topbar({
             {dict.common.search}
           </label>
           <div className="relative">
-            <IconSearch className="pointer-events-none absolute top-1/2 left-3 h-[1.0625rem] w-[1.0625rem] -translate-y-1/2 text-ink-400 dark:text-ink-300" />
+            <IconSearch className="pointer-events-none absolute top-1/2 left-3 h-[1.0625rem] w-[1.0625rem] -translate-y-1/2 text-fg-subtle" />
             <input
               id="admin-search"
               name="q"
               type="search"
               defaultValue={searchQuery ?? ""}
               placeholder={dict.common.searchPlaceholder}
-              className="admin-control min-h-10 pl-10 text-[0.875rem]"
+              className="admin-control min-h-10 rounded-full bg-surface pr-3 pl-10 sm:pr-20 text-[0.875rem] dark:bg-surface"
+            />
+            <CommandPalette
+              labels={dict.palette}
+              nav={dict.nav}
+              dashboard={{
+                newAppointment: dict.dashboard.newAppointment,
+                newPatient: dict.dashboard.newPatient,
+                viewCalendar: dict.dashboard.viewCalendar,
+              }}
+              siteUrl={siteUrl()}
             />
           </div>
         </form>
@@ -103,26 +114,59 @@ export function Topbar({
               {otherLocale}
             </button>
           </form>
-
-          <div className="admin-divide ml-1 hidden items-center gap-2 border-l pl-3 sm:flex">
-            {accountEmail && (
-              <Link
-                href="/settings?tab=account"
-                className="max-w-[11rem] truncate text-[0.8125rem] text-ink-600 hover:text-ink-900 hover:underline dark:text-bone-300 dark:hover:text-bone-50"
-                title={accountEmail}
-              >
-                {accountEmail}
-              </Link>
-            )}
-            <form action={signOutAction}>
-              <input type="hidden" name="csrf" value={csrfToken} />
-              <button type="submit" className={buttonClass("secondary", "sm")}>
-                {dict.nav.signOut}
-              </button>
-            </form>
-          </div>
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * The signed-in account, pinned to the foot of the sidebar: initials, the
+ * address (a link to the account settings) and a sign-out button.
+ */
+export function AccountCard({
+  email,
+  csrfToken,
+  labels,
+}: {
+  email: string | null;
+  csrfToken: string;
+  labels: Pick<AdminDictionary["nav"], "account" | "signOut" | "signedInAs">;
+}) {
+  const initials = (email ?? "?").slice(0, 2).toUpperCase();
+
+  return (
+    <div className="flex items-center gap-2.5 rounded-xl p-1.5">
+      <Link
+        href="/settings?tab=account"
+        title={email ?? labels.account}
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-fg/[0.05]"
+      >
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-300 to-oak-500 text-[0.75rem] font-semibold text-ink-950"
+        >
+          {initials}
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[0.6875rem] text-fg-subtle">{labels.signedInAs}</span>
+          <span className="block truncate text-[0.8125rem] font-medium text-fg">
+            {email ?? labels.account}
+          </span>
+        </span>
+      </Link>
+
+      <form action={signOutAction}>
+        <input type="hidden" name="csrf" value={csrfToken} />
+        <button
+          type="submit"
+          title={labels.signOut}
+          aria-label={labels.signOut}
+          className={buttonClass("quiet", "sm", "w-9 px-0")}
+        >
+          <IconLogout />
+        </button>
+      </form>
+    </div>
   );
 }

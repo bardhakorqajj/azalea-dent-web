@@ -9,32 +9,144 @@
  *
  * The site's own tokens and base layer come from globals.css, imported below,
  * so the dashboard cannot drift away from the brand by accident.
+ *
+ * ── How colour works here ─────────────────────────────────────────────────
+ *
+ * Every colour the dashboard uses is a *role* — canvas, surface, line, fg,
+ * positive… — defined once for the light theme and once for the dark one in
+ * the `--admin-*` variables below. The roles are exposed to Tailwind through
+ * `@theme inline`, so a component writes `bg-surface text-fg-muted` and is
+ * right in both themes without a `dark:` twin on every class. Opacity
+ * modifiers work as usual (`bg-positive/12`).
+ *
+ * The older `text-ink-500 dark:text-bone-300` pairs still work and still
+ * render the same; new code should reach for the roles instead.
  */
 
 @import "./globals.css";
 
 @theme {
   /* Width of the fixed sidebar on a large screen. */
-  --admin-sidebar: 17rem;
+  --admin-sidebar: 16.5rem;
   /* Height of the sticky top bar. */
   --admin-topbar: 4rem;
 }
 
+/* `inline`, so each utility reads the variable where it is used rather than
+   a value frozen at :root — which is what lets the dark theme swap them. */
+@theme inline {
+  --color-canvas: var(--admin-canvas);
+  --color-surface: var(--admin-surface);
+  --color-surface-muted: var(--admin-surface-muted);
+  --color-surface-raised: var(--admin-surface-raised);
+  --color-line: var(--admin-line);
+  --color-line-strong: var(--admin-line-strong);
+  --color-fg: var(--admin-fg);
+  --color-fg-muted: var(--admin-fg-muted);
+  --color-fg-subtle: var(--admin-fg-subtle);
+  --color-accent: var(--admin-accent);
+  --color-accent-fg: var(--admin-accent-fg);
+  --color-solid: var(--admin-solid);
+  --color-solid-fg: var(--admin-solid-fg);
+  --color-positive: var(--admin-positive);
+  --color-warning: var(--admin-warning);
+  --color-danger: var(--admin-danger);
+  --color-info: var(--admin-info);
+
+  --shadow-card: var(--admin-shadow-card);
+  --shadow-raised: var(--admin-shadow-raised);
+  --shadow-overlay: var(--admin-shadow-overlay);
+}
+
 @layer base {
-  /* The dashboard is a tool, not a page to read: it fills the viewport and
-     scrolls its own regions rather than the document. */
-  [data-admin] body {
-    background-color: var(--color-bone-100);
-  }
-
-  :root[data-theme="dark"] [data-admin] body {
-    background-color: var(--color-ink-950);
-  }
-
-  /* The site's smooth scrolling is right for anchored marketing pages and
-     wrong for a table that jumps to a new page of rows. */
   [data-admin] {
+    /* Surfaces, from the page behind everything to a popover on top. */
+    --admin-canvas: #f3efe8;
+    --admin-surface: #fdfcfa;
+    --admin-surface-muted: #f6f3ee;
+    --admin-surface-raised: #ffffff;
+
+    --admin-line: color-mix(in oklab, var(--color-ink-900) 9%, transparent);
+    --admin-line-strong: color-mix(in oklab, var(--color-ink-900) 18%, transparent);
+
+    /* Both secondary tones clear WCAG AA (4.5:1) on every light surface,
+       canvas included — the site's ink-400 does not, at 3:1, which is why
+       neither is it. */
+    --admin-fg: var(--color-ink-900);
+    --admin-fg-muted: #4f585d;
+    --admin-fg-subtle: #616a6f;
+
+    /* The oak accent, and the text-safe shade to write on top of it. */
+    --admin-accent: var(--color-gold-500);
+    --admin-accent-fg: var(--color-gold-700);
+
+    /* The one filled, high-contrast colour: primary buttons, counts. */
+    --admin-solid: var(--color-ink-900);
+    --admin-solid-fg: var(--color-bone-50);
+
+    /* Status tones. Text-safe on the surface, and used at low opacity as a
+       tint behind themselves for badges and callouts. */
+    --admin-positive: #1a6640;
+    --admin-warning: #8a6217;
+    --admin-danger: #a63b22;
+    --admin-info: #255a91;
+
+    /* The charcoal series in a chart, which has to flip to stay visible. */
+    --admin-chart-ink: #2e3438;
+
+    --admin-shadow-card:
+      0 1px 2px rgb(30 34 38 / 0.04), 0 1px 1px rgb(30 34 38 / 0.03);
+    --admin-shadow-raised:
+      0 1px 2px rgb(30 34 38 / 0.05), 0 6px 16px -6px rgb(30 34 38 / 0.10);
+    --admin-shadow-overlay:
+      0 2px 6px rgb(12 14 15 / 0.06), 0 24px 56px -16px rgb(12 14 15 / 0.28);
+
+    /* The dashboard is a tool, not a page to read: the site's smooth
+       scrolling is right for anchored marketing pages and wrong for a table
+       that jumps to a new page of rows. */
     scroll-behavior: auto;
+  }
+
+  :root[data-theme="dark"][data-admin] {
+    --admin-canvas: #111416;
+    --admin-surface: #181c1f;
+    --admin-surface-muted: #1d2125;
+    --admin-surface-raised: #20252a;
+
+    --admin-line: color-mix(in oklab, var(--color-bone-100) 9%, transparent);
+    --admin-line-strong: color-mix(in oklab, var(--color-bone-100) 18%, transparent);
+
+    --admin-fg: var(--color-bone-50);
+    --admin-fg-muted: #b9b3a9;
+    --admin-fg-subtle: var(--color-ink-300);
+
+    --admin-accent: var(--color-gold-400);
+    --admin-accent-fg: var(--color-gold-300);
+
+    --admin-solid: var(--color-gold-400);
+    --admin-solid-fg: var(--color-ink-950);
+
+    --admin-positive: #7fd0a8;
+    --admin-warning: #eece8a;
+    --admin-danger: #ec9f8b;
+    --admin-info: #9cc4ea;
+
+    --admin-chart-ink: var(--color-bone-300);
+
+    --admin-shadow-card: 0 0 0 transparent;
+    --admin-shadow-raised: 0 8px 20px -8px rgb(0 0 0 / 0.5);
+    --admin-shadow-overlay: 0 24px 64px -16px rgb(0 0 0 / 0.7);
+  }
+
+  [data-admin] body {
+    background-color: var(--admin-canvas);
+    color: var(--admin-fg);
+  }
+
+  /* Slightly tighter headings than the marketing site: a dashboard heading
+     labels a screen, it does not introduce an essay. */
+  [data-admin] h1 {
+    letter-spacing: -0.02em;
   }
 }
 
@@ -42,22 +154,33 @@
   /* --- Surfaces --------------------------------------------------------- */
 
   .admin-card {
-    background-color: var(--color-bone-50);
-    border: 1px solid color-mix(in oklab, var(--color-ink-900) 10%, transparent);
-    border-radius: 0.375rem;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-line);
+    border-radius: 0.875rem;
+    box-shadow: var(--admin-shadow-card);
   }
 
-  :root[data-theme="dark"] .admin-card {
-    background-color: var(--color-ink-900);
-    border-color: color-mix(in oklab, var(--color-bone-100) 12%, transparent);
+  /* A card that is itself a link or button: lifts on hover. */
+  .admin-card-interactive {
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.18s var(--ease-out-quint);
+  }
+
+  .admin-card-interactive:hover {
+    border-color: var(--admin-line-strong);
+    box-shadow: var(--admin-shadow-raised);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .admin-card-interactive:hover {
+      transform: translateY(-1px);
+    }
   }
 
   .admin-divide {
-    border-color: color-mix(in oklab, var(--color-ink-900) 10%, transparent);
-  }
-
-  :root[data-theme="dark"] .admin-divide {
-    border-color: color-mix(in oklab, var(--color-bone-100) 12%, transparent);
+    border-color: var(--admin-line);
   }
 
   /* The lines between a list's items (`divide-y`) are borders on the items,
@@ -75,49 +198,52 @@
   .admin-control {
     width: 100%;
     min-height: 2.75rem;
-    padding: 0.625rem 0.75rem;
+    padding: 0.625rem 0.8125rem;
     font-size: 0.9375rem;
     line-height: 1.4;
-    color: var(--color-ink-900);
-    background-color: var(--color-bone-50);
-    border: 1px solid color-mix(in oklab, var(--color-ink-900) 18%, transparent);
-    border-radius: 0.25rem;
+    color: var(--admin-fg);
+    background-color: var(--admin-surface-raised);
+    border: 1px solid var(--admin-line-strong);
+    border-radius: 0.625rem;
+    box-shadow: 0 1px 1px rgb(30 34 38 / 0.03);
     transition:
       border-color 0.15s ease,
+      box-shadow 0.15s ease,
       background-color 0.15s ease;
   }
 
   .admin-control::placeholder {
-    color: var(--color-ink-400);
+    color: var(--admin-fg-subtle);
   }
 
   .admin-control:hover:not(:disabled):not([aria-invalid="true"]) {
-    border-color: color-mix(in oklab, var(--color-ink-900) 32%, transparent);
+    border-color: color-mix(in oklab, var(--admin-fg) 32%, transparent);
+  }
+
+  /* The site-wide outline ring is right for links; a field gets a soft halo
+     in the accent instead, which reads as "you are typing here". */
+  .admin-control:focus-visible {
+    outline: none;
+    border-color: var(--admin-accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--admin-accent) 28%, transparent);
   }
 
   .admin-control:disabled {
-    background-color: var(--color-bone-100);
-    color: var(--color-ink-400);
+    background-color: var(--admin-surface-muted);
+    color: var(--admin-fg-subtle);
     cursor: not-allowed;
   }
 
   .admin-control[aria-invalid="true"] {
-    border-color: #b4442f;
+    border-color: var(--admin-danger);
+  }
+
+  .admin-control[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--admin-danger) 22%, transparent);
   }
 
   :root[data-theme="dark"] .admin-control {
-    color: var(--color-bone-50);
-    background-color: var(--color-ink-950);
-    border-color: color-mix(in oklab, var(--color-bone-100) 20%, transparent);
-  }
-
-  :root[data-theme="dark"] .admin-control:disabled {
-    background-color: var(--color-ink-800);
-    color: var(--color-ink-400);
-  }
-
-  :root[data-theme="dark"] .admin-control[aria-invalid="true"] {
-    border-color: #e0806b;
+    background-color: var(--admin-canvas);
   }
 
   /* A select needs its own arrow once the native appearance is dropped. */
@@ -139,80 +265,102 @@
     font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.01em;
-    color: var(--color-ink-700);
+    color: color-mix(in oklab, var(--admin-fg) 82%, transparent);
   }
 
-  :root[data-theme="dark"] .admin-label {
-    color: var(--color-bone-200);
+  /* A keyboard key, for shortcut hints. */
+  .admin-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    padding: 0 0.3125rem;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--admin-fg-muted);
+    background-color: var(--admin-surface-muted);
+    border: 1px solid var(--admin-line);
+    border-bottom-width: 2px;
+    border-radius: 0.3125rem;
   }
 
   /* --- Navigation ------------------------------------------------------- */
 
   .admin-nav-link {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.6875rem;
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
     font-weight: 450;
-    color: var(--color-ink-600);
-    border-radius: 0.25rem;
+    color: var(--admin-fg-muted);
+    border-radius: 0.5rem;
     transition:
       background-color 0.15s ease,
       color 0.15s ease;
   }
 
   .admin-nav-link:hover {
-    color: var(--color-ink-900);
-    background-color: color-mix(in oklab, var(--color-ink-900) 5%, transparent);
+    color: var(--admin-fg);
+    background-color: color-mix(in oklab, var(--admin-fg) 5%, transparent);
   }
 
   .admin-nav-link[aria-current="page"] {
-    color: var(--color-ink-950);
+    color: var(--admin-fg);
     font-weight: 550;
-    background-color: color-mix(in oklab, var(--color-gold-400) 22%, transparent);
+    background-color: color-mix(in oklab, var(--admin-accent) 15%, transparent);
   }
 
-  :root[data-theme="dark"] .admin-nav-link {
-    color: var(--color-bone-300);
+  /* The icon of the current section takes the accent; the rest stay quiet. */
+  .admin-nav-link[aria-current="page"] > svg {
+    color: var(--admin-accent-fg);
   }
 
-  :root[data-theme="dark"] .admin-nav-link:hover {
-    color: var(--color-bone-50);
-    background-color: color-mix(in oklab, var(--color-bone-100) 8%, transparent);
-  }
-
-  :root[data-theme="dark"] .admin-nav-link[aria-current="page"] {
-    color: var(--color-gold-300);
-    background-color: color-mix(in oklab, var(--color-gold-400) 14%, transparent);
+  /* A short bar on the left edge marks the current section, so it reads at
+     a glance even where the tint is faint. */
+  .admin-nav-link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: -0.75rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background-color: var(--admin-accent);
   }
 
   /* --- Tables ----------------------------------------------------------- */
 
   .admin-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     font-size: 0.875rem;
   }
 
   .admin-table th {
-    padding: 0.625rem 0.875rem;
+    padding: 0.625rem 1rem;
     text-align: left;
     font-family: var(--font-sans);
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-ink-500);
+    color: var(--admin-fg-subtle);
     white-space: nowrap;
-    border-bottom: 1px solid color-mix(in oklab, var(--color-ink-900) 12%, transparent);
+    background-color: var(--admin-surface-muted);
+    border-bottom: 1px solid var(--admin-line);
   }
 
   .admin-table td {
-    padding: 0.8125rem 0.875rem;
+    padding: 0.8125rem 1rem;
     vertical-align: middle;
-    color: var(--color-ink-800);
-    border-bottom: 1px solid color-mix(in oklab, var(--color-ink-900) 7%, transparent);
+    color: var(--admin-fg);
+    border-bottom: 1px solid var(--admin-line);
+    transition: background-color 0.12s ease;
   }
 
   .admin-table tbody tr:last-child td {
@@ -220,21 +368,7 @@
   }
 
   .admin-table tbody tr:hover td {
-    background-color: color-mix(in oklab, var(--color-ink-900) 3%, transparent);
-  }
-
-  :root[data-theme="dark"] .admin-table th {
-    color: var(--color-ink-300);
-    border-bottom-color: color-mix(in oklab, var(--color-bone-100) 14%, transparent);
-  }
-
-  :root[data-theme="dark"] .admin-table td {
-    color: var(--color-bone-100);
-    border-bottom-color: color-mix(in oklab, var(--color-bone-100) 8%, transparent);
-  }
-
-  :root[data-theme="dark"] .admin-table tbody tr:hover td {
-    background-color: color-mix(in oklab, var(--color-bone-100) 4%, transparent);
+    background-color: color-mix(in oklab, var(--admin-accent) 6%, transparent);
   }
 
   /* --- Dialogs ---------------------------------------------------------- */
@@ -246,22 +380,33 @@
     width: min(100% - 2rem, 34rem);
     max-height: min(88vh, 52rem);
     padding: 0;
-    color: var(--color-ink-900);
-    background-color: var(--color-bone-50);
-    border: 1px solid color-mix(in oklab, var(--color-ink-900) 12%, transparent);
-    border-radius: 0.5rem;
-    box-shadow: 0 24px 64px -24px rgb(12 14 15 / 0.35);
+    color: var(--admin-fg);
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-line);
+    border-radius: 1rem;
+    box-shadow: var(--admin-shadow-overlay);
   }
 
   .admin-dialog::backdrop {
-    background-color: rgb(12 14 15 / 0.45);
-    backdrop-filter: blur(2px);
+    background-color: rgb(12 14 15 / 0.42);
+    backdrop-filter: blur(3px);
   }
 
-  :root[data-theme="dark"] .admin-dialog {
-    color: var(--color-bone-50);
-    background-color: var(--color-ink-900);
-    border-color: color-mix(in oklab, var(--color-bone-100) 14%, transparent);
+  /* Dialogs fade and rise in, where the browser supports animating the
+     entry into the top layer. Nothing moves for anyone who asked for less. */
+  @media (prefers-reduced-motion: no-preference) {
+    .admin-dialog[open] {
+      transition:
+        opacity 0.18s ease,
+        transform 0.22s var(--ease-out-quint);
+    }
+
+    @starting-style {
+      .admin-dialog[open] {
+        opacity: 0;
+        transform: translateY(6px) scale(0.985);
+      }
+    }
   }
 
   /* A drawer is the same dialog pinned to the right edge, full height. */
@@ -274,6 +419,22 @@
     border-top: 0;
     border-right: 0;
     border-bottom: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      .admin-drawer[open] {
+        opacity: 1;
+        transform: translateX(2rem);
+      }
+    }
+  }
+
+  /* The command palette sits high on the screen, as palettes do, so the list
+     grows downward without the input jumping as results change. */
+  .admin-palette {
+    margin-top: min(14vh, 8rem);
+    width: min(100% - 2rem, 38rem);
   }
 }
 

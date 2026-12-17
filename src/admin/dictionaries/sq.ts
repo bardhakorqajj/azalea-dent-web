@@ -111,6 +111,22 @@ export const sq = {
     closeMenu: "Mbyll menynë",
     skipToContent: "Kalo te përmbajtja",
     breadcrumbHome: "Paneli",
+    account: "Llogaria",
+    signedInAs: "Identifikuar si",
+  },
+
+  palette: {
+    open: "Hap paletën e komandave",
+    placeholder: "Shko te një faqe, nis një veprim ose kërko…",
+    actions: "Veprime të shpejta",
+    navigate: "Shko te",
+    search: "Kërko",
+    searchFor: "Kërko “{query}” kudo",
+    empty: "Asgjë nuk përputhet",
+    openSite: "Hap faqen publike",
+    hintNavigate: "lëviz",
+    hintSelect: "hap",
+    hintClose: "mbyll",
   },
 
   theme: {
@@ -139,6 +155,9 @@ export const sq = {
   },
 
   dashboard: {
+    greetingMorning: "Mirëmëngjes",
+    greetingAfternoon: "Mirëdita",
+    greetingEvening: "Mirëmbrëma",
     title: "Paneli",
     greeting: "Mirë se vini",
     subtitle: "Përmbledhje e klinikës",
