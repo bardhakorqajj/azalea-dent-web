@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-import { IconInfo, IconWarning } from "./Icons";
+import { IconChevronRight, IconInfo, IconWarning } from "./Icons";
 
 /**
  * The dashboard's presentational building blocks.
@@ -10,6 +10,10 @@ import { IconInfo, IconWarning } from "./Icons";
  * All server components — none of them holds state. Anything that needs a
  * click handler lives in its own `"use client"` file, so the dashboard ships
  * as little JavaScript as it can get away with.
+ *
+ * Colours are written as roles (`text-fg-muted`, `bg-surface`, `border-line`)
+ * from `admin.css`, which carry their own dark-theme values — so nothing here
+ * needs a `dark:` twin.
  */
 
 // === Page furniture =======================================================
@@ -18,21 +22,27 @@ export function PageHeader({
   title,
   description,
   actions,
+  eyebrow,
 }: {
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   actions?: React.ReactNode;
+  /** A small line above the title — the date on the overview, say. */
+  eyebrow?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="font-display text-[1.75rem] leading-tight text-ink-900 sm:text-[2rem] dark:text-bone-50">
+        {eyebrow && (
+          <p className="mb-1.5 text-[0.75rem] font-medium tracking-[0.12em] text-accent-fg uppercase">
+            {eyebrow}
+          </p>
+        )}
+        <h1 className="font-display text-[1.75rem] leading-[1.15] text-fg sm:text-[2.125rem]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1.5 text-[0.9375rem] text-ink-500 dark:text-bone-300">
-            {description}
-          </p>
+          <p className="mt-1.5 text-[0.9375rem] text-fg-muted">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2.5">{actions}</div>}
@@ -49,27 +59,28 @@ export function Breadcrumbs({
 
   return (
     <nav aria-label="Breadcrumb" className="mb-4">
-      <ol className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-ink-500 dark:text-bone-300">
+      <ol className="flex flex-wrap items-center gap-1 text-[0.8125rem] text-fg-muted">
         {items.map((item, index) => {
           const last = index === items.length - 1;
           return (
-            <li key={`${item.label}-${index}`} className="flex items-center gap-1.5">
+            <li key={`${item.label}-${index}`} className="flex items-center gap-1">
               {item.href && !last ? (
                 <Link
                   href={item.href}
-                  className="hover:text-ink-900 hover:underline dark:hover:text-bone-50"
+                  className="rounded-md px-1 py-0.5 transition-colors hover:bg-fg/5 hover:text-fg"
                 >
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={last ? "page" : undefined} className={last ? "text-ink-700 dark:text-bone-100" : undefined}>
+                <span
+                  aria-current={last ? "page" : undefined}
+                  className={cn("px-1 py-0.5", last && "font-medium text-fg")}
+                >
                   {item.label}
                 </span>
               )}
               {!last && (
-                <span aria-hidden="true" className="text-ink-300 dark:text-ink-500">
-                  /
-                </span>
+                <IconChevronRight className="h-3.5 w-3.5 shrink-0 text-fg-subtle" />
               )}
             </li>
           );
@@ -97,27 +108,35 @@ export function CardHeader({
   title,
   hint,
   actions,
+  icon,
   className,
 }: {
   title: string;
   hint?: string;
   actions?: React.ReactNode;
+  /** A small icon in a tinted square, beside the title. */
+  icon?: React.ReactNode;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "admin-divide flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5",
+        "admin-divide flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5 sm:flex-nowrap",
         className,
       )}
     >
-      <div className="min-w-0">
-        <h2 className="text-[0.9375rem] font-medium text-ink-900 dark:text-bone-50">
-          {title}
-        </h2>
-        {hint && (
-          <p className="mt-0.5 text-[0.8125rem] text-ink-500 dark:text-bone-300">{hint}</p>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {icon && (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent-fg">
+            {icon}
+          </span>
         )}
+        <div className="min-w-0">
+          <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-fg">
+            {title}
+          </h2>
+          {hint && <p className="mt-0.5 text-[0.8125rem] text-fg-muted">{hint}</p>}
+        </div>
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
     </div>
@@ -136,6 +155,79 @@ export function CardBody({
   return <div className={cn(padded && "px-5 py-4", className)}>{children}</div>;
 }
 
+/** The small "View all ›" link in a card's header. */
+export function CardLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="group inline-flex items-center gap-0.5 rounded-md px-2 py-1 text-[0.8125rem] font-medium text-fg-muted transition-colors hover:bg-fg/5 hover:text-fg"
+    >
+      {children}
+      <IconChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+/**
+ * One number, with a link to the list it came from.
+ *
+ * `emphasis` marks a tile that means "something is waiting for you" — pending
+ * requests, unread messages — and is only set when the count is non-zero, so
+ * nothing shouts when the clinic is up to date.
+ */
+export function StatCard({
+  label,
+  value,
+  hint,
+  href,
+  icon,
+  emphasis = false,
+}: {
+  label: string;
+  value: number | string;
+  hint?: string;
+  href: string;
+  icon?: React.ReactNode;
+  emphasis?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "admin-card admin-card-interactive group relative flex flex-col overflow-hidden px-5 py-4",
+        emphasis && "border-accent/45",
+      )}
+    >
+      {/* A thin accent along the top edge of a tile that wants attention. */}
+      {emphasis && (
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
+      )}
+
+      <span className="flex items-start justify-between gap-3">
+        <span className="text-[0.8125rem] font-medium text-fg-muted">{label}</span>
+        {icon && (
+          <span
+            className={cn(
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+              emphasis
+                ? "bg-accent/18 text-accent-fg"
+                : "bg-fg/[0.05] text-fg-subtle group-hover:text-fg-muted",
+            )}
+          >
+            {icon}
+          </span>
+        )}
+      </span>
+
+      <span className="tnum mt-1 font-display text-[2.125rem] leading-none tracking-tight text-fg">
+        {value}
+      </span>
+
+      {hint && <span className="mt-2 text-[0.75rem] text-fg-subtle">{hint}</span>}
+    </Link>
+  );
+}
+
 // === Buttons ==============================================================
 
 type ButtonTone = "primary" | "secondary" | "quiet" | "danger";
@@ -143,13 +235,12 @@ type ButtonSize = "md" | "sm";
 
 const tones: Record<ButtonTone, string> = {
   primary:
-    "bg-ink-900 text-bone-50 hover:bg-ink-700 dark:bg-gold-400 dark:text-ink-950 dark:hover:bg-gold-300",
+    "bg-solid text-solid-fg shadow-[0_1px_2px_rgb(0_0_0/0.12),inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-solid/88 active:bg-solid/80",
   secondary:
-    "border border-ink-900/20 text-ink-800 hover:border-ink-900/45 hover:bg-ink-900/[0.04] dark:border-bone-100/25 dark:text-bone-100 dark:hover:border-bone-100/45 dark:hover:bg-bone-100/[0.06]",
-  quiet:
-    "text-ink-600 hover:bg-ink-900/[0.05] hover:text-ink-900 dark:text-bone-300 dark:hover:bg-bone-100/[0.07] dark:hover:text-bone-50",
+    "border border-line-strong bg-surface-raised text-fg shadow-[0_1px_1px_rgb(30_34_38/0.04)] hover:border-fg/30 hover:bg-surface-muted dark:bg-transparent dark:hover:bg-fg/[0.06]",
+  quiet: "text-fg-muted hover:bg-fg/[0.06] hover:text-fg",
   danger:
-    "border border-[#b4442f]/35 text-[#96371f] hover:border-[#b4442f] hover:bg-[#b4442f]/[0.07] dark:border-[#e0806b]/40 dark:text-[#e8a08d] dark:hover:bg-[#e0806b]/10",
+    "border border-danger/35 text-danger hover:border-danger/70 hover:bg-danger/[0.07]",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -158,7 +249,7 @@ const buttonSizes: Record<ButtonSize, string> = {
 };
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-55";
+  "inline-flex items-center justify-center gap-2 rounded-[0.625rem] font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 select-none disabled:cursor-not-allowed disabled:opacity-55";
 
 export function buttonClass(
   tone: ButtonTone = "primary",
@@ -204,14 +295,16 @@ export function ActionLink({
 
 type BadgeTone = "neutral" | "positive" | "warning" | "danger" | "info" | "gold";
 
+/* Each tone is its own text colour over a faint tint of itself, with a dot
+   of the same colour — so a status is told apart by word, colour and shape
+   together, never colour alone. */
 const badgeTones: Record<BadgeTone, string> = {
-  neutral:
-    "bg-ink-900/[0.07] text-ink-600 dark:bg-bone-100/[0.09] dark:text-bone-200",
-  positive: "bg-[#1f7a4d]/12 text-[#1a6640] dark:bg-[#4cb383]/15 dark:text-[#7fd0a8]",
-  warning: "bg-[#b58224]/14 text-[#8a6217] dark:bg-[#e3b657]/15 dark:text-[#eece8a]",
-  danger: "bg-[#b4442f]/12 text-[#96371f] dark:bg-[#e0806b]/15 dark:text-[#e8a08d]",
-  info: "bg-[#2f6fb4]/12 text-[#255a91] dark:bg-[#6ba3dd]/15 dark:text-[#9cc4ea]",
-  gold: "bg-gold-400/22 text-gold-700 dark:bg-gold-400/15 dark:text-gold-300",
+  neutral: "bg-fg/[0.06] text-fg-muted ring-fg/10",
+  positive: "bg-positive/10 text-positive ring-positive/20",
+  warning: "bg-warning/10 text-warning ring-warning/25",
+  danger: "bg-danger/10 text-danger ring-danger/20",
+  info: "bg-info/10 text-info ring-info/20",
+  gold: "bg-accent/15 text-accent-fg ring-accent/30",
 };
 
 export function Badge({
@@ -226,11 +319,12 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.75rem] font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.75rem] font-medium whitespace-nowrap ring-1 ring-inset",
         badgeTones[tone],
         className,
       )}
     >
+      <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-80" />
       {children}
     </span>
   );
@@ -243,13 +337,10 @@ export type { BadgeTone };
 type CalloutTone = "info" | "warning" | "success" | "danger";
 
 const calloutTones: Record<CalloutTone, string> = {
-  info: "border-[#2f6fb4]/25 bg-[#2f6fb4]/[0.06] text-[#20486f] dark:border-[#6ba3dd]/25 dark:bg-[#6ba3dd]/[0.08] dark:text-[#b9d5ef]",
-  warning:
-    "border-gold-500/35 bg-gold-400/[0.10] text-[#6f4f12] dark:border-gold-400/30 dark:bg-gold-400/[0.09] dark:text-gold-300",
-  success:
-    "border-[#1f7a4d]/25 bg-[#1f7a4d]/[0.07] text-[#175637] dark:border-[#4cb383]/25 dark:bg-[#4cb383]/[0.09] dark:text-[#9fdcbe]",
-  danger:
-    "border-[#b4442f]/30 bg-[#b4442f]/[0.07] text-[#8a3219] dark:border-[#e0806b]/30 dark:bg-[#e0806b]/[0.09] dark:text-[#eaab99]",
+  info: "border-info/20 bg-info/[0.06] text-info",
+  warning: "border-warning/25 bg-warning/[0.07] text-warning",
+  success: "border-positive/20 bg-positive/[0.07] text-positive",
+  danger: "border-danger/25 bg-danger/[0.07] text-danger",
 };
 
 export function Callout({
@@ -268,15 +359,15 @@ export function Callout({
   return (
     <div
       className={cn(
-        "flex gap-3 rounded-sm border px-4 py-3 text-[0.875rem] leading-relaxed",
+        "flex gap-3 rounded-xl border px-4 py-3 text-[0.875rem] leading-relaxed",
         calloutTones[tone],
         className,
       )}
     >
       <Icon className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0" />
       <div className="min-w-0">
-        {title && <p className="font-medium">{title}</p>}
-        {children && <div className={cn(title && "mt-1")}>{children}</div>}
+        {title && <p className="font-semibold">{title}</p>}
+        {children && <div className={cn(title && "mt-1 opacity-90")}>{children}</div>}
       </div>
     </div>
   );
@@ -296,17 +387,15 @@ export function EmptyState({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
       {icon && (
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink-900/[0.06] text-ink-400 dark:bg-bone-100/[0.08] dark:text-ink-300">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent-fg ring-1 ring-accent/20 ring-inset">
           {icon}
         </div>
       )}
-      <p className="font-display text-[1.125rem] text-ink-800 dark:text-bone-100">{title}</p>
+      <p className="font-display text-[1.125rem] text-fg">{title}</p>
       {hint && (
-        <p className="mt-2 max-w-sm text-[0.875rem] leading-relaxed text-ink-500 dark:text-bone-300">
-          {hint}
-        </p>
+        <p className="mt-2 max-w-sm text-[0.875rem] leading-relaxed text-fg-muted">{hint}</p>
       )}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -314,16 +403,12 @@ export function EmptyState({
 }
 
 /**
- * Placeholder blocks for a `loading.tsx`. Deliberately plain grey rather than
- * an animated shimmer — an appointment list that pulses looks like something
- * is wrong with it.
+ * Placeholder blocks for a `loading.tsx`. A slow, gentle pulse rather than a
+ * shimmer sweeping across — an appointment list that flickers looks like
+ * something is wrong with it.
  */
 export function Skeleton({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn("animate-pulse rounded-sm bg-ink-900/[0.07] dark:bg-bone-100/[0.08]", className)}
-    />
-  );
+  return <div className={cn("animate-pulse rounded-md bg-fg/[0.07]", className)} />;
 }
 
 export function SkeletonTable({ rows = 6 }: { rows?: number }) {
@@ -332,7 +417,7 @@ export function SkeletonTable({ rows = 6 }: { rows?: number }) {
       <div className="admin-divide border-b px-5 py-3.5">
         <Skeleton className="h-4 w-40" />
       </div>
-      <div className="divide-y admin-divide">
+      <div className="admin-divide divide-y">
         {Array.from({ length: rows }).map((_, index) => (
           <div key={index} className="flex items-center gap-4 px-5 py-4">
             <Skeleton className="h-4 flex-1" />
@@ -349,9 +434,11 @@ export function SkeletonTable({ rows = 6 }: { rows?: number }) {
 
 export function TableWrap({ children }: { children: React.ReactNode }) {
   /* The table scrolls inside its own box rather than making the page scroll
-     sideways, which is what keeps a wide table usable on a phone. */
+     sideways, which is what keeps a wide table usable on a phone. The bottom
+     corners follow the card's, so a hovered last row is not square-cornered
+     inside a rounded card. */
   return (
-    <div className="-mx-px overflow-x-auto">
+    <div className="-mx-px overflow-x-auto rounded-b-[0.8125rem]">
       <table className="admin-table">{children}</table>
     </div>
   );
@@ -368,10 +455,10 @@ export function FieldValue({
 }) {
   return (
     <div>
-      <dt className="text-[0.75rem] font-medium tracking-wide text-ink-500 uppercase dark:text-ink-300">
+      <dt className="text-[0.75rem] font-medium tracking-wide text-fg-subtle uppercase">
         {label}
       </dt>
-      <dd className="mt-1 text-[0.9375rem] text-ink-800 dark:text-bone-100">{children}</dd>
+      <dd className="mt-1 text-[0.9375rem] text-fg">{children}</dd>
     </div>
   );
 }
@@ -379,7 +466,7 @@ export function FieldValue({
 /** A dash, so an empty cell reads as "nothing here" rather than as a gap. */
 export function Dash() {
   return (
-    <span aria-hidden="true" className="text-ink-300 dark:text-ink-500">
+    <span aria-hidden="true" className="text-fg-subtle">
       —
     </span>
   );

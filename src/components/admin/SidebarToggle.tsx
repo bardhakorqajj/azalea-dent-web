@@ -90,7 +90,7 @@ export function SidebarToggle({
               onClick={(event) => {
                 if ((event.target as HTMLElement).closest("a")) setOpen(false);
               }}
-              className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col overflow-y-auto border-r border-ink-900/10 bg-bone-50 dark:border-bone-100/10 dark:bg-ink-900"
+              className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col overflow-y-auto border-r border-line bg-surface shadow-overlay"
             >
               <div className="flex justify-end p-3">
                 <button

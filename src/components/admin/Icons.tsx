@@ -292,3 +292,29 @@ export function IconClock({ className }: IconProps) {
     </Svg>
   );
 }
+
+export function IconLogout({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M8 3.5H5a1.5 1.5 0 0 0-1.5 1.5v10A1.5 1.5 0 0 0 5 16.5h3" />
+      <path d="M12.5 13.5 16 10l-3.5-3.5M16 10H8" />
+    </Svg>
+  );
+}
+
+export function IconEnter({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M15.5 4.5v5a2 2 0 0 1-2 2h-9" />
+      <path d="m7.5 8.5-3 3 3 3" />
+    </Svg>
+  );
+}
+
+export function IconArrowRight({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M4 10h12M11 5l5 5-5 5" />
+    </Svg>
+  );
+}

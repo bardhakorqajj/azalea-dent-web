@@ -76,10 +76,13 @@ export type NavCounts = {
 export function Sidebar({
   nav,
   counts,
+  footer,
   className,
 }: {
   nav: NavLabels;
   counts: NavCounts;
+  /** Pinned under the navigation — the signed-in account, from the layout. */
+  footer?: React.ReactNode;
   className?: string;
 }) {
   const raw = usePathname() ?? "/admin";
@@ -89,25 +92,27 @@ export function Sidebar({
     <div className={cn("flex h-full flex-col", className)}>
       <Link
         href="/"
-        className="flex items-center gap-3 px-5 py-5 lg:py-6"
+        className="mx-3 mt-3 mb-1 flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-fg/[0.04] lg:mt-4"
         aria-label={clinic.name}
       >
-        <AzaleaMark className="h-8 w-8 shrink-0 text-gold-500 dark:text-gold-400" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-solid/[0.04] ring-1 ring-line ring-inset">
+          <AzaleaMark className="h-6 w-6 text-accent" />
+        </span>
         <span className="min-w-0">
-          <span className="block truncate font-display text-[1.0625rem] leading-tight text-ink-900 dark:text-bone-50">
+          <span className="block truncate font-display text-[1.0625rem] leading-tight text-fg">
             {clinic.name}
           </span>
-          <span className="block truncate text-[0.6875rem] font-medium tracking-[0.14em] text-ink-400 uppercase dark:text-ink-300">
+          <span className="block truncate text-[0.6875rem] font-medium tracking-[0.14em] text-fg-subtle uppercase">
             {nav.dashboard}
           </span>
         </span>
       </Link>
 
-      <nav aria-label={nav.dashboard} className="flex-1 overflow-y-auto px-3 pb-6">
+      <nav aria-label={nav.dashboard} className="flex-1 overflow-y-auto px-3 pb-4">
         {adminNavigation.map((group) => (
           <div key={group.key} className="mb-1">
             {group.label && (
-              <p className="px-3 pt-4 pb-1.5 text-[0.625rem] font-semibold tracking-[0.14em] text-ink-400 uppercase dark:text-ink-300">
+              <p className="px-3 pt-5 pb-1.5 text-[0.625rem] font-semibold tracking-[0.14em] text-fg-subtle uppercase">
                 {nav[group.label]}
               </p>
             )}
@@ -131,7 +136,7 @@ export function Sidebar({
                       <Icon />
                       <span className="min-w-0 flex-1 truncate">{nav[item.label]}</span>
                       {count > 0 && (
-                        <span className="tnum ml-auto shrink-0 rounded-full bg-ink-900 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-bone-50 dark:bg-gold-400 dark:text-ink-950">
+                        <span className="tnum ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-solid px-1.5 text-[0.6875rem] font-semibold text-solid-fg">
                           {count > 99 ? "99+" : count}
                         </span>
                       )}
@@ -143,6 +148,8 @@ export function Sidebar({
           </div>
         ))}
       </nav>
+
+      {footer && <div className="admin-divide border-t p-3">{footer}</div>}
     </div>
   );
 }

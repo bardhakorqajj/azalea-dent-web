@@ -36,7 +36,7 @@ export function LoginForm({
       {state.status === "error" && state.message && (
         <div
           role="alert"
-          className="flex gap-2.5 rounded-sm border border-[#b4442f]/30 bg-[#b4442f]/[0.07] px-4 py-3 text-[0.875rem] leading-relaxed text-[#8a3219] dark:border-[#e0806b]/30 dark:bg-[#e0806b]/[0.09] dark:text-[#eaab99]"
+          className="flex gap-2.5 rounded-xl border border-danger/25 bg-danger/[0.07] px-4 py-3 text-[0.875rem] leading-relaxed text-danger"
         >
           <IconWarning className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0" />
           <p>{state.message}</p>

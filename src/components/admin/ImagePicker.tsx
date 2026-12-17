@@ -156,7 +156,7 @@ export function ImagePicker({
               role="alert"
               className={cn(
                 "mt-2 text-[0.8125rem] font-medium",
-                "text-[#96371f] dark:text-[#e8a08d]",
+                "text-danger",
               )}
             >
               {error}

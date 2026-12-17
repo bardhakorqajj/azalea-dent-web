@@ -228,7 +228,7 @@ export default async function GalleryPage({
                     </div>
 
                     {!text(image.alt, locale) && (
-                      <p className="mt-1.5 text-[0.75rem] text-[#96371f] dark:text-[#e8a08d]">
+                      <p className="mt-1.5 text-[0.75rem] text-danger">
                         {dict.gallery.altText}: {dict.errors.required.toLowerCase()}
                       </p>
                     )}

@@ -12,18 +12,34 @@ import {
 import { getAdminContext } from "@/admin/locale";
 import { InstallAppPrompt } from "@/components/admin/InstallAppPrompt";
 import { BarChart, DonutChart, RankedBars, type Point } from "@/components/admin/Charts";
-import { IconCalendar, IconPlus } from "@/components/admin/Icons";
+import {
+  IconAnalytics,
+  IconBell,
+  IconCalendar,
+  IconCheck,
+  IconClock,
+  IconMessages,
+  IconPatients,
+  IconPlus,
+  IconPromotions,
+  IconReviews,
+  IconServices,
+} from "@/components/admin/Icons";
 import {
   ActionLink,
   Badge,
   Card,
   CardBody,
   CardHeader,
+  CardLink,
   Dash,
   EmptyState,
   PageHeader,
+  StatCard,
   TableWrap,
 } from "@/components/admin/Ui";
+import { htmlLang } from "@/i18n/config";
+import { CLINIC_TIME_ZONE } from "@/lib/hours";
 import { text } from "@/lib/db/types";
 import { databaseReady } from "@/lib/db/status";
 import {
@@ -123,10 +139,36 @@ export default async function DashboardPage() {
     0,
   );
 
+  /* The greeting and the date follow the clinic's clock, not the server's —
+     a host in another time zone would otherwise say good evening at noon. */
+  const now = new Date();
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      hourCycle: "h23",
+      timeZone: CLINIC_TIME_ZONE,
+    }).format(now),
+  );
+  const greeting =
+    hour < 12
+      ? dict.dashboard.greetingMorning
+      : hour < 18
+        ? dict.dashboard.greetingAfternoon
+        : dict.dashboard.greetingEvening;
+  const todayLabel = new Intl.DateTimeFormat(htmlLang[locale], {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: CLINIC_TIME_ZONE,
+  }).format(now);
+
+  const icon = "h-[1.0625rem] w-[1.0625rem]";
+
   return (
     <>
       <PageHeader
-        title={dict.dashboard.title}
+        eyebrow={todayLabel}
+        title={greeting}
         description={dict.dashboard.subtitle}
         actions={
           <>
@@ -145,49 +187,57 @@ export default async function DashboardPage() {
       <InstallAppPrompt labels={dict.install} />
 
       {/* --- The numbers ------------------------------------------------- */}
-      <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile
+      <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <StatCard
           label={dict.dashboard.todaysAppointments}
           value={counts.today}
           href="/appointments"
+          icon={<IconCalendar className={icon} />}
         />
-        <StatTile
+        <StatCard
           label={dict.dashboard.pendingRequests}
           value={counts.pending}
           href="/appointments?status=pending"
+          icon={<IconBell className={icon} />}
           emphasis={counts.pending > 0}
         />
-        <StatTile
+        <StatCard
           label={dict.dashboard.upcomingAppointments}
           value={counts.upcoming}
           href="/appointments?status=confirmed"
+          icon={<IconClock className={icon} />}
         />
-        <StatTile
+        <StatCard
           label={dict.dashboard.completedThisMonth}
           value={counts.completedThisMonth}
           href="/appointments?status=completed"
+          icon={<IconCheck className={icon} />}
         />
-        <StatTile
+        <StatCard
           label={dict.dashboard.totalPatients}
           value={patients.total}
           href="/patients"
+          icon={<IconPatients className={icon} />}
         />
-        <StatTile
+        <StatCard
           label={dict.dashboard.newPatients}
           value={patients.newLast30Days}
           hint={dict.dashboard.newPatientsHint}
           href="/patients"
+          icon={<IconPlus className={icon} />}
         />
-        <StatTile
+        <StatCard
           label={dict.dashboard.unreadMessages}
           value={unread}
           href="/messages?unread=1"
+          icon={<IconMessages className={icon} />}
           emphasis={unread > 0}
         />
-        <StatTile
+        <StatCard
           label={dict.dashboard.activePromotions}
           value={promotions}
           href="/promotions"
+          icon={<IconPromotions className={icon} />}
         />
       </div>
 
@@ -196,13 +246,9 @@ export default async function DashboardPage() {
         <Card className="xl:col-span-2">
           <CardHeader
             title={dict.dashboard.todaysAppointments}
+            icon={<IconCalendar className={icon} />}
             actions={
-              <Link
-                href="/appointments"
-                className="text-[0.8125rem] text-ink-500 underline hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50"
-              >
-                {dict.notifications.viewAll}
-              </Link>
+              <CardLink href="/appointments">{dict.notifications.viewAll}</CardLink>
             }
           />
 
@@ -235,7 +281,7 @@ export default async function DashboardPage() {
                       {row.scheduled_time ? (
                         formatTime(row.scheduled_time)
                       ) : (
-                        <span className="text-[0.8125rem] text-ink-400 dark:text-ink-300">
+                        <span className="text-[0.8125rem] text-fg-subtle">
                           {dict.appointments.noTime}
                         </span>
                       )}
@@ -270,7 +316,10 @@ export default async function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader title={dict.dashboard.upcomingAppointments} />
+          <CardHeader
+            title={dict.dashboard.upcomingAppointments}
+            icon={<IconClock className={icon} />}
+          />
           {upcoming.length === 0 ? (
             <EmptyState title={dict.appointments.empty} />
           ) : (
@@ -279,9 +328,9 @@ export default async function DashboardPage() {
                 <li key={row.id}>
                   <Link
                     href={`/appointments/${row.id}`}
-                    className="flex items-baseline gap-3 px-5 py-3 transition-colors hover:bg-ink-900/[0.03] dark:hover:bg-bone-100/[0.05]"
+                    className="flex items-baseline gap-3 px-5 py-3 transition-colors hover:bg-accent/[0.06]"
                   >
-                    <span className="tnum shrink-0 text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                    <span className="tnum shrink-0 text-[0.8125rem] text-fg-muted">
                       {formatDateShort(row.scheduled_date, locale)}
                       {row.scheduled_time && ` · ${formatTime(row.scheduled_time)}`}
                     </span>
@@ -301,6 +350,7 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader
             title={dict.dashboard.requestsChart}
+            icon={<IconAnalytics className={icon} />}
             hint={dict.dashboard.requestsChartHint}
           />
           <CardBody>
@@ -313,7 +363,10 @@ export default async function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader title={dict.dashboard.appointmentsByStatus} />
+          <CardHeader
+            title={dict.dashboard.appointmentsByStatus}
+            icon={<IconCheck className={icon} />}
+          />
           <CardBody>
             <DonutChart
               data={statusPoints}
@@ -330,6 +383,7 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader
             title={dict.dashboard.popularServices}
+            icon={<IconServices className={icon} />}
             hint={dict.dashboard.popularServicesHint}
           />
           <CardBody>
@@ -340,13 +394,9 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader
             title={dict.dashboard.recentMessages}
+            icon={<IconMessages className={icon} />}
             actions={
-              <Link
-                href="/messages"
-                className="text-[0.8125rem] text-ink-500 underline hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50"
-              >
-                {dict.notifications.viewAll}
-              </Link>
+              <CardLink href="/messages">{dict.notifications.viewAll}</CardLink>
             }
           />
           {messages.length === 0 ? (
@@ -357,23 +407,23 @@ export default async function DashboardPage() {
                 <li key={row.id}>
                   <Link
                     href={`/messages/${row.id}`}
-                    className="block px-5 py-3 transition-colors hover:bg-ink-900/[0.03] dark:hover:bg-bone-100/[0.05]"
+                    className="block px-5 py-3 transition-colors hover:bg-accent/[0.06]"
                   >
                     <span className="flex items-center gap-2">
                       {!row.is_read && (
                         <span
                           aria-hidden="true"
-                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500 dark:bg-gold-400"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
                         />
                       )}
                       <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-medium">
                         {row.name}
                       </span>
-                      <span className="tnum shrink-0 text-[0.75rem] text-ink-400 dark:text-ink-300">
+                      <span className="tnum shrink-0 text-[0.75rem] text-fg-subtle">
                         {formatDateShort(row.created_at.toISOString().slice(0, 10), locale)}
                       </span>
                     </span>
-                    <span className="mt-0.5 block text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                    <span className="mt-0.5 block text-[0.8125rem] text-fg-muted">
                       {excerpt(row.body, 70)}
                     </span>
                   </Link>
@@ -386,13 +436,9 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader
             title={dict.dashboard.recentReviews}
+            icon={<IconReviews className={icon} />}
             actions={
-              <Link
-                href="/reviews"
-                className="text-[0.8125rem] text-ink-500 underline hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50"
-              >
-                {dict.notifications.viewAll}
-              </Link>
+              <CardLink href="/reviews">{dict.notifications.viewAll}</CardLink>
             }
           />
           {reviews.length === 0 ? (
@@ -409,10 +455,10 @@ export default async function DashboardPage() {
                       {row.is_published ? dict.common.published : dict.common.unpublished}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-500 dark:text-bone-300">
+                  <p className="mt-1 text-[0.8125rem] leading-relaxed text-fg-muted">
                     {excerpt(text(row.body, locale), 80)}
                   </p>
-                  <p className="mt-1 text-[0.75rem] text-ink-400 dark:text-ink-300">
+                  <p className="mt-1 text-[0.75rem] text-fg-subtle">
                     {formatDateTime(row.created_at, locale)}
                   </p>
                 </li>
@@ -422,46 +468,5 @@ export default async function DashboardPage() {
         </Card>
       </div>
     </>
-  );
-}
-
-/**
- * One number, with a link to the list it came from.
- *
- * `emphasis` marks the two tiles that mean "something is waiting for you" —
- * pending requests and unread messages — and only when the count is non-zero,
- * so nothing shouts when the clinic is up to date.
- */
-function StatTile({
-  label,
-  value,
-  hint,
-  href,
-  emphasis = false,
-}: {
-  label: string;
-  value: number;
-  hint?: string;
-  href: string;
-  emphasis?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={
-        "admin-card block px-5 py-4 transition-colors hover:border-ink-900/25 dark:hover:border-bone-100/25 " +
-        (emphasis ? "border-gold-500/45 dark:border-gold-400/35" : "")
-      }
-    >
-      <p className="text-[0.75rem] font-medium tracking-wide text-ink-500 uppercase dark:text-ink-300">
-        {label}
-      </p>
-      <p className="tnum mt-2 font-display text-[2rem] leading-none text-ink-900 dark:text-bone-50">
-        {value}
-      </p>
-      {hint && (
-        <p className="mt-1.5 text-[0.75rem] text-ink-400 dark:text-ink-300">{hint}</p>
-      )}
-    </Link>
   );
 }

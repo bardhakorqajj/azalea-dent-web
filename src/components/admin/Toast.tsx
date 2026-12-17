@@ -84,8 +84,8 @@ export function Toast({
       className={
         "mt-5 flex items-start gap-3 rounded-sm border px-4 py-3 text-[0.9375rem] " +
         (isError
-          ? "border-[#b4442f]/30 bg-[#b4442f]/[0.07] text-[#8a3219] dark:border-[#e0806b]/30 dark:bg-[#e0806b]/[0.09] dark:text-[#eaab99]"
-          : "border-[#1f7a4d]/25 bg-[#1f7a4d]/[0.07] text-[#175637] dark:border-[#4cb383]/25 dark:bg-[#4cb383]/[0.09] dark:text-[#9fdcbe]")
+          ? "border-danger/25 bg-danger/[0.07] text-danger"
+          : "border-positive/20 bg-positive/[0.07] text-positive")
       }
     >
       {isError ? (

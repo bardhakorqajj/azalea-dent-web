@@ -1,7 +1,7 @@
 import { getAdminContext } from "@/admin/locale";
 import { NavigationPending } from "@/components/admin/NavigationPending";
 import { Sidebar, type NavCounts } from "@/components/admin/Sidebar";
-import { Topbar } from "@/components/admin/Topbar";
+import { AccountCard, Topbar } from "@/components/admin/Topbar";
 import { Callout } from "@/components/admin/Ui";
 import { getAdminAccount } from "@/lib/admin/account";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -78,20 +78,32 @@ export default async function DashboardLayout({
 
   /* Rendered once and used twice: the fixed desktop aside, and the mobile
      panel inside the top bar's toggle. */
-  const sidebar = <Sidebar nav={dict.nav} counts={counts} />;
+  const sidebar = (
+    <Sidebar
+      nav={dict.nav}
+      counts={counts}
+      footer={
+        <AccountCard
+          email={account?.email ?? null}
+          csrfToken={csrfToken ?? ""}
+          labels={dict.nav}
+        />
+      }
+    />
+  );
 
   return (
     <div className="min-h-screen lg:flex">
       <a
         href="#admin-main"
-        className="sr-only rounded-sm bg-ink-900 px-5 py-3 text-bone-50 focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] dark:bg-gold-400 dark:text-ink-950"
+        className="sr-only rounded-lg bg-solid px-5 py-3 text-solid-fg focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100]"
       >
         {dict.nav.skipToContent}
       </a>
 
       {/* The fixed sidebar, desktop only. The mobile panel renders the same
           component inside the toggle in the top bar. */}
-      <aside className="admin-divide hidden w-[var(--admin-sidebar)] shrink-0 border-r bg-bone-50 lg:block dark:bg-ink-900">
+      <aside className="admin-divide hidden w-[var(--admin-sidebar)] shrink-0 border-r bg-surface lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">{sidebar}</div>
       </aside>
 
@@ -103,10 +115,12 @@ export default async function DashboardLayout({
           sidebar={sidebar}
           notifications={notifications}
           unreadCount={unreadActivity}
-          accountEmail={account?.email ?? null}
         />
 
-        <main id="admin-main" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main
+          id="admin-main"
+          className="mx-auto w-full max-w-[90rem] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+        >
           {status.state !== "ready" && (
             <Callout tone="warning" title={dict.errors.databaseMissing} className="mb-6">
               {status.state === "unmigrated"
