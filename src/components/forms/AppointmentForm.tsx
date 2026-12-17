@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { DateField, TimeField } from "@/components/forms/DateTimeFields";
+import { ChoiceField, DateField, TimeField } from "@/components/forms/DateTimeFields";
 import { FallbackChannels } from "@/components/layout/ContactChannels";
 import { Check } from "@/components/ui/Icons";
 import {
@@ -246,27 +246,24 @@ export function AppointmentForm({
           required
           requiredLabel={labels.required}
         >
-          <select
+          {/* Styled like the date and time fields below, with the same
+              list of treatments as the booking drawer. */}
+          <ChoiceField
             id={fieldId("service")}
+            labelId={labelId("service")}
             name="service"
             value={values.service}
-            onChange={(event) => update("service", event.target.value)}
-            aria-invalid={Boolean(errors.service)}
-            aria-describedby={errors.service ? errorId("service") : undefined}
-            className={cn(
-              fieldClasses,
-              "appearance-none pr-10",
-              errors.service && "border-red-700 dark:border-red-500",
-            )}
-          >
-            <option value="">{labels.servicePlaceholder}</option>
-            {options.map((option) => (
-              <option key={option.slug} value={option.slug}>
-                {option.label}
-              </option>
-            ))}
-            <option value="other">{labels.serviceOther}</option>
-          </select>
+            onChange={(value) => update("service", value)}
+            options={[
+              ...options.map((option) => ({ value: option.slug, label: option.label })),
+              { value: "other", label: labels.serviceOther },
+            ]}
+            placeholder={labels.servicePlaceholder}
+            listLabel={labels.service}
+            invalid={Boolean(errors.service)}
+            describedBy={errors.service ? errorId("service") : undefined}
+            className={fieldClasses}
+          />
         </Field>
 
         <Field
