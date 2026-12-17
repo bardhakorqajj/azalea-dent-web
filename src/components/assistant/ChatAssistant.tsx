@@ -181,7 +181,7 @@ export function ChatAssistant({ locale, dict }: { locale: Locale; dict: Dictiona
         <section
           role="dialog"
           aria-labelledby={titleId}
-          className="fixed inset-x-3 bottom-[calc(var(--mobile-bar)+0.75rem)] z-[46] flex h-[min(36rem,calc(100dvh-var(--mobile-bar)-6rem))] flex-col overflow-hidden rounded-3xl border border-ink-900/10 bg-bone-50 shadow-[0_30px_70px_-30px_rgba(12,14,15,0.55)] sm:inset-x-auto sm:right-6 sm:bottom-[calc(var(--mobile-bar)+5.5rem)] sm:w-[24rem] dark:border-bone-100/12 dark:bg-ink-900"
+          className="fixed inset-x-3 bottom-[calc(var(--mobile-bar)+0.75rem)] z-[46] flex h-[min(32rem,calc(100dvh-var(--mobile-bar)-7.5rem))] sm:h-[min(32rem,calc(100dvh-13rem))] flex-col overflow-hidden rounded-3xl border border-ink-900/10 bg-bone-50 shadow-[0_30px_70px_-30px_rgba(12,14,15,0.55)] sm:inset-x-auto sm:right-6 sm:bottom-[calc(var(--mobile-bar)+5.5rem)] sm:w-[24rem] dark:border-bone-100/12 dark:bg-ink-900"
         >
           <header className="flex items-start justify-between gap-3 border-b border-ink-900/8 bg-bone-100 px-5 py-4 dark:border-bone-100/10 dark:bg-ink-800">
             <div>
