@@ -4,8 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { OPEN_ASSISTANT_EVENT } from "@/components/assistant/AskAssistantLink";
 import { useBooking } from "@/components/booking/BookingDrawer";
-import { Close, WhatsApp } from "@/components/ui/Icons";
-import { whatsappHref } from "@/content/clinic";
+import { Close, Facebook, Instagram, Viber, WhatsApp } from "@/components/ui/Icons";
+import { clinic, viberHref, whatsappHref } from "@/content/clinic";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { cn } from "@/lib/utils";
@@ -71,7 +71,14 @@ export function ChatAssistant({ locale, dict }: { locale: Locale; dict: Dictiona
   const log = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
 
-  const wa = whatsappHref();
+  /* The clinic's channels, shown under the question box. Each appears only
+     when the clinic has that channel. */
+  const channels = [
+    { label: "WhatsApp", href: whatsappHref(), Icon: WhatsApp, external: true },
+    { label: "Viber", href: viberHref(), Icon: Viber, external: false },
+    { label: "Instagram", href: clinic.social.instagram?.url ?? null, Icon: Instagram, external: true },
+    { label: "Facebook", href: clinic.social.facebook, Icon: Facebook, external: true },
+  ].filter((channel): channel is typeof channel & { href: string } => Boolean(channel.href));
 
   const close = useCallback(() => {
     setOpen(false);
@@ -266,31 +273,6 @@ export function ChatAssistant({ locale, dict }: { locale: Locale; dict: Dictiona
               </p>
             )}
 
-            {turns.length > 0 && !busy && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    openBooking();
-                  }}
-                  className="rounded-full bg-ink-900 px-4 py-2 text-[0.8rem] font-medium text-bone-50 dark:bg-gold-400 dark:text-ink-950"
-                >
-                  {copy.book}
-                </button>
-                {wa && (
-                  <a
-                    href={wa}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-ink-900/15 px-4 py-2 text-[0.8rem] text-ink-800 dark:border-bone-100/15 dark:text-bone-100"
-                  >
-                    <WhatsApp className="h-4 w-4" />
-                    WhatsApp
-                  </a>
-                )}
-              </div>
-            )}
           </div>
 
           <form
@@ -329,7 +311,34 @@ export function ChatAssistant({ locale, dict }: { locale: Locale; dict: Dictiona
                 <SendIcon className="h-5 w-5" />
               </button>
             </div>
-            <p className="mt-2 px-1 text-[0.7rem] leading-snug text-ink-500 dark:text-bone-400">{copy.note}</p>
+            <div className="mt-3 flex items-center justify-between gap-3 px-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openBooking();
+                }}
+                className="rounded-full bg-ink-900 px-4 py-2 text-[0.8rem] font-medium text-bone-50 transition-colors hover:bg-ink-700 dark:bg-gold-400 dark:text-ink-950 dark:hover:bg-gold-300"
+              >
+                {copy.book}
+              </button>
+              <ul className="flex items-center gap-1.5">
+                {channels.map(({ label, href, Icon, external }) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      aria-label={label}
+                      title={label}
+                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-900/12 text-ink-700 transition-colors hover:border-gold-500 hover:text-ink-900 dark:border-bone-100/15 dark:text-bone-200 dark:hover:border-gold-400 dark:hover:text-bone-50"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="mt-2.5 px-1 text-[0.7rem] leading-snug text-ink-500 dark:text-bone-400">{copy.note}</p>
           </form>
         </section>
       )}
