@@ -518,6 +518,12 @@ export const sq = {
   message: {
     title: "Një pyetje e shpejtë",
     lead: "Nëse nuk jeni gati për një takim, shkruani pyetjen tuaj dhe ju kthejmë përgjigje.",
+    /** Shown only while the chat assistant is switched on. */
+    askAssistant: {
+      before: "Ose pyetni ",
+      link: "asistentin",
+      after: " tonë për një përgjigje të menjëhershme.",
+    },
     name: "Emri",
     email: "Email",
     phone: "Telefoni",

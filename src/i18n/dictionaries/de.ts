@@ -501,6 +501,11 @@ export const de: Dictionary = {
   message: {
     title: "Eine kurze Frage",
     lead: "Wenn Sie noch keinen Termin buchen möchten, schreiben Sie uns Ihre Frage, und wir antworten.",
+    askAssistant: {
+      before: "Oder fragen Sie unseren ",
+      link: "Assistenten",
+      after: " für eine sofortige Antwort.",
+    },
     name: "Name",
     email: "E-Mail",
     phone: "Telefon",

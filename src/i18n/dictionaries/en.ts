@@ -497,6 +497,11 @@ export const en: Dictionary = {
   message: {
     title: "A quick question",
     lead: "If you are not ready to book, write your question and we will reply.",
+    askAssistant: {
+      before: "Or ask our ",
+      link: "assistant",
+      after: " for an instant answer.",
+    },
     name: "Name",
     email: "Email",
     phone: "Phone",

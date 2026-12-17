@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { OPEN_ASSISTANT_EVENT } from "@/components/assistant/AskAssistantLink";
 import { useBooking } from "@/components/booking/BookingDrawer";
 import { Close, WhatsApp } from "@/components/ui/Icons";
 import { whatsappHref } from "@/content/clinic";
@@ -94,6 +95,13 @@ export function ChatAssistant({ locale, dict }: { locale: Locale; dict: Dictiona
     const element = log.current;
     if (element) element.scrollTop = element.scrollHeight;
   }, [turns, busy, notice]);
+
+  /* Links elsewhere on the page (AskAssistantLink) open the window too. */
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_ASSISTANT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, onOpen);
+  }, []);
 
   /* Stop a reply that is still streaming if the page goes away. */
   useEffect(() => () => request.current?.abort(), []);

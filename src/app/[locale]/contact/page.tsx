@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { AskAssistantLink } from "@/components/assistant/AskAssistantLink";
 import { AppointmentForm } from "@/components/forms/AppointmentForm";
 import { MessageForm } from "@/components/forms/MessageForm";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -171,6 +172,14 @@ export default async function ContactPage({
                   <span className="mt-1 block text-[0.92rem] leading-relaxed text-ink-600 dark:text-bone-300">
                     {dict.message.lead}
                   </span>
+                  {/* Only while the chat assistant is switched on. */}
+                  {process.env.ANTHROPIC_API_KEY && (
+                    <span className="mt-1 block text-[0.92rem] leading-relaxed text-ink-600 dark:text-bone-300">
+                      {dict.message.askAssistant.before}
+                      <AskAssistantLink>{dict.message.askAssistant.link}</AskAssistantLink>
+                      {dict.message.askAssistant.after}
+                    </span>
+                  )}
                 </span>
                 <span
                   aria-hidden="true"
