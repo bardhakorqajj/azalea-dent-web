@@ -10,7 +10,11 @@ import { formatDayRange, formatHours } from "@/lib/hours";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
-/** Address, opening hours, contact channels and the map, on whatever is known. */
+/**
+ * Address, opening hours, contact channels and the map, on whatever is known.
+ * From `lg` the map is a short strip, so the card stays compact beside the
+ * booking form.
+ */
 export function ClinicDetails({
   locale,
   dict,
@@ -54,10 +58,10 @@ export function ClinicDetails({
               title={`${clinic.name}, ${dict.visit.addressTitle}`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="mt-4 aspect-[16/10] w-full rounded-lg border border-ink-900/12 bg-bone-100 dark:border-bone-100/12 dark:bg-ink-900"
+              className="mt-4 aspect-[16/10] w-full rounded-lg border lg:aspect-auto lg:h-36 border-ink-900/12 bg-bone-100 dark:border-bone-100/12 dark:bg-ink-900"
             />
           ) : (
-            <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-lg">
+            <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-lg lg:aspect-auto lg:h-36">
               <Image
                 src={photos.facadeNight.src}
                 alt={photos.facadeNight.alt[locale]}
