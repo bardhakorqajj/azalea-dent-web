@@ -1,6 +1,7 @@
 import type { AdminDictionary } from "@/admin/get-dictionary";
 import type { BadgeTone } from "@/components/admin/Ui";
 import type { Locale } from "@/i18n/config";
+import { CLINIC_TIME_ZONE } from "@/lib/hours";
 import type {
   AppointmentSource,
   AppointmentStatus,
@@ -57,6 +58,73 @@ export function formatDateShort(iso: string | null, locale: Locale): string {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+/** `2026-11-04` → `e mërkurë, 4 nëntor 2026`: the date with its weekday. */
+export function formatDateLong(iso: string | null, locale: Locale): string {
+  if (!iso) return "";
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return iso;
+
+  return new Intl.DateTimeFormat(LOCALE_TAGS[locale], {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+/**
+ * Whole days from `today` to `iso`, both `YYYY-MM-DD`: 0 is the same day, 1
+ * tomorrow, -1 yesterday. Counted on UTC dates, so no zone or daylight-saving
+ * change can make a day 23 or 25 hours long.
+ */
+export function daysBetween(today: string, iso: string): number | null {
+  const parse = (value: string) => {
+    const [year, month, day] = value.split("-").map(Number);
+    return year && month && day ? Date.UTC(year, month - 1, day) : null;
+  };
+  const from = parse(today);
+  const to = parse(iso);
+  if (from === null || to === null) return null;
+  return Math.round((to - from) / 86_400_000);
+}
+
+/**
+ * "Today", "Tomorrow", "In 3 days", "2 days ago" — how far a date is from
+ * `today`, in the dashboard's words. Null for a date that cannot be read.
+ */
+export function relativeDayLabel(
+  iso: string,
+  today: string,
+  labels: {
+    relToday: string;
+    relTomorrow: string;
+    relYesterday: string;
+    relInDays: string;
+    relDaysAgo: string;
+  },
+): string | null {
+  const days = daysBetween(today, iso);
+  if (days === null) return null;
+  if (days === 0) return labels.relToday;
+  if (days === 1) return labels.relTomorrow;
+  if (days === -1) return labels.relYesterday;
+  return days > 0
+    ? labels.relInDays.replace("{n}", String(days))
+    : labels.relDaysAgo.replace("{n}", String(-days));
+}
+
+/** Today in the clinic's own time zone, as `YYYY-MM-DD`, wherever the server is. */
+export function clinicTodayIso(now: Date = new Date()): string {
+  /* en-CA formats a date as YYYY-MM-DD. */
+  return new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: CLINIC_TIME_ZONE,
+  }).format(now);
 }
 
 /** A true instant — `created_at` and friends — with the time of day. */
