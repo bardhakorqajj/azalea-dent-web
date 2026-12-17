@@ -74,7 +74,8 @@ export function ChatAssistant({ locale, dict }: { locale: Locale; dict: Dictiona
 
   const close = useCallback(() => {
     setOpen(false);
-    launcher.current?.focus();
+    /* The launcher is hidden while the window is open: focus it once it shows. */
+    requestAnimationFrame(() => launcher.current?.focus());
   }, []);
 
   /* Focus the question box on open; Escape closes the window. */
@@ -164,24 +165,23 @@ export function ChatAssistant({ locale, dict }: { locale: Locale; dict: Dictiona
       <button
         ref={launcher}
         type="button"
-        onClick={() => (open ? close() : setOpen(true))}
+        onClick={() => setOpen(true)}
         aria-expanded={open}
-        aria-controls={open ? titleId : undefined}
-        aria-label={open ? copy.close : copy.open}
+        aria-label={copy.open}
         className={cn(
           "fixed right-4 bottom-[calc(var(--mobile-bar)+1rem)] z-[46] flex h-14 items-center gap-2.5 rounded-full bg-ink-900 pr-5 pl-4 text-bone-50 shadow-[0_14px_34px_-14px_rgba(12,14,15,0.7)] transition-transform duration-300 hover:-translate-y-0.5 sm:right-6 dark:bg-gold-400 dark:text-ink-950",
-          open && "max-sm:hidden",
+          open && "hidden",
         )}
       >
-        {open ? <Close className="h-5 w-5" /> : <ChatIcon className="h-6 w-6" />}
-        <span className="text-[0.85rem] font-medium max-sm:sr-only">{open ? copy.close : copy.open}</span>
+        <ChatIcon className="h-6 w-6" />
+        <span className="text-[0.85rem] font-medium max-sm:sr-only">{copy.open}</span>
       </button>
 
       {open && (
         <section
           role="dialog"
           aria-labelledby={titleId}
-          className="fixed inset-x-3 bottom-[calc(var(--mobile-bar)+0.75rem)] z-[46] flex h-[min(36rem,calc(100dvh-var(--mobile-bar)-6rem))] flex-col overflow-hidden rounded-3xl border border-ink-900/10 bg-bone-50 shadow-[0_30px_70px_-30px_rgba(12,14,15,0.55)] sm:inset-x-auto sm:right-6 sm:bottom-[calc(var(--mobile-bar)+5.5rem)] sm:w-[24rem] dark:border-bone-100/12 dark:bg-ink-900"
+          className="fixed inset-x-3 bottom-[calc(var(--mobile-bar)+0.75rem)] z-[46] flex h-[min(32rem,calc(100dvh-var(--mobile-bar)-7.5rem))] sm:h-[min(32rem,calc(100dvh-9rem))] flex-col overflow-hidden rounded-3xl border border-ink-900/10 bg-bone-50 shadow-[0_30px_70px_-30px_rgba(12,14,15,0.55)] sm:inset-x-auto sm:right-6 sm:bottom-[calc(var(--mobile-bar)+1.5rem)] sm:w-[24rem] dark:border-bone-100/12 dark:bg-ink-900"
         >
           <header className="flex items-start justify-between gap-3 border-b border-ink-900/8 bg-bone-100 px-5 py-4 dark:border-bone-100/10 dark:bg-ink-800">
             <div>
