@@ -138,10 +138,9 @@ export default async function ContactPage({
 
       <Section id={CONTACT_FORM_ANCHOR} surface="bone" className="scroll-mt-20">
         <Container>
-          {/* The form and the clinic card share the first row, so the card
-              ends level with the submit button. The quick-question box sits
-              in its own row under the form; on phones it stays between the
-              form and the card. */}
+          {/* The form and the clinic card share the first row. The
+              quick-question box sits in its own row under the form; on phones
+              it stays between the form and the card. */}
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-12">
             <div className="lg:col-span-7 lg:row-start-1">
               <h2 className="font-display text-[1.6rem] text-ink-900 dark:text-bone-50">

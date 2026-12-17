@@ -12,10 +12,8 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 
 /**
  * Address, opening hours, contact channels and the map, on whatever is known.
- *
- * From `lg` the card fills the height of its grid cell and the map takes
- * whatever height is left, so on the contact page the card ends level with
- * the booking form's submit button.
+ * From `lg` the map is a short strip, so the card stays compact beside the
+ * booking form.
  */
 export function ClinicDetails({
   locale,
@@ -30,14 +28,14 @@ export function ClinicDetails({
   const hasHours = clinic.hours.length > 0;
 
   return (
-    <div className="lg:flex lg:h-full lg:flex-col">
+    <div>
       <h2 className="font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
         {dict.contact.infoTitle}
       </h2>
 
       {/* The address with the map directly under it, across the full width
           of the section. */}
-      <div className="mt-8 lg:flex lg:flex-1 lg:flex-col">
+      <div className="mt-8">
         <div>
           <h3 className="eyebrow text-ink-500 dark:text-bone-300">
             {dict.visit.addressTitle}
@@ -60,10 +58,10 @@ export function ClinicDetails({
               title={`${clinic.name}, ${dict.visit.addressTitle}`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="mt-4 aspect-[16/10] w-full rounded-lg border lg:aspect-auto lg:min-h-40 lg:flex-1 border-ink-900/12 bg-bone-100 dark:border-bone-100/12 dark:bg-ink-900"
+              className="mt-4 aspect-[16/10] w-full rounded-lg border lg:aspect-auto lg:h-36 border-ink-900/12 bg-bone-100 dark:border-bone-100/12 dark:bg-ink-900"
             />
           ) : (
-            <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-lg lg:aspect-auto lg:min-h-40 lg:flex-1">
+            <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-lg lg:aspect-auto lg:h-36">
               <Image
                 src={photos.facadeNight.src}
                 alt={photos.facadeNight.alt[locale]}
