@@ -205,6 +205,28 @@ export const en: Dictionary = {
     mapUnavailable: "The map will be added soon.",
   },
 
+  assistant: {
+    open: "Ask the assistant",
+    title: "Azalea Dent assistant",
+    subtitle: "Quick answers about treatments, prices and opening hours.",
+    greeting:
+      "Hello! How can I help? You can ask about treatments, prices, opening hours or how to book an appointment.",
+    suggestions: [
+      "How much is an implant?",
+      "What are your opening hours?",
+      "How do I book an appointment?",
+    ],
+    placeholder: "Type your question...",
+    send: "Send",
+    close: "Close the chat",
+    reset: "New chat",
+    typing: "Typing...",
+    note: "Automated AI assistant, not medical advice. For pain or an emergency, call the clinic.",
+    error: "The assistant is not available right now. Call the clinic or write to us on WhatsApp.",
+    rateLimited: "You have sent a lot of questions. Please try again in a few minutes.",
+    book: "Book an appointment",
+  },
+
   faq: {
     eyebrow: "Questions",
     title: "The questions we are asked most",

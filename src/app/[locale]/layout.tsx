@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 
+import { ChatAssistant } from "@/components/assistant/ChatAssistant";
 import { DevContentNotice } from "@/components/layout/DevContentNotice";
 import { Footer } from "@/components/layout/Footer";
 import { BookingProvider } from "@/components/booking/BookingDrawer";
@@ -214,6 +215,8 @@ export default async function LocaleLayout({
 
           <Footer locale={locale} dict={dict} />
           <MobileActionBar locale={locale} dict={dict} />
+          {/* The AI chat assistant, only once an Anthropic API key is set. */}
+          {process.env.ANTHROPIC_API_KEY && <ChatAssistant locale={locale} dict={dict} />}
         </BookingProvider>
         <DevContentNotice />
 

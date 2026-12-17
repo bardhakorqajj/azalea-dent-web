@@ -203,6 +203,28 @@ export const sq = {
     mapUnavailable: "Harta do të shtohet së shpejti.",
   },
 
+  assistant: {
+    open: "Pyet asistentin",
+    title: "Asistenti i Azalea Dent",
+    subtitle: "Përgjigje të shpejta për trajtimet, çmimet dhe orarin.",
+    greeting:
+      "Përshëndetje! Si mund t'ju ndihmoj? Mund të pyesni për trajtimet, çmimet, orarin ose si të caktoni takim.",
+    suggestions: [
+      "Sa kushton një implant?",
+      "Cili është orari i punës?",
+      "Si mund të caktoj takim?",
+    ],
+    placeholder: "Shkruani pyetjen tuaj...",
+    send: "Dërgo",
+    close: "Mbyll bisedën",
+    reset: "Bisedë e re",
+    typing: "Duke shkruar...",
+    note: "Asistent automatik me AI, jo këshillë mjekësore. Për dhimbje ose urgjencë telefononi klinikën.",
+    error: "Asistenti nuk është i disponueshëm tani. Telefononi klinikën ose na shkruani në WhatsApp.",
+    rateLimited: "Keni dërguar shumë pyetje. Provoni përsëri pas pak minutash.",
+    book: "Cakto takim",
+  },
+
   faq: {
     eyebrow: "Pyetje",
     title: "Pyetjet që na bëhen më shpesh",

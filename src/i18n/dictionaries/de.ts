@@ -208,6 +208,28 @@ export const de: Dictionary = {
     mapUnavailable: "Die Karte wird in Kürze hinzugefügt.",
   },
 
+  assistant: {
+    open: "Assistent fragen",
+    title: "Assistent von Azalea Dent",
+    subtitle: "Schnelle Antworten zu Behandlungen, Preisen und Öffnungszeiten.",
+    greeting:
+      "Hallo! Wie kann ich helfen? Sie können nach Behandlungen, Preisen, Öffnungszeiten oder der Terminbuchung fragen.",
+    suggestions: [
+      "Was kostet ein Implantat?",
+      "Wann haben Sie geöffnet?",
+      "Wie buche ich einen Termin?",
+    ],
+    placeholder: "Ihre Frage eingeben...",
+    send: "Senden",
+    close: "Chat schließen",
+    reset: "Neuer Chat",
+    typing: "Schreibt...",
+    note: "Automatischer KI-Assistent, keine medizinische Beratung. Bei Schmerzen oder im Notfall rufen Sie die Praxis an.",
+    error: "Der Assistent ist gerade nicht verfügbar. Rufen Sie die Praxis an oder schreiben Sie uns auf WhatsApp.",
+    rateLimited: "Sie haben viele Fragen gesendet. Bitte versuchen Sie es in ein paar Minuten erneut.",
+    book: "Termin anfragen",
+  },
+
   faq: {
     eyebrow: "Fragen",
     title: "Die häufigsten Fragen",
