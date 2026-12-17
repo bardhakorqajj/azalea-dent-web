@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import {
   Calendar,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -500,10 +501,10 @@ export function TimeField({
       <input type="hidden" name={name} value={value} />
 
       {open && (
-        <TimePanel
+        <OptionPanel
           id={panelId}
           value={value}
-          options={options}
+          options={options.map((time) => ({ value: time, label: time }))}
           label={labels.openTime}
           onPick={(picked) => {
             onChange(picked);
@@ -539,7 +540,7 @@ function timeOptions(
   return out;
 }
 
-function TimePanel({
+function OptionPanel({
   id,
   value,
   options,
@@ -548,13 +549,14 @@ function TimePanel({
 }: {
   id: string;
   value: string;
-  options: string[];
+  options: { value: string; label: string }[];
   label: string;
   onPick: (value: string) => void;
 }) {
   const list = useRef<HTMLUListElement>(null);
+  const values = options.map((option) => option.value);
   const [active, setActive] = useState(
-    options.includes(value) ? value : (options[0] ?? ""),
+    values.includes(value) ? value : (values[0] ?? ""),
   );
 
   useEffect(() => {
@@ -563,15 +565,15 @@ function TimePanel({
 
   useEffect(() => {
     const option = list.current?.querySelector<HTMLLIElement>(
-      `[data-time="${active}"]`,
+      `[data-value="${CSS.escape(active)}"]`,
     );
     option?.focus();
     option?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   const moveBy = (step: number) => {
-    const index = options.indexOf(active);
-    const next = options[Math.min(options.length - 1, Math.max(0, index + step))];
+    const index = values.indexOf(active);
+    const next = values[Math.min(values.length - 1, Math.max(0, index + step))];
     if (next) setActive(next);
   };
 
@@ -590,7 +592,7 @@ function TimePanel({
     }
     if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      const edge = event.key === "Home" ? options[0] : options[options.length - 1];
+      const edge = event.key === "Home" ? values[0] : values[values.length - 1];
       if (edge) setActive(edge);
       return;
     }
@@ -612,23 +614,109 @@ function TimePanel({
     >
       {options.map((option) => (
         <li
-          key={option}
+          key={option.value}
           role="option"
-          data-time={option}
-          tabIndex={option === active ? 0 : -1}
-          aria-selected={option === value}
-          onClick={() => onPick(option)}
+          data-value={option.value}
+          tabIndex={option.value === active ? 0 : -1}
+          aria-selected={option.value === value}
+          onClick={() => onPick(option.value)}
           className={cn(
-            "flex cursor-pointer items-center justify-between rounded-sm px-3 py-2 text-[0.9rem] transition-colors",
-            option === value
+            "flex cursor-pointer items-center justify-between gap-3 rounded-sm px-3 py-2 text-[0.9rem] transition-colors",
+            option.value === value
               ? selectedClasses
               : "text-ink-700 hover:bg-ink-900/8 dark:text-bone-100 dark:hover:bg-bone-100/12",
           )}
         >
-          {option}
-          {option === value && <Check className="h-3.5 w-3.5" />}
+          {option.label}
+          {option.value === value && <Check className="h-3.5 w-3.5 shrink-0" />}
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * A pick-one field in the same style as the date and time fields, for lists
+ * such as the treatment: the browser's own `<select>` menu cannot be styled.
+ */
+export function ChoiceField({
+  id,
+  labelId,
+  name,
+  value,
+  onChange,
+  options,
+  placeholder,
+  listLabel,
+  invalid,
+  describedBy,
+  className,
+}: Omit<SharedProps, "labels"> & {
+  options: { value: string; label: string }[];
+  placeholder: string;
+  /** Names the open list for screen readers. */
+  listLabel: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  const dismiss = useCallback(() => setOpen(false), []);
+  const escape = useCallback(() => {
+    setOpen(false);
+    trigger.current?.focus();
+  }, []);
+  useDismiss(open, container, dismiss, escape);
+
+  const chosen = options.find((option) => option.value === value);
+
+  return (
+    <div ref={container} className="relative">
+      <button
+        ref={trigger}
+        type="button"
+        id={id}
+        onClick={() => setOpen((current) => !current)}
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        aria-labelledby={`${labelId} ${id}`}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
+        className={cn(
+          className,
+          triggerClasses,
+          invalid && "border-red-700 dark:border-red-500",
+        )}
+      >
+        <span className={cn("truncate", !chosen && "text-ink-500 dark:text-bone-400")}>
+          {chosen?.label ?? placeholder}
+        </span>
+        <ChevronDown
+          className={cn(
+            "h-[1.1rem] w-[1.1rem] shrink-0 text-ink-500 transition-transform dark:text-bone-300",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+
+      <input type="hidden" name={name} value={value} />
+
+      {open && (
+        <OptionPanel
+          id={panelId}
+          value={value}
+          options={options}
+          label={listLabel}
+          onPick={(picked) => {
+            onChange(picked);
+            setOpen(false);
+            trigger.current?.focus();
+          }}
+        />
+      )}
+    </div>
   );
 }
