@@ -371,6 +371,17 @@
     background-color: color-mix(in oklab, var(--admin-accent) 6%, transparent);
   }
 
+  /* --- A list changing in place ---------------------------------------- */
+
+  /* While a tab, filter or page of a list is loading (`ListNavigation.tsx`),
+     the rows already on screen dim rather than being swapped for a skeleton,
+     so nothing jumps and it is clear the click registered. The short delay
+     keeps a fast answer from flickering. */
+  #admin-main:has([data-list-pending]) :is(.admin-table, .admin-list-dim) {
+    opacity: 0.5;
+    transition: opacity 0.2s ease 0.12s;
+  }
+
   /* --- Dialogs ---------------------------------------------------------- */
 
   /* Native <dialog>, so focus trapping, Escape and the top layer are the

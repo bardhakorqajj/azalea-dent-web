@@ -3,6 +3,7 @@ import Link from "next/link";
 import { appointmentStatusTone, formatMonth, formatTime } from "@/admin/format";
 import type { AdminDictionary } from "@/admin/get-dictionary";
 import { IconChevronLeft, IconChevronRight } from "@/components/admin/Icons";
+import { ListLink } from "@/components/admin/ListNavigation";
 import { Badge, Card, buttonClass } from "@/components/admin/Ui";
 import type { Locale } from "@/i18n/config";
 import type { AppointmentStatus } from "@/lib/db/types";
@@ -82,26 +83,26 @@ export function AppointmentCalendar({
         </h2>
 
         <div className="flex items-center gap-2">
-          <Link
+          <ListLink
             href={`/appointments?view=calendar&year=${previous.year}&month=${previous.month}`}
             aria-label={t.previousMonth}
             className={buttonClass("secondary", "sm")}
           >
             <IconChevronLeft className="h-4 w-4" />
-          </Link>
-          <Link
+          </ListLink>
+          <ListLink
             href="/appointments?view=calendar"
             className={buttonClass("quiet", "sm")}
           >
             {t.monthToday}
-          </Link>
-          <Link
+          </ListLink>
+          <ListLink
             href={`/appointments?view=calendar&year=${next.year}&month=${next.month}`}
             aria-label={t.nextMonth}
             className={buttonClass("secondary", "sm")}
           >
             <IconChevronRight className="h-4 w-4" />
-          </Link>
+          </ListLink>
         </div>
       </div>
 
@@ -109,7 +110,7 @@ export function AppointmentCalendar({
           making the page scroll sideways. */}
       <div className="overflow-x-auto">
         <div className="min-w-[44rem] p-3">
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="admin-list-dim grid grid-cols-7 gap-1.5">
             {weekdayNames.map((name) => (
               <div
                 key={name}
@@ -177,12 +178,12 @@ export function AppointmentCalendar({
                   </ul>
 
                   {entries.length > 3 && (
-                    <Link
+                    <ListLink
                       href={`/appointments?from=${iso}&to=${iso}`}
                       className="mt-1 block px-1.5 text-[0.625rem] text-fg-muted underline"
                     >
                       +{entries.length - 3}
-                    </Link>
+                    </ListLink>
                   )}
                 </div>
               );

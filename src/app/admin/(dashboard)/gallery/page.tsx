@@ -4,7 +4,8 @@ import Link from "next/link";
 import { galleryKindLabel } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
 import { LocalisedField, SelectField, TextField } from "@/components/admin/Fields";
-import { AutoSubmitForm } from "@/components/admin/AutoSubmitForm";
+import { FilterForm } from "@/components/admin/FilterForm";
+import { ListLink } from "@/components/admin/ListNavigation";
 import { DialogButton } from "@/components/admin/DialogButton";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import {
@@ -245,9 +246,8 @@ export default async function GalleryPage({
       <div className="mt-4 space-y-4">
           {/* --- Filters ------------------------------------------------- */}
           <Card>
-            <AutoSubmitForm
+            <FilterForm
               action="/gallery"
-              method="get"
               className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4"
             >
               <label htmlFor="filter-category" className="sr-only">
@@ -288,14 +288,14 @@ export default async function GalleryPage({
                 {dict.common.filter}
               </button>
               {(params.category || params.kind) && (
-                <Link href="/gallery" className={buttonClass("quiet", "sm", "min-h-9")}>
+                <ListLink href="/gallery" className={buttonClass("quiet", "sm", "min-h-9")}>
                   {dict.common.clearFilters}
-                </Link>
+                </ListLink>
               )}
               <span className="tnum ml-auto text-[0.8125rem] text-fg-subtle">
                 {images.length}
               </span>
-            </AutoSubmitForm>
+            </FilterForm>
           </Card>
 
           {/* --- The grid ----------------------------------------------- */}
@@ -308,7 +308,7 @@ export default async function GalleryPage({
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+        <div className="admin-list-dim grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
           {images.map((image, index) => (
             <Card key={image.id} className="overflow-hidden" as="article">
               <Link href={`/gallery/${image.id}`} className="block">

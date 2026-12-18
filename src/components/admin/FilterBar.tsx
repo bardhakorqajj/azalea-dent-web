@@ -1,28 +1,27 @@
-import Link from "next/link";
-
 import { cn } from "@/lib/utils";
 
-import { AutoSubmitForm } from "./AutoSubmitForm";
+import { DateRangeField, type DateRangeLabels } from "./DateRangeField";
+import { FilterForm } from "./FilterForm";
+import { FilterPanel } from "./FilterPanel";
+import { FilterTabs } from "./FilterTabs";
 import { IconSearch } from "./Icons";
+import { ListLink } from "./ListNavigation";
 import { buttonClass } from "./Ui";
 
 /**
  * Search and filters over a list, in one row.
  *
- * A plain GET form: the filters end up in the address, so a filtered view can
- * be bookmarked or shared, the Back button behaves, and none of it needs
- * JavaScript. Submitting resets to page 1 simply by not carrying `page`.
+ * A GET form: the filters end up in the address, so a filtered view can be
+ * bookmarked or shared, and Back behaves. With JavaScript it applies in place
+ * — the list changes, the page does not reload (`ListNavigation.tsx`).
+ * Submitting resets to page 1 simply by not carrying `page`.
  *
- * With JavaScript a dropdown or date applies as soon as it changes, so the
- * Filter button is only needed after typing a search (and Enter does that).
- *
- * Labels are kept for screen readers but not shown: each dropdown's "all"
- * option says what it filters ("Status: All"), which tells a sighted user the
- * same thing in a third of the space.
- *
- * `tabs` turns one of the selects into a row of tabs above the search — for
- * the filter people switch most, usually status — each with its own link so it
- * works with one click and without JavaScript.
+ * - `tabs` turns one filter (status, usually) into tabs above the search.
+ * - `selects` sit in the toolbar and apply as they change, with each "all"
+ *   option saying what it filters ("Status: All").
+ * - With `panel`, the selects and the `dateRange` move into a "Filters"
+ *   dropdown instead, applied together with its Apply button — for lists with
+ *   more filters than fit in a row.
  */
 
 export type FilterSelect = {
@@ -39,9 +38,8 @@ export function FilterBar({
   searchLabel,
   selects = [],
   tabs,
-  dateFrom,
-  dateTo,
-  dateLabels,
+  panel,
+  dateRange,
   submitLabel,
   clearHref,
   clearLabel,
@@ -55,21 +53,28 @@ export function FilterBar({
   selects?: FilterSelect[];
   /** Shown as tabs rather than a dropdown. */
   tabs?: FilterSelect;
-  dateFrom?: string;
-  dateTo?: string;
-  dateLabels?: { from: string; to: string };
+  /** Puts the selects and the date range in a "Filters" dropdown. */
+  panel?: { label: string; applyLabel: string; cancelLabel: string };
+  dateRange?: {
+    label: string;
+    from?: string;
+    to?: string;
+    today: string;
+    locale: string;
+    labels: DateRangeLabels;
+  };
   submitLabel: string;
   clearHref: string;
   clearLabel: string;
   hasFilters: boolean;
   children?: React.ReactNode;
 }) {
-  /* What the tabs' links carry over: every other filter as it is now. */
+  /* What a tab's link carries over: every other filter as it is now. */
   const carried = new URLSearchParams();
   if (search) carried.set("q", search);
   for (const select of selects) if (select.value) carried.set(select.name, select.value);
-  if (dateFrom) carried.set("from", dateFrom);
-  if (dateTo) carried.set("to", dateTo);
+  if (dateRange?.from) carried.set("from", dateRange.from);
+  if (dateRange?.to) carried.set("to", dateRange.to);
 
   const tabHref = (value: string) => {
     const params = new URLSearchParams(carried);
@@ -78,45 +83,64 @@ export function FilterBar({
     return query ? `${action}?${query}` : action;
   };
 
-  return (
-    <div className="admin-divide border-b">
-      {tabs && (
-        <nav
-          aria-label={tabs.label}
-          className="admin-divide flex gap-1 overflow-x-auto border-b px-3 pt-2 [scrollbar-width:none] sm:px-4"
+  const selectFields = selects.map((select) =>
+    panel ? (
+      <div key={select.name}>
+        <label htmlFor={`filter-${select.name}`} className="admin-label mb-1">
+          {select.label}
+        </label>
+        <select
+          id={`filter-${select.name}`}
+          name={select.name}
+          defaultValue={select.value}
+          className="admin-control admin-select"
         >
-          {tabs.options.map((option) => {
-            const current = option.value === tabs.value;
-            return (
-              <Link
-                key={option.value}
-                href={tabHref(option.value)}
-                aria-current={current ? "page" : undefined}
-                className={cn(
-                  "relative -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 pt-1.5 pb-2 text-[0.8125rem] font-medium whitespace-nowrap transition-colors",
-                  current
-                    ? "border-accent text-fg"
-                    : "border-transparent text-fg-muted hover:text-fg",
-                )}
-              >
-                {option.label}
-                {option.count !== undefined && option.count > 0 && (
-                  <span
-                    className={cn(
-                      "tnum rounded-full px-1.5 py-px text-[0.6875rem] font-semibold",
-                      current ? "bg-accent/20 text-accent-fg" : "bg-fg/[0.07] text-fg-muted",
-                    )}
-                  >
-                    {option.count}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+          {select.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    ) : (
+      <div key={select.name} className="min-w-0 flex-none">
+        <label htmlFor={`filter-${select.name}`} className="sr-only">
+          {select.label}
+        </label>
+        <select
+          id={`filter-${select.name}`}
+          name={select.name}
+          defaultValue={select.value}
+          className={cn(
+            "admin-control admin-select min-h-9 w-auto max-w-[15rem] py-1.5 text-[0.875rem]",
+            select.value && "border-accent/60 bg-accent/[0.06]",
+          )}
+        >
+          {select.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.value === "" ? `${select.label}: ${option.label}` : option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    ),
+  );
+
+  const panelCount =
+    selects.filter((select) => select.value).length +
+    (dateRange?.from || dateRange?.to ? 1 : 0);
+
+  return (
+    <div className="admin-filterbar admin-divide border-b">
+      {tabs && (
+        <FilterTabs
+          label={tabs.label}
+          value={tabs.value}
+          options={tabs.options.map((option) => ({ ...option, href: tabHref(option.value) }))}
+        />
       )}
 
-      <AutoSubmitForm action={action} method="get" className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4">
+      <FilterForm action={action} className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4">
         {tabs?.value && <input type="hidden" name={tabs.name} value={tabs.value} />}
 
         <div className="relative min-w-0 flex-1 basis-56">
@@ -134,67 +158,61 @@ export function FilterBar({
           />
         </div>
 
-        {selects.map((select) => (
-          <div key={select.name} className="min-w-0 flex-none">
-            <label htmlFor={`filter-${select.name}`} className="sr-only">
-              {select.label}
-            </label>
-            <select
-              id={`filter-${select.name}`}
-              name={select.name}
-              defaultValue={select.value}
-              className={cn(
-                "admin-control admin-select min-h-9 w-auto max-w-[15rem] py-1.5 text-[0.875rem]",
-                select.value && "border-accent/60 bg-accent/[0.06]",
-              )}
-            >
-              {select.options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.value === "" ? `${select.label}: ${option.label}` : option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        ))}
-
-        {dateLabels && (
-          <div className="flex flex-none items-center gap-1.5">
-            <label htmlFor="filter-from" className="text-[0.8125rem] text-fg-muted">
-              {dateLabels.from}
-            </label>
-            <input
-              id="filter-from"
-              name="from"
-              type="date"
-              defaultValue={dateFrom ?? ""}
-              className="admin-control min-h-9 w-[9.75rem] py-1.5 text-[0.875rem]"
-            />
-            <label htmlFor="filter-to" className="text-[0.8125rem] text-fg-muted">
-              {dateLabels.to}
-            </label>
-            <input
-              id="filter-to"
-              name="to"
-              type="date"
-              defaultValue={dateTo ?? ""}
-              className="admin-control min-h-9 w-[9.75rem] py-1.5 text-[0.875rem]"
-            />
-          </div>
+        {panel ? (
+          <FilterPanel
+            label={panel.label}
+            applyLabel={panel.applyLabel}
+            cancelLabel={panel.cancelLabel}
+            activeCount={panelCount}
+          >
+            {selectFields}
+            {dateRange && (
+              <DateRangeField
+                label={dateRange.label}
+                defaultFrom={dateRange.from}
+                defaultTo={dateRange.to}
+                today={dateRange.today}
+                {...calendarNames(dateRange.locale)}
+                labels={dateRange.labels}
+              />
+            )}
+          </FilterPanel>
+        ) : (
+          selectFields
         )}
 
         {children}
 
         <div className="flex flex-none gap-1">
-          <button type="submit" className={buttonClass("secondary", "sm", "min-h-9")}>
-            {submitLabel}
-          </button>
+          {/* With a panel there is no separate button: Enter in the search
+              submits through the panel's Apply, the form's first submit. */}
+          {!panel && (
+            <button type="submit" className={buttonClass("secondary", "sm", "min-h-9")}>
+              {submitLabel}
+            </button>
+          )}
           {hasFilters && (
-            <Link href={clearHref} className={buttonClass("quiet", "sm", "min-h-9")}>
+            <ListLink href={clearHref} className={buttonClass("quiet", "sm", "min-h-9")}>
               {clearLabel}
-            </Link>
+            </ListLink>
           )}
         </div>
-      </AutoSubmitForm>
+      </FilterForm>
     </div>
   );
+}
+
+/** Month and weekday names for the date picker, in the admin's language. */
+function calendarNames(locale: string) {
+  const name = (options: Intl.DateTimeFormatOptions, date: Date) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(date);
+  return {
+    monthNames: Array.from({ length: 12 }, (_, month) =>
+      name({ month: "long" }, new Date(Date.UTC(2026, month, 1))),
+    ),
+    /* 5 January 2026 is a Monday. */
+    weekdayNames: Array.from({ length: 7 }, (_, day) =>
+      name({ weekday: "short" }, new Date(Date.UTC(2026, 0, 5 + day))),
+    ),
+  };
 }
