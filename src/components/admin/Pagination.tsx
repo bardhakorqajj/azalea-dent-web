@@ -1,9 +1,9 @@
-import Link from "next/link";
 
 import type { Page } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
 
 import { IconChevronLeft, IconChevronRight } from "./Icons";
+import { ListLink } from "./ListNavigation";
 import { buttonClass } from "./Ui";
 
 /**
@@ -65,10 +65,10 @@ export function Pagination({
 
       <div className="flex gap-2">
         {hasPrevious ? (
-          <Link href={href(page.page - 1)} className={buttonClass("secondary", "sm")}>
+          <ListLink href={href(page.page - 1)} className={buttonClass("secondary", "sm")}>
             <IconChevronLeft className="h-4 w-4" />
             <span className="hidden sm:inline">{labels.previous}</span>
-          </Link>
+          </ListLink>
         ) : (
           <span className={cn(buttonClass("secondary", "sm"), "pointer-events-none opacity-45")}>
             <IconChevronLeft className="h-4 w-4" />
@@ -77,10 +77,10 @@ export function Pagination({
         )}
 
         {hasNext ? (
-          <Link href={href(page.page + 1)} className={buttonClass("secondary", "sm")}>
+          <ListLink href={href(page.page + 1)} className={buttonClass("secondary", "sm")}>
             <span className="hidden sm:inline">{labels.next}</span>
             <IconChevronRight className="h-4 w-4" />
-          </Link>
+          </ListLink>
         ) : (
           <span className={cn(buttonClass("secondary", "sm"), "pointer-events-none opacity-45")}>
             <span className="hidden sm:inline">{labels.next}</span>

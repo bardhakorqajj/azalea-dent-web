@@ -5,6 +5,7 @@ import {
   appointmentSourceLabel,
   appointmentStatusLabel,
   appointmentStatusTone,
+  clinicTodayIso,
   formatDateShort,
   formatTime,
   monthBounds,
@@ -12,6 +13,7 @@ import {
 } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
 import { FilterBar } from "@/components/admin/FilterBar";
+import { ListLink } from "@/components/admin/ListNavigation";
 import { IconCalendar, IconPlus } from "@/components/admin/Icons";
 import { Pagination } from "@/components/admin/Pagination";
 import {
@@ -175,11 +177,27 @@ export default async function AppointmentsPage({
           clearHref="/appointments"
           clearLabel={dict.common.clearFilters}
           hasFilters={hasFilters}
-          dateFrom={params.from}
-          dateTo={params.to}
-          dateLabels={{
-            from: dict.appointments.dateFrom,
-            to: dict.appointments.dateTo,
+          panel={{
+            label: dict.common.filters,
+            applyLabel: dict.common.apply,
+            cancelLabel: dict.common.cancel,
+          }}
+          dateRange={{
+            label: dict.common.dateRange,
+            from: params.from,
+            to: params.to,
+            today: clinicTodayIso(),
+            locale: locale === "sq" ? "sq-AL" : "en-GB",
+            labels: {
+              placeholder: dict.common.pickDates,
+              pickEnd: dict.common.pickEndDate,
+              today: dict.common.today,
+              thisWeek: dict.common.thisWeek,
+              thisMonth: dict.common.thisMonth,
+              previous: dict.appointments.previousMonth,
+              next: dict.appointments.nextMonth,
+              clear: dict.common.clearFilters,
+            },
           }}
           tabs={{
             name: "status",
@@ -337,7 +355,7 @@ function ViewTab({
   label: string;
 }) {
   return (
-    <Link
+    <ListLink
       href={href}
       aria-current={active ? "page" : undefined}
       className={
@@ -348,6 +366,6 @@ function ViewTab({
       }
     >
       {label}
-    </Link>
+    </ListLink>
   );
 }

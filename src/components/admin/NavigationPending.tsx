@@ -13,10 +13,11 @@ import { Suspense, useEffect, useState } from "react";
  * keeping the sidebar and the top bar where they are, and puts the page back
  * as soon as the address changes to the one that was tapped.
  *
- * Only plain, same-site navigations count: a link opening a new tab, a
- * download, a modified click or a link to the page already open is left
- * alone, and a ten-second ceiling means a navigation that never completes
- * cannot leave the skeleton up for good.
+ * Only plain, same-site navigations to another page count: a link opening a
+ * new tab, a download, a modified click, or a link to the page already open
+ * (with any query: those re-render in place, see `ListNavigation.tsx`) is
+ * left alone, and a ten-second ceiling means a navigation that never
+ * completes cannot leave the skeleton up for good.
  */
 export function NavigationPending({
   children,
@@ -48,12 +49,14 @@ export function NavigationPending({
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
 
-      const next = url.pathname + url.search;
-      const current = window.location.pathname + window.location.search;
-      /* Same page, or a jump within it: nothing will load. */
-      if (next === current) return;
+      /* The same page with another query — a tab, a filter, the next page of
+         a list — re-renders in place, with the list dimmed while it loads.
+         A skeleton over the whole page would hide what is changing, and
+         would remove the link before its own handler ran, so the click
+         became a full reload. A jump within the page loads nothing at all. */
+      if (url.pathname === window.location.pathname) return;
 
-      setPendingFor(next);
+      setPendingFor(url.pathname + url.search);
     };
 
     /* Capture, so it runs before the Link's own handler takes the click. */
