@@ -77,11 +77,11 @@ export function ConfirmSubmit({
 
       <dialog ref={dialog} className="admin-dialog">
         <div className="px-6 py-5">
-          <h2 className="font-display text-[1.25rem] text-ink-900 dark:text-bone-50">
+          <h2 className="font-display text-[1.25rem] text-fg">
             {title}
           </h2>
           {body && (
-            <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-600 dark:text-bone-300">
+            <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-fg-muted">
               {body}
             </p>
           )}

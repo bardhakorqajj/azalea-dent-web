@@ -25,7 +25,7 @@ export default async function NewReviewPage() {
       />
       <PageHeader title={dict.reviews.createTitle} />
 
-      <div className="mt-6 max-w-3xl">
+      <div className="mt-5">
         <ReviewForm
           action={createReviewAction}
           csrfToken={csrfToken ?? ""}

@@ -68,7 +68,7 @@ export default async function EditServicePage({
         messages={{ saved: dict.services.savedNotice, error: dict.errors.body }}
       />
 
-      <div className="mt-6 max-w-4xl">
+      <div className="mt-5">
         <ServiceForm
           action={updateServiceAction}
           csrfToken={csrf}

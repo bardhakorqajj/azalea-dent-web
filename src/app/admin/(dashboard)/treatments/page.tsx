@@ -35,7 +35,7 @@ export default async function TreatmentsPage({
     return (
       <>
         <PageHeader title={dict.treatments.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -78,7 +78,7 @@ export default async function TreatmentsPage({
         }}
       />
 
-      <Card className="mt-6">
+      <Card className="mt-5">
         <FilterBar
           action="/treatments"
           search={params.q}
@@ -159,7 +159,7 @@ export default async function TreatmentsPage({
                       {row.service_title ? (
                         text(row.service_title, locale)
                       ) : (
-                        <span className="text-[0.8125rem] text-ink-400 dark:text-ink-300">
+                        <span className="text-[0.8125rem] text-fg-subtle">
                           {dict.treatments.noParentService}
                         </span>
                       )}

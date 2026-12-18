@@ -72,7 +72,7 @@ export default async function DashboardPage() {
     return (
       <>
         <PageHeader title={dict.dashboard.title} description={dict.dashboard.subtitle} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -187,7 +187,7 @@ export default async function DashboardPage() {
       <InstallAppPrompt labels={dict.install} />
 
       {/* --- The numbers ------------------------------------------------- */}
-      <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 gap-3 min-[30rem]:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label={dict.dashboard.todaysAppointments}
           value={counts.today}
@@ -242,7 +242,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* --- Today ------------------------------------------------------- */}
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-4 grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader
             title={dict.dashboard.todaysAppointments}
@@ -346,7 +346,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* --- Charts ------------------------------------------------------ */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader
             title={dict.dashboard.requestsChart}
@@ -379,7 +379,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* --- Lists ------------------------------------------------------- */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader
             title={dict.dashboard.popularServices}

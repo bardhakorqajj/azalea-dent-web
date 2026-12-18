@@ -57,7 +57,7 @@ export default async function AppointmentsPage({
     return (
       <>
         <PageHeader title={dict.appointments.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -122,7 +122,7 @@ export default async function AppointmentsPage({
       <>
         {header}
         {toast}
-        <div className="mt-6">
+        <div className="mt-5">
           <AppointmentCalendar
             year={year}
             month={safeMonth}
@@ -165,7 +165,7 @@ export default async function AppointmentsPage({
       {header}
       {toast}
 
-      <Card className="mt-6">
+      <Card className="mt-5">
         <FilterBar
           action="/appointments"
           search={params.q}
@@ -181,20 +181,20 @@ export default async function AppointmentsPage({
             from: dict.appointments.dateFrom,
             to: dict.appointments.dateTo,
           }}
+          tabs={{
+            name: "status",
+            label: dict.common.status,
+            value: !filters.status || filters.status === "all" ? "" : filters.status,
+            options: [
+              { value: "", label: dict.common.all },
+              { value: "pending", label: dict.appointments.statusPending },
+              { value: "confirmed", label: dict.appointments.statusConfirmed },
+              { value: "completed", label: dict.appointments.statusCompleted },
+              { value: "cancelled", label: dict.appointments.statusCancelled },
+              { value: "no_show", label: dict.appointments.statusNoShow },
+            ],
+          }}
           selects={[
-            {
-              name: "status",
-              label: dict.common.status,
-              value: params.status ?? "",
-              options: [
-                { value: "", label: dict.common.all },
-                { value: "pending", label: dict.appointments.statusPending },
-                { value: "confirmed", label: dict.appointments.statusConfirmed },
-                { value: "completed", label: dict.appointments.statusCompleted },
-                { value: "cancelled", label: dict.appointments.statusCancelled },
-                { value: "no_show", label: dict.appointments.statusNoShow },
-              ],
-            },
             {
               name: "service",
               label: dict.appointments.service,
@@ -256,7 +256,7 @@ export default async function AppointmentsPage({
                       >
                         {formatDateShort(row.scheduled_date, locale)}
                       </Link>
-                      <span className="mt-0.5 block text-[0.75rem] text-ink-400 dark:text-ink-300">
+                      <span className="mt-0.5 block text-[0.75rem] text-fg-subtle">
                         {row.scheduled_time
                           ? formatTime(row.scheduled_time)
                           : timeSlotLabel(row.time_slot, dict) || dict.appointments.noTime}
@@ -270,7 +270,7 @@ export default async function AppointmentsPage({
                         {row.patient_name}
                       </Link>
                       {row.phone && (
-                        <span className="mt-0.5 block text-[0.75rem] text-ink-400 dark:text-ink-300">
+                        <span className="mt-0.5 block text-[0.75rem] text-fg-subtle">
                           {row.phone}
                         </span>
                       )}
@@ -288,7 +288,7 @@ export default async function AppointmentsPage({
                       {row.team_member_name ?? <Dash />}
                     </td>
                     <td className="hidden sm:table-cell">
-                      <span className="text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                      <span className="text-[0.8125rem] text-fg-muted">
                         {appointmentSourceLabel(row.source, dict)}
                       </span>
                     </td>
@@ -343,8 +343,8 @@ function ViewTab({
       className={
         "rounded-sm px-3.5 py-1.5 text-[0.8125rem] font-medium transition-colors " +
         (active
-          ? "bg-ink-900 text-bone-50 dark:bg-gold-400 dark:text-ink-950"
-          : "text-ink-500 hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50")
+          ? "bg-solid text-solid-fg"
+          : "text-fg-muted hover:text-fg")
       }
     >
       {label}

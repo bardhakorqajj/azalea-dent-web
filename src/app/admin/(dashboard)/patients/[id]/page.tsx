@@ -115,31 +115,26 @@ export default async function PatientPage({
         }}
       />
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
-          <Card>
-            <CardHeader title={dict.patients.editTitle} />
-            <CardBody>
-              <PatientForm
-                action={updatePatientAction}
-                csrfToken={csrf}
-                patient={patient}
-                cancelHref="/patients"
-                labels={{ patients: dict.patients, common: dict.common }}
-                deleteSlot={
-                  <ConfirmSubmit
-                    formAction={deletePatientAction}
-                    label={dict.common.delete}
-                    title={dict.patients.deleteConfirm}
-                    body={dict.patients.deleteConfirmBody}
-                    confirmLabel={dict.common.delete}
-                    cancelLabel={dict.common.cancel}
-                    icon={<IconTrash className="h-4 w-4" />}
-                  />
-                }
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="min-w-0 space-y-5">
+          <PatientForm
+            action={updatePatientAction}
+            csrfToken={csrf}
+            patient={patient}
+            cancelHref="/patients"
+            labels={{ patients: dict.patients, common: dict.common }}
+            deleteSlot={
+              <ConfirmSubmit
+                formAction={deletePatientAction}
+                label={dict.common.delete}
+                title={dict.patients.deleteConfirm}
+                body={dict.patients.deleteConfirmBody}
+                confirmLabel={dict.common.delete}
+                cancelLabel={dict.common.cancel}
+                icon={<IconTrash className="h-4 w-4" />}
               />
-            </CardBody>
-          </Card>
+            }
+          />
 
           <Card>
             <CardHeader title={dict.patients.appointmentHistory} />
@@ -167,7 +162,7 @@ export default async function PatientPage({
                           {formatDateShort(row.scheduled_date, locale)}
                         </Link>
                         {row.scheduled_time && (
-                          <span className="ml-2 text-[0.75rem] text-ink-400 dark:text-ink-300">
+                          <span className="ml-2 text-[0.75rem] text-fg-subtle">
                             {formatTime(row.scheduled_time)}
                           </span>
                         )}
@@ -220,7 +215,7 @@ export default async function PatientPage({
                       <td>
                         <span className="font-medium">{row.label}</span>
                         {row.notes && (
-                          <span className="mt-0.5 block text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                          <span className="mt-0.5 block text-[0.8125rem] text-fg-muted">
                             {row.notes}
                           </span>
                         )}
@@ -250,11 +245,11 @@ export default async function PatientPage({
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-5">
           <Card>
             <CardHeader title={dict.common.total} />
             <CardBody>
-              <dl className="space-y-4">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-1">
                 <FieldValue label={dict.patients.appointmentsCount}>
                   <span className="tnum">{appointments.length}</span>
                 </FieldValue>
@@ -277,7 +272,7 @@ export default async function PatientPage({
             <CardBody>
               {/* A plain form rather than a modal: it is four fields, and the
                   page it posts back to is the one showing the result. */}
-              <form action={addPatientTreatmentAction} className="space-y-4">
+              <form action={addPatientTreatmentAction} className="space-y-3.5">
                 <input type="hidden" name="csrf" value={csrf} />
                 <input type="hidden" name="patientId" value={patient.id} />
 

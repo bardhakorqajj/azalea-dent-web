@@ -34,7 +34,7 @@ export default async function PatientsPage({
     return (
       <>
         <PageHeader title={dict.patients.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -74,7 +74,7 @@ export default async function PatientsPage({
         }}
       />
 
-      <Card className="mt-6">
+      <Card className="mt-5">
         <FilterBar
           action="/patients"
           search={params.q}

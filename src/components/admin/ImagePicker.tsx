@@ -95,7 +95,7 @@ export function ImagePicker({
 
   return (
     <div>
-      <span className="admin-label mb-1.5 block">{label}</span>
+      <span className="admin-label mb-1 block">{label}</span>
 
       <input type="hidden" name={name} value={mediaId ?? ""} />
 
@@ -106,19 +106,19 @@ export function ImagePicker({
             <img
               src={`/api/media/${mediaId}`}
               alt=""
-              className="h-24 w-32 rounded-sm border border-ink-900/12 object-cover dark:border-bone-100/12"
+              className="h-24 w-32 rounded-lg border border-line object-cover"
             />
             <button
               type="button"
               onClick={() => setMediaId(null)}
               aria-label={labels.remove}
-              className="absolute -top-2 -right-2 rounded-full bg-ink-900 p-1 text-bone-50 shadow-sm transition-colors hover:bg-ink-700 dark:bg-bone-100 dark:text-ink-950"
+              className="absolute -top-2 -right-2 rounded-full bg-solid p-1 text-solid-fg shadow-sm transition-colors hover:bg-solid/85"
             >
               <IconClose className="h-3.5 w-3.5" />
             </button>
           </div>
         ) : (
-          <div className="flex h-24 w-32 items-center justify-center rounded-sm border border-dashed border-ink-900/20 text-ink-300 dark:border-bone-100/20 dark:text-ink-500">
+          <div className="flex h-24 w-32 items-center justify-center rounded-lg border border-dashed border-line-strong text-fg-subtle">
             <IconUpload />
           </div>
         )}
@@ -138,6 +138,8 @@ export function ImagePicker({
             ref={input}
             type="file"
             accept="image/jpeg,image/png,image/webp,image/avif"
+            aria-label={label}
+            tabIndex={-1}
             className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -146,7 +148,7 @@ export function ImagePicker({
           />
 
           {hint && !error && (
-            <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-500 dark:text-bone-300">
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-fg-muted">
               {hint.replace("{size}", sizeLimit)}
             </p>
           )}

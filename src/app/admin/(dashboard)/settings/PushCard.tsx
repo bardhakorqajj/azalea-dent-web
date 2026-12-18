@@ -53,7 +53,7 @@ export async function PushCard({
   return (
     <Card>
       <CardHeader title={t.pushTitle} hint={t.pushHint} />
-      <CardBody className="space-y-6">
+      <CardBody className="space-y-5">
         {devices === "unavailable" ? (
           <Callout tone="warning">{t.pushUnavailable}</Callout>
         ) : (
@@ -63,16 +63,16 @@ export async function PushCard({
             <div>
               <p className="admin-label mb-2">{t.pushDevicesTitle}</p>
               {devices.length === 0 ? (
-                <p className="text-[0.875rem] text-ink-500 dark:text-bone-300">{t.pushNoDevices}</p>
+                <p className="text-[0.875rem] text-fg-muted">{t.pushNoDevices}</p>
               ) : (
-                <ul className="admin-divide divide-y rounded-sm border border-ink-900/10 dark:border-bone-50/10">
+                <ul className="admin-divide divide-y rounded-lg border border-line">
                   {devices.map((device) => (
                     <li key={device.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                       <div className="min-w-0">
-                        <p className="text-[0.9375rem] text-ink-800 dark:text-bone-100">
+                        <p className="text-[0.9375rem] text-fg">
                           {deviceLabel(device.user_agent)}
                         </p>
-                        <p className="text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                        <p className="text-[0.8125rem] text-fg-muted">
                           {t.pushAdded.replace("{date}", formatDateTime(device.created_at, locale))}
                           {device.last_sent_at &&
                             ` · ${t.pushLastSent.replace("{date}", formatDateTime(device.last_sent_at, locale))}`}

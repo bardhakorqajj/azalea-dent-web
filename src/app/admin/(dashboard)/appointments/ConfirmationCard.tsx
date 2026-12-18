@@ -86,7 +86,7 @@ export function ConfirmationCard({
           <p
             className={
               "flex items-start gap-2 text-[0.9375rem] " +
-              (sent && !moved ? "text-[#175637] dark:text-[#9fdcbe]" : "text-ink-600 dark:text-bone-300")
+              (sent && !moved ? "text-positive" : "text-fg-muted")
             }
           >
             {sent && !moved && <IconCheck className="mt-0.5 h-4 w-4 shrink-0" />}
@@ -101,7 +101,7 @@ export function ConfirmationCard({
         {moved && <Callout tone="warning">{t.movedSince}</Callout>}
 
         {!confirmed && (
-          <p className="text-[0.9375rem] text-ink-600 dark:text-bone-300">{t.onlyWhenConfirmed}</p>
+          <p className="text-[0.9375rem] text-fg-muted">{t.onlyWhenConfirmed}</p>
         )}
 
         <ConfirmationMessageEditor
@@ -160,7 +160,7 @@ export function ConfirmationCard({
         )}
 
         {confirmed && whatsappBase && (
-          <p className="text-[0.8125rem] text-ink-500 dark:text-bone-300">{t.whatsappHint}</p>
+          <p className="text-[0.8125rem] text-fg-muted">{t.whatsappHint}</p>
         )}
       </CardBody>
     </Card>

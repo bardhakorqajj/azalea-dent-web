@@ -87,7 +87,7 @@
     /* Status tones. Text-safe on the surface, and used at low opacity as a
        tint behind themselves for badges and callouts. */
     --admin-positive: #1a6640;
-    --admin-warning: #8a6217;
+    --admin-warning: #7a5512;
     --admin-danger: #a63b22;
     --admin-info: #255a91;
 
@@ -197,9 +197,9 @@
      textarea line up to the pixel instead of each being styled by hand. */
   .admin-control {
     width: 100%;
-    min-height: 2.75rem;
-    padding: 0.625rem 0.8125rem;
-    font-size: 0.9375rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
     line-height: 1.4;
     color: var(--admin-fg);
     background-color: var(--admin-surface-raised);
@@ -342,7 +342,7 @@
   }
 
   .admin-table th {
-    padding: 0.625rem 1rem;
+    padding: 0.5625rem 1rem;
     text-align: left;
     font-family: var(--font-sans);
     font-size: 0.6875rem;
@@ -356,7 +356,7 @@
   }
 
   .admin-table td {
-    padding: 0.8125rem 1rem;
+    padding: 0.6875rem 1rem;
     vertical-align: middle;
     color: var(--admin-fg);
     border-bottom: 1px solid var(--admin-line);

@@ -27,7 +27,7 @@ export default async function NewTreatmentPage() {
       />
       <PageHeader title={dict.treatments.createTitle} />
 
-      <div className="mt-6 max-w-4xl">
+      <div className="mt-5">
         <TreatmentForm
           action={createTreatmentAction}
           csrfToken={csrfToken ?? ""}

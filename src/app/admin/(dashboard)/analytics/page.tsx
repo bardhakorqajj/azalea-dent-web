@@ -54,7 +54,7 @@ export default async function AnalyticsPage({
     return (
       <>
         <PageHeader title={dict.analytics.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -149,8 +149,8 @@ export default async function AnalyticsPage({
                 className={
                   "rounded-sm px-3 py-1.5 text-[0.8125rem] font-medium transition-colors " +
                   (period.days === days
-                    ? "bg-ink-900 text-bone-50 dark:bg-gold-400 dark:text-ink-950"
-                    : "text-ink-500 hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50")
+                    ? "bg-solid text-solid-fg"
+                    : "text-fg-muted hover:text-fg")
                 }
               >
                 {period.label}
@@ -162,14 +162,14 @@ export default async function AnalyticsPage({
 
       {/* --- The clinic's own numbers ------------------------------------ */}
       <section className="mt-7">
-        <h2 className="font-display text-[1.25rem] text-ink-900 dark:text-bone-50">
+        <h2 className="font-display text-[1.25rem] text-fg">
           {dict.analytics.ownDataTitle}
         </h2>
-        <p className="mt-1 text-[0.875rem] text-ink-500 dark:text-bone-300">
+        <p className="mt-1 text-[0.875rem] text-fg-muted">
           {dict.analytics.ownDataHint}
         </p>
 
-        <div className="mt-5 grid gap-6 lg:grid-cols-2">
+        <div className="mt-5 grid gap-5 lg:grid-cols-2">
           <Card>
             <CardHeader
               title={dict.analytics.appointmentRequests}
@@ -247,7 +247,7 @@ export default async function AnalyticsPage({
 
       {/* --- Outside integrations, honestly labelled --------------------- */}
       <section className="mt-10">
-        <h2 className="font-display text-[1.25rem] text-ink-900 dark:text-bone-50">
+        <h2 className="font-display text-[1.25rem] text-fg">
           {dict.analytics.integrationsTitle}
         </h2>
 
@@ -268,32 +268,32 @@ export default async function AnalyticsPage({
             <Card key={title} className="px-5 py-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-[0.9375rem] font-medium text-ink-900 dark:text-bone-50">
+                  <h3 className="text-[0.9375rem] font-medium text-fg">
                     {title}
                   </h3>
-                  <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-500 dark:text-bone-300">
+                  <p className="mt-1 text-[0.8125rem] leading-relaxed text-fg-muted">
                     {hint}
                   </p>
                 </div>
-                <IconInfo className="mt-0.5 h-4 w-4 shrink-0 text-ink-300 dark:text-ink-500" />
+                <IconInfo className="mt-0.5 h-4 w-4 shrink-0 text-fg-subtle" />
               </div>
 
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ink-900/[0.06] px-2.5 py-0.5 text-[0.75rem] font-medium text-ink-500 dark:bg-bone-100/[0.08] dark:text-ink-300">
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-fg/[0.06] px-2.5 py-0.5 text-[0.75rem] font-medium text-fg-muted">
                 {dict.analytics.notConnected}
               </p>
             </Card>
           ))}
 
           <Card className="flex flex-col justify-center px-5 py-4">
-            <IconAnalytics className="h-5 w-5 text-ink-300 dark:text-ink-500" />
-            <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-500 dark:text-bone-300">
+            <IconAnalytics className="h-5 w-5 text-fg-subtle" />
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-fg-muted">
               {dict.analytics.connectHint}
             </p>
             <a
               href="https://analytics.google.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-1.5 text-[0.8125rem] text-ink-700 underline dark:text-bone-200"
+              className="mt-2 inline-flex items-center gap-1.5 text-[0.8125rem] text-fg underline"
             >
               <IconExternal className="h-3.5 w-3.5" />
               Google Analytics

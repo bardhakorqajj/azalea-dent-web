@@ -73,7 +73,7 @@ export default async function EditGalleryImagePage({
         }}
       />
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-5 grid gap-5 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <GalleryImageForm
             action={updateGalleryImageAction}
@@ -110,7 +110,7 @@ export default async function EditGalleryImagePage({
             <img
               src={`/api/media/${image.media_id}`}
               alt={text(image.alt, locale)}
-              className="w-full bg-bone-200 object-contain dark:bg-ink-800"
+              className="w-full bg-surface-muted object-contain"
             />
             <CardBody>
               <dl className="space-y-4">

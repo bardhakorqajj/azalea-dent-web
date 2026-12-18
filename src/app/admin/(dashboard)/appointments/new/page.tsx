@@ -33,8 +33,9 @@ export default async function NewAppointmentPage() {
 
       <PageHeader title={dict.appointments.createTitle} />
 
-      <div className="mt-6 max-w-3xl">
+      <div className="mt-5">
         <AppointmentForm
+          columns
           action={createAppointmentAction}
           csrfToken={csrfToken ?? ""}
           cancelHref="/appointments"

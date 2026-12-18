@@ -25,7 +25,7 @@ export default async function NewPromotionPage() {
       />
       <PageHeader title={dict.promotions.createTitle} />
 
-      <div className="mt-6 max-w-4xl">
+      <div className="mt-5">
         <PromotionForm
           action={createPromotionAction}
           csrfToken={csrfToken ?? ""}

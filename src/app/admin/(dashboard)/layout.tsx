@@ -119,7 +119,7 @@ export default async function DashboardLayout({
 
         <main
           id="admin-main"
-          className="mx-auto w-full max-w-[90rem] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+          className="mx-auto w-full max-w-[90rem] min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6"
         >
           {status.state !== "ready" && (
             <Callout tone="warning" title={dict.errors.databaseMissing} className="mb-6">

@@ -50,7 +50,7 @@ export function ConfirmationMessageEditor({
           <button
             type="button"
             onClick={() => setText(initialText)}
-            className="text-[0.8125rem] text-ink-500 underline hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50"
+            className="rounded-md px-1.5 py-0.5 text-[0.8125rem] font-medium text-fg-muted hover:bg-fg/5 hover:text-fg"
           >
             {labels.reset}
           </button>
@@ -68,7 +68,7 @@ export function ConfirmationMessageEditor({
         maxLength={2000}
         className="admin-control resize-y leading-relaxed"
       />
-      <p className="mt-1.5 text-[0.8125rem] text-ink-500 dark:text-bone-300">{labels.hint}</p>
+      <p className="mt-1.5 text-[0.8125rem] text-fg-muted">{labels.hint}</p>
 
       {whatsappHref && (
         <a

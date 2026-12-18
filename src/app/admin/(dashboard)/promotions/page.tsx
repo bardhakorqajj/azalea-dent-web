@@ -37,7 +37,7 @@ export default async function PromotionsPage() {
     return (
       <>
         <PageHeader title={dict.promotions.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -86,7 +86,7 @@ export default async function PromotionsPage() {
         }}
       />
 
-      <Card className="mt-6">
+      <Card className="mt-5">
         {rows.length === 0 ? (
           <EmptyState
             title={dict.promotions.empty}
@@ -154,7 +154,7 @@ export default async function PromotionsPage() {
                       {text(row.discount_text, locale) || <Dash />}
                     </td>
                     <td className="hidden sm:table-cell">
-                      <span className="tnum text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                      <span className="tnum text-[0.8125rem] text-fg-muted">
                         {row.starts_on ? formatDateShort(row.starts_on, locale) : "…"}
                         {" – "}
                         {row.ends_on ? formatDateShort(row.ends_on, locale) : "…"}
