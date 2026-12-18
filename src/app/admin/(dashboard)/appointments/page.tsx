@@ -199,20 +199,20 @@ export default async function AppointmentsPage({
               clear: dict.common.clearFilters,
             },
           }}
-          tabs={{
-            name: "status",
-            label: dict.common.status,
-            value: !filters.status || filters.status === "all" ? "" : filters.status,
-            options: [
-              { value: "", label: dict.common.all },
-              { value: "pending", label: dict.appointments.statusPending },
-              { value: "confirmed", label: dict.appointments.statusConfirmed },
-              { value: "completed", label: dict.appointments.statusCompleted },
-              { value: "cancelled", label: dict.appointments.statusCancelled },
-              { value: "no_show", label: dict.appointments.statusNoShow },
-            ],
-          }}
           selects={[
+            {
+              name: "status",
+              label: dict.common.status,
+              value: !filters.status || filters.status === "all" ? "" : filters.status,
+              options: [
+                { value: "", label: dict.common.all },
+                { value: "pending", label: dict.appointments.statusPending },
+                { value: "confirmed", label: dict.appointments.statusConfirmed },
+                { value: "completed", label: dict.appointments.statusCompleted },
+                { value: "cancelled", label: dict.appointments.statusCancelled },
+                { value: "no_show", label: dict.appointments.statusNoShow },
+              ],
+            },
             {
               name: "service",
               label: dict.appointments.service,
