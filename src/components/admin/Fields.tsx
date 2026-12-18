@@ -41,7 +41,7 @@ export function Field({
 
   return (
     <div className={cn("min-w-0", className)}>
-      <label htmlFor={name} className="admin-label mb-1.5 flex items-center gap-2">
+      <label htmlFor={name} className="admin-label mb-1 flex items-center gap-2">
         <span>
           {label}
           {required && (
@@ -51,7 +51,7 @@ export function Field({
           )}
         </span>
         {badge && (
-          <span className="rounded-sm bg-ink-900/[0.07] px-1.5 py-0.5 text-[0.6875rem] font-medium tracking-wide text-ink-500 uppercase dark:bg-bone-100/[0.09] dark:text-ink-300">
+          <span className="rounded-sm bg-fg/[0.07] px-1.5 py-0.5 text-[0.6875rem] font-medium tracking-wide text-fg-muted uppercase">
             {badge}
           </span>
         )}
@@ -60,14 +60,14 @@ export function Field({
       {children}
 
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-500 dark:text-bone-300">
+        <p id={hintId} className="mt-1 text-[0.75rem] leading-relaxed text-fg-muted">
           {hint}
         </p>
       )}
       {error && (
         <p
           id={errorId}
-          className="mt-1.5 text-[0.8125rem] font-medium text-danger"
+          className="mt-1 text-[0.8125rem] font-medium text-danger"
         >
           {error}
         </p>
@@ -272,19 +272,19 @@ export function CheckboxField({
         value={value}
         defaultChecked={defaultChecked}
         aria-describedby={hint ? `${name}-hint` : undefined}
-        className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0 accent-ink-900 dark:accent-gold-400"
+        className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0 accent-solid dark:accent-accent"
       />
       <div className="min-w-0">
         <label
           htmlFor={name}
-          className="block text-[0.9375rem] leading-snug text-ink-800 dark:text-bone-100"
+          className="block text-[0.875rem] leading-snug font-medium text-fg"
         >
           {label}
         </label>
         {hint && (
           <p
             id={`${name}-hint`}
-            className="mt-1 text-[0.8125rem] leading-relaxed text-ink-500 dark:text-bone-300"
+            className="mt-0.5 text-[0.8125rem] leading-relaxed text-fg-muted"
           >
             {hint}
           </p>
@@ -328,8 +328,8 @@ export function LocalisedField({
   maxLength?: number;
 }) {
   return (
-    <fieldset className={cn("min-w-0", className)}>
-      <legend className="admin-label mb-1.5">
+    <fieldset className={cn("@container min-w-0", className)}>
+      <legend className="admin-label mb-1">
         {label}
         {required && (
           <span aria-hidden="true" className="ml-0.5 text-danger">
@@ -339,12 +339,15 @@ export function LocalisedField({
       </legend>
 
       {hint && (
-        <p className="mb-2.5 text-[0.8125rem] leading-relaxed text-ink-500 dark:text-bone-300">
+        <p className="mb-2 text-[0.75rem] leading-relaxed text-fg-muted">
           {hint}
         </p>
       )}
 
-      <div className={cn("grid gap-3", multiline ? "lg:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-3")}>
+      {/* Sized by the space the field has rather than by the window, so the
+          same field sits three abreast in a wide card and stacks in a side
+          column. */}
+      <div className={cn("grid gap-x-3 gap-y-2.5", multiline ? "@xl:grid-cols-3" : "@lg:grid-cols-3")}>
         {locales.map((locale) => {
           const fieldName = `${name}.${locale}`;
           const error = errors?.[fieldName];
@@ -361,7 +364,7 @@ export function LocalisedField({
             <div key={locale} className="min-w-0">
               <label
                 htmlFor={fieldName}
-                className="mb-1 block text-[0.6875rem] font-semibold tracking-[0.09em] text-ink-500 uppercase dark:text-ink-300"
+                className="mb-1 block text-[0.6875rem] font-semibold tracking-[0.09em] text-fg-subtle uppercase"
               >
                 {localeLabels[locale]}
               </label>
@@ -375,7 +378,7 @@ export function LocalisedField({
               {error && (
                 <p
                   id={`${fieldName}-error`}
-                  className="mt-1.5 text-[0.8125rem] font-medium text-danger"
+                  className="mt-1 text-[0.8125rem] font-medium text-danger"
                 >
                   {error}
                 </p>
@@ -404,11 +407,11 @@ export function FormSection({
     <section className={cn("space-y-4", className)}>
       {title && (
         <div>
-          <h2 className="font-display text-[1.125rem] text-ink-900 dark:text-bone-50">
+          <h2 className="font-display text-[1.0625rem] text-fg">
             {title}
           </h2>
           {hint && (
-            <p className="mt-1 text-[0.875rem] leading-relaxed text-ink-500 dark:text-bone-300">
+            <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-fg-muted">
               {hint}
             </p>
           )}

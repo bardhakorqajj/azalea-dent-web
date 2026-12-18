@@ -168,7 +168,7 @@ export function PushSwitch({
               ? "text-[#175637] dark:text-[#9fdcbe]"
               : state === "failed" || state === "denied" || state === "unavailable"
                 ? "text-danger"
-                : "text-ink-600 dark:text-bone-300")
+                : "text-fg-muted")
           }
           role="status"
         >
@@ -195,7 +195,7 @@ export function PushSwitch({
       </div>
 
       {testResult && (
-        <p className="text-[0.875rem] text-ink-600 dark:text-bone-300" role="status">
+        <p className="text-[0.875rem] text-fg-muted" role="status">
           {testResult === "sent" ? labels.pushTestSent : labels.pushTestFailed}
         </p>
       )}

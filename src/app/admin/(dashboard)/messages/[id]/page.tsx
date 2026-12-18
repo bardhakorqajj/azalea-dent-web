@@ -88,19 +88,19 @@ export default async function MessagePage({
         messages={{ saved: dict.messages.savedNotice, error: dict.errors.body }}
       />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card>
             <CardHeader title={dict.messages.message} />
             <CardBody>
-              <p className="whitespace-pre-line leading-relaxed text-ink-800 dark:text-bone-100">
+              <p className="whitespace-pre-line leading-relaxed text-fg">
                 {message.body}
               </p>
             </CardBody>
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           <Card>
             <CardHeader title={dict.common.name} />
             <CardBody>
@@ -127,7 +127,7 @@ export default async function MessagePage({
                 <FieldValue label={dict.messages.source}>
                   {messageSourceLabel(message.source, dict)}
                   {message.locale && (
-                    <span className="ml-2 text-[0.75rem] text-ink-400 uppercase dark:text-ink-300">
+                    <span className="ml-2 text-[0.75rem] text-fg-subtle uppercase">
                       {message.locale}
                     </span>
                   )}

@@ -38,7 +38,7 @@ export default async function ReviewsPage() {
     return (
       <>
         <PageHeader title={dict.reviews.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -86,7 +86,7 @@ export default async function ReviewsPage() {
         {dict.reviews.honestyNotice}
       </Callout>
 
-      <Card className="mt-6">
+      <Card className="mt-5">
         {rows.length === 0 ? (
           <EmptyState
             title={dict.reviews.empty}
@@ -148,13 +148,13 @@ export default async function ReviewsPage() {
                       {row.author_name}
                     </Link>
                     {row.reviewed_on && (
-                      <span className="tnum mt-0.5 block text-[0.75rem] text-ink-400 dark:text-ink-300">
+                      <span className="tnum mt-0.5 block text-[0.75rem] text-fg-subtle">
                         {formatDateShort(row.reviewed_on, locale)}
                       </span>
                     )}
                   </td>
                   <td className="hidden max-w-sm md:table-cell">
-                    <span className="text-[0.875rem] text-ink-600 dark:text-bone-200">
+                    <span className="text-[0.875rem] text-fg-muted">
                       {excerpt(text(row.body, locale), 90)}
                     </span>
                   </td>
@@ -162,7 +162,7 @@ export default async function ReviewsPage() {
                     {row.rating !== null ? (
                       <span
                         title={`${row.rating}/5`}
-                        className="text-gold-500 dark:text-gold-400"
+                        className="text-accent"
                       >
                         {ratingStars(row.rating)}
                       </span>

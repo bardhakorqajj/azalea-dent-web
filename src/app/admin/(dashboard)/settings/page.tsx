@@ -78,7 +78,7 @@ export default async function SettingsPage({
     return (
       <>
         <PageHeader title={dict.settings.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -136,17 +136,17 @@ export default async function SettingsPage({
         }}
       />
 
-      <nav className="admin-divide mt-6 flex flex-wrap gap-1 border-b pb-px">
+      <nav className="admin-divide mt-4 flex gap-1 overflow-x-auto border-b [scrollbar-width:none]">
         {TABS.map((candidate) => (
           <Link
             key={candidate}
             href={`/settings?tab=${candidate}`}
             aria-current={tab === candidate ? "page" : undefined}
             className={
-              "rounded-t-sm px-4 py-2 text-[0.875rem] font-medium transition-colors " +
+              "-mb-px shrink-0 border-b-2 px-3 pt-1.5 pb-2 text-[0.875rem] font-medium whitespace-nowrap transition-colors " +
               (tab === candidate
-                ? "border-b-2 border-ink-900 text-ink-900 dark:border-gold-400 dark:text-bone-50"
-                : "text-ink-500 hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50")
+                ? "border-accent text-fg"
+                : "border-transparent text-fg-muted hover:text-fg")
             }
           >
             {tabLabels[candidate]}
@@ -155,16 +155,17 @@ export default async function SettingsPage({
       </nav>
 
       {/* The confirmation tab sets three languages side by side, so it gets the
-          full width; every other tab is a single column of short fields. */}
-      <div className={tab === "confirmation" ? "mt-6 max-w-6xl" : "mt-6 max-w-3xl"}>
+          full width; every other tab is a few short fields, kept to a width
+          where a row of two or three still reads as one line. */}
+      <div className={tab === "confirmation" ? "mt-5" : "mt-5 max-w-5xl"}>
         {tab === "clinic" && (
           <Card>
             <CardHeader title={dict.settings.tabClinic} />
             <CardBody>
-              <form action={saveClinicSettingsAction} className="space-y-5">
+              <form action={saveClinicSettingsAction} className="space-y-4">
                 <input type="hidden" name="csrf" value={csrf} />
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
                     name="clinicName"
                     label={dict.settings.clinicName}
@@ -177,22 +178,24 @@ export default async function SettingsPage({
                   />
                 </div>
 
-                <TextField
-                  name="email"
-                  label={dict.common.email}
-                  type="email"
-                  defaultValue={settings.email}
-                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <TextField
+                    name="email"
+                    label={dict.common.email}
+                    type="email"
+                    defaultValue={settings.email}
+                  />
 
-                <TextareaField
-                  name="phones"
-                  label={dict.settings.phones}
-                  hint={dict.settings.phonesHint}
-                  rows={3}
-                  defaultValue={settings.phones.join("\n")}
-                />
+                  <TextareaField
+                    name="phones"
+                    label={dict.settings.phones}
+                    hint={dict.settings.phonesHint}
+                    rows={2}
+                    defaultValue={settings.phones.join("\n")}
+                  />
+                </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
                     name="whatsapp"
                     label={dict.settings.whatsapp}
@@ -205,7 +208,7 @@ export default async function SettingsPage({
                   />
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-3">
                   <TextField
                     name="addressStreet"
                     label={dict.settings.addressStreet}
@@ -225,7 +228,7 @@ export default async function SettingsPage({
 
                 {/* Kept on this form so the social and maps links save with
                     the rest of the clinic's details rather than separately. */}
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
                     name="instagram"
                     label="Instagram"
@@ -267,28 +270,43 @@ export default async function SettingsPage({
               <form action={saveHoursAction} className="space-y-4">
                 <input type="hidden" name="csrf" value={csrf} />
 
-                {WEEKDAYS.map((day) => (
+                {/* A small table: one row a day, the two times beside it. */}
+                <div className="admin-divide overflow-hidden rounded-xl border">
                   <div
-                    key={day}
-                    className="grid items-end gap-3 sm:grid-cols-[10rem_1fr_1fr]"
+                    aria-hidden="true"
+                    className="admin-divide grid grid-cols-[minmax(0,1fr)_8.5rem_8.5rem] gap-3 border-b bg-surface-muted px-4 py-2 text-[0.6875rem] font-semibold tracking-[0.08em] text-fg-subtle uppercase"
                   >
-                    <span className="text-[0.9375rem] text-ink-800 dark:text-bone-100">
-                      {dayLabels[day]}
-                    </span>
-                    <TextField
-                      name={`hours.${day}.opens`}
-                      label={dict.settings.opens}
-                      type="time"
-                      defaultValue={hours[day].opens}
-                    />
-                    <TextField
-                      name={`hours.${day}.closes`}
-                      label={dict.settings.closes}
-                      type="time"
-                      defaultValue={hours[day].closes}
-                    />
+                    <span />
+                    <span>{dict.settings.opens}</span>
+                    <span>{dict.settings.closes}</span>
                   </div>
-                ))}
+                  <div className="admin-divide divide-y">
+                    {WEEKDAYS.map((day) => (
+                      <div
+                        key={day}
+                        className="grid grid-cols-[minmax(0,1fr)_8.5rem_8.5rem] items-center gap-3 px-4 py-2"
+                      >
+                        <span className="text-[0.875rem] font-medium text-fg">
+                          {dayLabels[day]}
+                        </span>
+                        <input
+                          name={`hours.${day}.opens`}
+                          type="time"
+                          aria-label={`${dayLabels[day]} — ${dict.settings.opens}`}
+                          defaultValue={hours[day].opens}
+                          className="admin-control min-h-9 py-1.5"
+                        />
+                        <input
+                          name={`hours.${day}.closes`}
+                          type="time"
+                          aria-label={`${dayLabels[day]} — ${dict.settings.closes}`}
+                          defaultValue={hours[day].closes}
+                          className="admin-control min-h-9 py-1.5"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
                 <SubmitButton pendingLabel={dict.common.saving}>
                   {dict.common.saveChanges}
@@ -313,7 +331,7 @@ export default async function SettingsPage({
                   {settings.tiktok || dict.common.none}
                 </FieldValue>
               </dl>
-              <p className="mt-5 text-[0.875rem] text-ink-500 dark:text-bone-300">
+              <p className="mt-5 text-[0.875rem] text-fg-muted">
                 <Link href="/settings?tab=clinic" className="underline">
                   {dict.settings.tabClinic}
                 </Link>
@@ -323,7 +341,7 @@ export default async function SettingsPage({
         )}
 
         {tab === "website" && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <Card>
               <CardHeader title={dict.settings.websiteTitle} />
               <CardBody>
@@ -343,7 +361,7 @@ export default async function SettingsPage({
                   </FieldValue>
                   <FieldValue label={dict.settings.databaseStatus}>
                     <Badge tone="positive">{dict.settings.databaseConnected}</Badge>
-                    <span className="ml-2 text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                    <span className="ml-2 text-[0.8125rem] text-fg-muted">
                       {interpolate(dict.settings.migrationsApplied, {
                         count: status.migrations,
                       })}
@@ -372,13 +390,13 @@ export default async function SettingsPage({
         )}
 
         {tab === "notifications" && (
-          <Card className="mt-6">
+          <Card className="mt-5">
             <CardHeader
               title={dict.settings.notificationsTitle}
               hint={dict.settings.notificationsHint}
             />
             <CardBody>
-              <form action={saveNotificationsAction} className="space-y-5">
+              <form action={saveNotificationsAction} className="space-y-4">
                 <input type="hidden" name="csrf" value={csrf} />
 
                 <CheckboxField
@@ -412,14 +430,14 @@ export default async function SettingsPage({
         )}
 
         {tab === "account" && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <Card>
               <CardHeader
                 title={dict.settings.accountTitle}
                 hint={dict.settings.accountHint}
               />
               <CardBody>
-                <form action={saveAccountAction} className="space-y-5">
+                <form action={saveAccountAction} className="space-y-4">
                   <input type="hidden" name="csrf" value={csrf} />
                   <TextField
                     name="accountEmail"
@@ -464,14 +482,14 @@ export default async function SettingsPage({
                     className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-[0.875rem] text-ink-800 dark:text-bone-100">
+                      <p className="text-[0.875rem] text-fg">
                         {entry.id === session.id ? (
                           <Badge tone="info">{dict.settings.thisSession}</Badge>
                         ) : (
                           <span className="truncate">{entry.ip ?? "—"}</span>
                         )}
                       </p>
-                      <p className="mt-0.5 truncate text-[0.75rem] text-ink-400 dark:text-ink-300">
+                      <p className="mt-0.5 truncate text-[0.75rem] text-fg-subtle">
                         {dict.settings.lastSeen}: {formatDateTime(entry.lastSeenAt, locale)}
                         {entry.userAgent && ` · ${entry.userAgent.slice(0, 60)}`}
                       </p>

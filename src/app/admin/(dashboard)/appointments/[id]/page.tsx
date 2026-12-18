@@ -186,7 +186,7 @@ export default async function AppointmentPage({
           name="notify"
           form={CONFIRM_FORM_ID}
           defaultChecked
-          className="mt-0.5 h-4 w-4 shrink-0 accent-ink-900 dark:accent-gold-400"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-solid dark:accent-accent"
         />
         {t.confirmation.notifyOnConfirm.replace(
           "{channels}",
@@ -253,7 +253,7 @@ export default async function AppointmentPage({
 
       {/* --- 1. Who and when ------------------------------------------- */}
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-stretch lg:justify-between">
+        <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-stretch lg:justify-between">
           <div className="flex min-w-0 gap-4">
             <span
               aria-hidden="true"

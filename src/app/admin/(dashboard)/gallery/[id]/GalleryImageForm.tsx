@@ -59,7 +59,7 @@ export function GalleryImageForm({
   const blockedByConsent = kind === "work" && published && !consent;
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form action={formAction} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       <input type="hidden" name="id" value={image.id} />
 
@@ -67,7 +67,7 @@ export function GalleryImageForm({
 
       <Card>
         <CardHeader title={t.altText} />
-        <CardBody className="space-y-5">
+        <CardBody className="space-y-4">
           <LocalisedField
             name="alt"
             label={t.altText}
@@ -87,7 +87,7 @@ export function GalleryImageForm({
             localeLabels={localeLabels}
           />
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             {/* Controlled, so the consent warning below reacts as the kind is
                 changed. React renders the selected option on the server too,
                 so this still submits the right value before hydration. */}
@@ -129,9 +129,9 @@ export function GalleryImageForm({
               defaultChecked={image.consent_on_file}
               onChange={(event) => setConsent(event.target.checked)}
               aria-invalid={errors.consentOnFile ? "true" : undefined}
-              className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0 accent-ink-900 dark:accent-gold-400"
+              className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0 accent-solid dark:accent-accent"
             />
-            <span className="text-[0.9375rem] leading-snug text-ink-800 dark:text-bone-100">
+            <span className="text-[0.9375rem] leading-snug text-fg">
               {t.consentOnFile}
             </span>
           </label>
@@ -151,9 +151,9 @@ export function GalleryImageForm({
               type="checkbox"
               defaultChecked={image.is_published}
               onChange={(event) => setPublished(event.target.checked)}
-              className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0 accent-ink-900 dark:accent-gold-400"
+              className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0 accent-solid dark:accent-accent"
             />
-            <span className="text-[0.9375rem] leading-snug text-ink-800 dark:text-bone-100">
+            <span className="text-[0.9375rem] leading-snug text-fg">
               {common.published}
             </span>
           </label>

@@ -10,8 +10,6 @@ import {
   Badge,
   Breadcrumbs,
   Card,
-  CardBody,
-  CardHeader,
   PageHeader,
   buttonClass,
 } from "@/components/admin/Ui";
@@ -88,62 +86,56 @@ export default async function EditSocialPostPage({
         messages={{ saved: dict.social.savedNotice, error: dict.errors.body }}
       />
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <div className="xl:col-span-2">
-          <SocialPostForm
-            action={updateSocialPostAction}
-            csrfToken={csrf}
-            post={post}
-            cancelHref="/social"
-            labels={{ social: dict.social, common: dict.common, gallery: dict.gallery }}
-            deleteSlot={
-              <ConfirmSubmit
-                formAction={deleteSocialPostAction}
-                label={dict.common.delete}
-                title={dict.social.deleteConfirm}
-                confirmLabel={dict.common.delete}
-                cancelLabel={dict.common.cancel}
-                icon={<IconTrash className="h-4 w-4" />}
-              />
-            }
-          />
-        </div>
-
-        {nextSteps.length > 0 && (
-          <div>
-            <Card>
-              <CardHeader
-                title={dict.common.status}
-                hint={
-                  post.status === "approved" || post.status === "scheduled"
-                    ? dict.social.markPublishedHint
-                    : undefined
-                }
-              />
-              <CardBody className="space-y-2.5">
-                {nextSteps.map((step) => (
-                  <form key={step.status} action={setSocialStatusAction}>
-                    <input type="hidden" name="csrf" value={csrf} />
-                    <input type="hidden" name="id" value={post.id} />
-                    <input type="hidden" name="status" value={step.status} />
-                    <input type="hidden" name="label" value={label} />
-                    <button
-                      type="submit"
-                      className={buttonClass(
-                        step.primary ? "primary" : "secondary",
-                        "sm",
-                        "w-full",
-                      )}
-                    >
-                      {step.primary && <IconCheck className="h-4 w-4" />}
-                      {step.label}
-                    </button>
-                  </form>
-                ))}
-              </CardBody>
-            </Card>
+      {/* The next step in the post's life, as one row of buttons above the
+          form rather than a third column beside it. */}
+      {nextSteps.length > 0 && (
+        <Card className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3 sm:px-5">
+          <div className="min-w-0 flex-1 basis-56">
+            <p className="text-[0.875rem] font-semibold text-fg">{dict.common.status}</p>
+            {(post.status === "approved" || post.status === "scheduled") && (
+              <p className="mt-0.5 text-[0.8125rem] text-fg-muted">
+                {dict.social.markPublishedHint}
+              </p>
+            )}
           </div>
-        )}
+          <div className="flex flex-wrap gap-2">
+            {nextSteps.map((step) => (
+              <form key={step.status} action={setSocialStatusAction}>
+                <input type="hidden" name="csrf" value={csrf} />
+                <input type="hidden" name="id" value={post.id} />
+                <input type="hidden" name="status" value={step.status} />
+                <input type="hidden" name="label" value={label} />
+                <button
+                  type="submit"
+                  className={buttonClass(step.primary ? "primary" : "secondary", "sm")}
+                >
+                  {step.primary && <IconCheck className="h-4 w-4" />}
+                  {step.label}
+                </button>
+              </form>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      <div className="mt-5">
+        <SocialPostForm
+          action={updateSocialPostAction}
+          csrfToken={csrf}
+          post={post}
+          cancelHref="/social"
+          labels={{ social: dict.social, common: dict.common, gallery: dict.gallery }}
+          deleteSlot={
+            <ConfirmSubmit
+              formAction={deleteSocialPostAction}
+              label={dict.common.delete}
+              title={dict.social.deleteConfirm}
+              confirmLabel={dict.common.delete}
+              cancelLabel={dict.common.cancel}
+              icon={<IconTrash className="h-4 w-4" />}
+            />
+          }
+        />
       </div>
     </>
   );

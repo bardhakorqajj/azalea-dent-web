@@ -4,6 +4,8 @@ import Link from "next/link";
 import { galleryKindLabel } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
 import { LocalisedField, SelectField, TextField } from "@/components/admin/Fields";
+import { AutoSubmitForm } from "@/components/admin/AutoSubmitForm";
+import { DialogButton } from "@/components/admin/DialogButton";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import {
   IconChevronLeft,
@@ -18,8 +20,6 @@ import {
   Badge,
   Callout,
   Card,
-  CardBody,
-  CardHeader,
   EmptyState,
   PageHeader,
   buttonClass,
@@ -65,7 +65,7 @@ export default async function GalleryPage({
     return (
       <>
         <PageHeader title={dict.gallery.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -112,6 +112,114 @@ export default async function GalleryPage({
             ? `${counts.published}/${counts.total} ${dict.common.published.toLowerCase()}`
             : dict.gallery.subtitle
         }
+        actions={
+          <>
+            {/* Categories and uploads open over the page, so the pictures
+                get the full width instead of sharing it with two forms. */}
+            <DialogButton
+              label={dict.gallery.categories}
+              title={dict.gallery.categories}
+              closeLabel={dict.common.close}
+            >
+              {categories.length > 0 && (
+                <ul className="admin-divide -mx-5 -mt-4 mb-4 divide-y border-b">
+                  {categories.map((category) => (
+                    <li
+                      key={category.id}
+                      className="flex items-center justify-between gap-2 px-5 py-2"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-[0.875rem]">
+                          {text(category.name, locale) || category.slug}
+                        </span>
+                        <span className="tnum block text-[0.75rem] text-fg-subtle">
+                          {category.image_count}
+                        </span>
+                      </span>
+                      <form action={deleteGalleryCategoryAction}>
+                        <input type="hidden" name="csrf" value={csrf} />
+                        <input type="hidden" name="id" value={category.id} />
+                        <ConfirmSubmit
+                          label={dict.common.delete}
+                          title={dict.common.delete}
+                          confirmLabel={dict.common.delete}
+                          cancelLabel={dict.common.cancel}
+                          tone="quiet"
+                        />
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <form action={createGalleryCategoryAction} className="space-y-3.5">
+                <input type="hidden" name="csrf" value={csrf} />
+                <LocalisedField
+                  name="name"
+                  label={dict.gallery.createCategory}
+                  localeLabels={localeNames}
+                />
+                <TextField name="slug" label={dict.common.slug} />
+                <SubmitButton pendingLabel={dict.common.saving} tone="secondary">
+                  <IconPlus className="h-4 w-4" />
+                  {dict.common.create}
+                </SubmitButton>
+              </form>
+            </DialogButton>
+
+            <DialogButton
+              label={dict.gallery.upload}
+              title={dict.gallery.upload}
+              closeLabel={dict.common.close}
+              icon={<IconUpload className="h-4 w-4" />}
+              tone="primary"
+            >
+              <form
+                action={uploadGalleryImagesAction}
+                encType="multipart/form-data"
+                className="space-y-3.5"
+              >
+                <input type="hidden" name="csrf" value={csrf} />
+
+                <div>
+                  <label htmlFor="gallery-files" className="admin-label mb-1">
+                    {dict.common.image}
+                  </label>
+                  <input
+                    id="gallery-files"
+                    name="files"
+                    type="file"
+                    multiple
+                    required
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className="admin-control py-1.5 text-[0.8125rem] file:mr-3 file:rounded-md file:border-0 file:bg-solid file:px-3 file:py-1.5 file:text-solid-fg"
+                  />
+                  <p className="mt-1 text-[0.75rem] leading-relaxed text-fg-muted">
+                    {dict.gallery.emptyHint.replace("{size}", sizeLimit)}
+                  </p>
+                </div>
+
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <SelectField
+                    name="kind"
+                    label={dict.gallery.kind}
+                    defaultValue="clinic"
+                    options={kindOptions}
+                  />
+                  <SelectField
+                    name="categoryId"
+                    label={dict.gallery.category}
+                    options={categoryOptions}
+                  />
+                </div>
+
+                <SubmitButton pendingLabel={dict.gallery.uploading} className="w-full">
+                  <IconUpload className="h-4 w-4" />
+                  {dict.gallery.upload}
+                </SubmitButton>
+              </form>
+            </DialogButton>
+          </>
+        }
       />
 
       <Toast
@@ -124,262 +232,153 @@ export default async function GalleryPage({
         }}
       />
 
-      <Callout tone="warning" className="mt-5">
+      <Callout tone="warning" className="mt-4">
         {dict.gallery.privacyNotice}
       </Callout>
 
       {counts.awaitingConsent > 0 && (
-        <Callout tone="info" className="mt-3">
+        <Callout tone="info" className="mt-2.5">
           {dict.gallery.consentHint}
         </Callout>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-4">
-        <div className="space-y-6 xl:col-span-3">
+      <div className="mt-4 space-y-4">
           {/* --- Filters ------------------------------------------------- */}
           <Card>
-            <form action="/gallery" method="get" className="flex flex-wrap items-end gap-3 px-5 py-4">
-              <div className="min-w-0 basis-48">
-                <label htmlFor="filter-category" className="admin-label mb-1.5">
-                  {dict.gallery.category}
-                </label>
-                <select
-                  id="filter-category"
-                  name="category"
-                  defaultValue={params.category ?? ""}
-                  className="admin-control admin-select"
-                >
-                  <option value="">{dict.common.all}</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {text(category.name, locale) || category.slug}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <AutoSubmitForm
+              action="/gallery"
+              method="get"
+              className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4"
+            >
+              <label htmlFor="filter-category" className="sr-only">
+                {dict.gallery.category}
+              </label>
+              <select
+                id="filter-category"
+                name="category"
+                defaultValue={params.category ?? ""}
+                className="admin-control admin-select min-h-9 w-auto max-w-[15rem] py-1.5 text-[0.875rem]"
+              >
+                <option value="">{`${dict.gallery.category}: ${dict.common.all}`}</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {text(category.name, locale) || category.slug}
+                  </option>
+                ))}
+              </select>
 
-              <div className="min-w-0 basis-48">
-                <label htmlFor="filter-kind" className="admin-label mb-1.5">
-                  {dict.gallery.kind}
-                </label>
-                <select
-                  id="filter-kind"
-                  name="kind"
-                  defaultValue={params.kind ?? ""}
-                  className="admin-control admin-select"
-                >
-                  <option value="">{dict.common.all}</option>
-                  {kindOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <label htmlFor="filter-kind" className="sr-only">
+                {dict.gallery.kind}
+              </label>
+              <select
+                id="filter-kind"
+                name="kind"
+                defaultValue={params.kind ?? ""}
+                className="admin-control admin-select min-h-9 w-auto max-w-[15rem] py-1.5 text-[0.875rem]"
+              >
+                <option value="">{`${dict.gallery.kind}: ${dict.common.all}`}</option>
+                {kindOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
 
-              <button type="submit" className={buttonClass("secondary", "md")}>
+              <button type="submit" className={buttonClass("secondary", "sm", "min-h-9")}>
                 {dict.common.filter}
               </button>
               {(params.category || params.kind) && (
-                <Link href="/gallery" className={buttonClass("quiet", "md")}>
+                <Link href="/gallery" className={buttonClass("quiet", "sm", "min-h-9")}>
                   {dict.common.clearFilters}
                 </Link>
               )}
-            </form>
+              <span className="tnum ml-auto text-[0.8125rem] text-fg-subtle">
+                {images.length}
+              </span>
+            </AutoSubmitForm>
           </Card>
 
           {/* --- The grid ----------------------------------------------- */}
-          {images.length === 0 ? (
-            <Card>
-              <EmptyState
-                title={dict.gallery.empty}
-                hint={dict.gallery.emptyHint.replace("{size}", sizeLimit)}
-                icon={<IconGallery />}
-              />
-            </Card>
-          ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {images.map((image, index) => (
-                <Card key={image.id} className="overflow-hidden" as="article">
-                  <Link href={`/gallery/${image.id}`} className="block">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a dashboard thumbnail from an id-addressed route */}
-                    <img
-                      src={`/api/media/${image.media_id}`}
-                      alt={text(image.alt, locale)}
-                      className="aspect-[4/3] w-full bg-bone-200 object-cover dark:bg-ink-800"
-                    />
-                  </Link>
+      {images.length === 0 ? (
+        <Card>
+          <EmptyState
+            title={dict.gallery.empty}
+            hint={dict.gallery.emptyHint.replace("{size}", sizeLimit)}
+            icon={<IconGallery />}
+          />
+        </Card>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+          {images.map((image, index) => (
+            <Card key={image.id} className="overflow-hidden" as="article">
+              <Link href={`/gallery/${image.id}`} className="block">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a dashboard thumbnail from an id-addressed route */}
+                <img
+                  src={`/api/media/${image.media_id}`}
+                  alt={text(image.alt, locale)}
+                  className="aspect-[4/3] w-full bg-surface-muted object-cover"
+                />
+              </Link>
 
-                  <div className="px-3 py-2.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge tone={image.is_published ? "positive" : "neutral"}>
-                        {image.is_published
-                          ? dict.common.published
-                          : dict.common.unpublished}
-                      </Badge>
-                      {image.kind === "work" && (
-                        <Badge tone={image.consent_on_file ? "info" : "danger"}>
-                          {galleryKindLabel(image.kind, dict)}
-                        </Badge>
-                      )}
-                      {image.is_featured && (
-                        <Badge tone="gold">{dict.common.featured}</Badge>
-                      )}
-                    </div>
-
-                    {!text(image.alt, locale) && (
-                      <p className="mt-1.5 text-[0.75rem] text-danger">
-                        {dict.gallery.altText}: {dict.errors.required.toLowerCase()}
-                      </p>
-                    )}
-
-                    <div className="mt-2 flex items-center justify-between gap-1">
-                      <div className="flex gap-1">
-                        <MoveButton
-                          id={image.id}
-                          csrf={csrf}
-                          direction="up"
-                          label={dict.common.moveUp}
-                          disabled={index === 0}
-                        />
-                        <MoveButton
-                          id={image.id}
-                          csrf={csrf}
-                          direction="down"
-                          label={dict.common.moveDown}
-                          disabled={index === images.length - 1}
-                        />
-                      </div>
-
-                      <form action={toggleGalleryPublishedAction}>
-                        <input type="hidden" name="csrf" value={csrf} />
-                        <input type="hidden" name="id" value={image.id} />
-                        <button
-                          type="submit"
-                          className={buttonClass("quiet", "sm", "min-h-7 px-2 text-[0.75rem]")}
-                        >
-                          {image.is_published
-                            ? dict.reviews.unpublish
-                            : dict.reviews.publish}
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* --- Upload and categories ----------------------------------- */}
-        <div className="space-y-6">
-          <Card>
-            <CardHeader title={dict.gallery.upload} />
-            <CardBody>
-              <form
-                action={uploadGalleryImagesAction}
-                encType="multipart/form-data"
-                className="space-y-4"
-              >
-                <input type="hidden" name="csrf" value={csrf} />
-
-                <div>
-                  <label htmlFor="gallery-files" className="admin-label mb-1.5">
-                    {dict.common.image}
-                  </label>
-                  <input
-                    id="gallery-files"
-                    name="files"
-                    type="file"
-                    multiple
-                    required
-                    accept="image/jpeg,image/png,image/webp,image/avif"
-                    className="admin-control py-2 text-[0.8125rem] file:mr-3 file:rounded-sm file:border-0 file:bg-ink-900 file:px-3 file:py-1.5 file:text-bone-50 dark:file:bg-gold-400 dark:file:text-ink-950"
-                  />
-                  <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-500 dark:text-bone-300">
-                    {dict.gallery.emptyHint.replace("{size}", sizeLimit)}
-                  </p>
+              <div className="px-3 py-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge tone={image.is_published ? "positive" : "neutral"}>
+                    {image.is_published
+                      ? dict.common.published
+                      : dict.common.unpublished}
+                  </Badge>
+                  {image.kind === "work" && (
+                    <Badge tone={image.consent_on_file ? "info" : "danger"}>
+                      {galleryKindLabel(image.kind, dict)}
+                    </Badge>
+                  )}
+                  {image.is_featured && (
+                    <Badge tone="gold">{dict.common.featured}</Badge>
+                  )}
                 </div>
 
-                <SelectField
-                  name="kind"
-                  label={dict.gallery.kind}
-                  defaultValue="clinic"
-                  options={kindOptions}
-                />
+                {!text(image.alt, locale) && (
+                  <p className="mt-1.5 text-[0.75rem] text-danger">
+                    {dict.gallery.altText}: {dict.errors.required.toLowerCase()}
+                  </p>
+                )}
 
-                <SelectField
-                  name="categoryId"
-                  label={dict.gallery.category}
-                  options={categoryOptions}
-                />
+                <div className="mt-2 flex items-center justify-between gap-1">
+                  <div className="flex gap-1">
+                    <MoveButton
+                      id={image.id}
+                      csrf={csrf}
+                      direction="up"
+                      label={dict.common.moveUp}
+                      disabled={index === 0}
+                    />
+                    <MoveButton
+                      id={image.id}
+                      csrf={csrf}
+                      direction="down"
+                      label={dict.common.moveDown}
+                      disabled={index === images.length - 1}
+                    />
+                  </div>
 
-                <SubmitButton
-                  pendingLabel={dict.gallery.uploading}
-                  tone="primary"
-                  className="w-full"
-                >
-                  <IconUpload className="h-4 w-4" />
-                  {dict.gallery.upload}
-                </SubmitButton>
-              </form>
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader title={dict.gallery.categories} />
-            {categories.length > 0 && (
-              <ul className="admin-divide divide-y">
-                {categories.map((category) => (
-                  <li
-                    key={category.id}
-                    className="flex items-center justify-between gap-2 px-5 py-2.5"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-[0.875rem]">
-                        {text(category.name, locale) || category.slug}
-                      </span>
-                      <span className="tnum block text-[0.75rem] text-ink-400 dark:text-ink-300">
-                        {category.image_count}
-                      </span>
-                    </span>
-                    <form action={deleteGalleryCategoryAction}>
-                      <input type="hidden" name="csrf" value={csrf} />
-                      <input type="hidden" name="id" value={category.id} />
-                      <ConfirmSubmit
-                        label={dict.common.delete}
-                        title={dict.common.delete}
-                        confirmLabel={dict.common.delete}
-                        cancelLabel={dict.common.cancel}
-                        tone="quiet"
-                      />
-                    </form>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <CardBody>
-              <form action={createGalleryCategoryAction} className="space-y-4">
-                <input type="hidden" name="csrf" value={csrf} />
-                <LocalisedField
-                  name="name"
-                  label={dict.gallery.createCategory}
-                  localeLabels={localeNames}
-                />
-                <TextField name="slug" label={dict.common.slug} />
-                <SubmitButton
-                  pendingLabel={dict.common.saving}
-                  tone="secondary"
-                  size="sm"
-                  className="w-full"
-                >
-                  <IconPlus className="h-4 w-4" />
-                  {dict.common.create}
-                </SubmitButton>
-              </form>
-            </CardBody>
-          </Card>
+                  <form action={toggleGalleryPublishedAction}>
+                    <input type="hidden" name="csrf" value={csrf} />
+                    <input type="hidden" name="id" value={image.id} />
+                    <button
+                      type="submit"
+                      className={buttonClass("quiet", "sm", "min-h-7 px-2 text-[0.75rem]")}
+                    >
+                      {image.is_published
+                        ? dict.reviews.unpublish
+                        : dict.reviews.publish}
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </Card>
+          ))}
         </div>
+      )}
       </div>
     </>
   );

@@ -26,7 +26,7 @@ export default async function NewServicePage() {
 
       <PageHeader title={dict.services.createTitle} />
 
-      <div className="mt-6 max-w-4xl">
+      <div className="mt-5">
         <ServiceForm
           action={createServiceAction}
           csrfToken={csrfToken ?? ""}

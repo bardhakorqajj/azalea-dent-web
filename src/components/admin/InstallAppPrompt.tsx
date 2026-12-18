@@ -92,8 +92,8 @@ export function InstallAppPrompt({ labels }: { labels: AdminDictionary["install"
         className="h-11 w-11 shrink-0 rounded-[10px]"
       />
       <div className="min-w-0 flex-1">
-        <p className="text-[0.9375rem] font-medium text-ink-900 dark:text-bone-50">{labels.title}</p>
-        <p className="mt-0.5 text-[0.875rem] leading-relaxed text-ink-600 dark:text-bone-300">
+        <p className="text-[0.9375rem] font-medium text-fg">{labels.title}</p>
+        <p className="mt-0.5 text-[0.875rem] leading-relaxed text-fg-muted">
           {mode === "ios" ? labels.iosSteps : labels.body}
         </p>
         {mode === "button" && (
@@ -106,7 +106,7 @@ export function InstallAppPrompt({ labels }: { labels: AdminDictionary["install"
         type="button"
         onClick={dismiss}
         aria-label={labels.dismiss}
-        className="-mt-1 -mr-2 rounded-sm p-1.5 text-ink-400 hover:text-ink-900 dark:text-ink-300 dark:hover:text-bone-50"
+        className="-mt-1 -mr-2 rounded-sm p-1.5 text-fg-subtle hover:text-fg"
       >
         <IconClose className="h-4 w-4" />
       </button>

@@ -57,7 +57,7 @@ export default async function EditReviewPage({
           : dict.reviews.manualNotice}
       </Callout>
 
-      <div className="mt-6 max-w-3xl">
+      <div className="mt-5">
         <ReviewForm
           action={updateReviewAction}
           csrfToken={csrfToken ?? ""}

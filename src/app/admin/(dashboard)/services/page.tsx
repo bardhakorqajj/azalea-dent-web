@@ -58,7 +58,7 @@ export default async function ServicesPage({
     return (
       <>
         <PageHeader title={dict.services.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -118,7 +118,7 @@ export default async function ServicesPage({
         </Callout>
       )}
 
-      <Card className="mt-6">
+      <Card className="mt-5">
         <FilterBar
           action="/services"
           search={params.q}
@@ -213,19 +213,19 @@ export default async function ServicesPage({
                             <Badge tone="gold">{dict.common.featured}</Badge>
                           )}
                           {missing.length > 0 && (
-                            <span className="text-[0.75rem] text-ink-400 dark:text-ink-300">
+                            <span className="text-[0.75rem] text-fg-subtle">
                               {dict.common.translationMissing}: {missing.join(", ")}
                             </span>
                           )}
                         </span>
                       </td>
                       <td className="hidden lg:table-cell">
-                        <code className="text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                        <code className="text-[0.8125rem] text-fg-muted">
                           {row.slug}
                         </code>
                       </td>
                       <td className="hidden md:table-cell">
-                        <span className="text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                        <span className="text-[0.8125rem] text-fg-muted">
                           {formatDateTime(row.updated_at, locale)}
                         </span>
                       </td>

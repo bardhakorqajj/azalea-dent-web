@@ -55,26 +55,26 @@ export function ConfirmationSettings({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Card>
         <CardHeader title={t.confirmationTitle} hint={t.confirmationHint} />
-        <CardBody className="space-y-6">
-          <div className="rounded-sm border border-ink-900/10 bg-bone-100/60 px-4 py-3 text-[0.875rem] leading-relaxed dark:border-bone-50/10 dark:bg-ink-900/40">
-            <p className="font-medium text-ink-800 dark:text-bone-100">{t.placeholdersTitle}</p>
+        <CardBody className="space-y-5">
+          <div className="rounded-lg border border-line bg-surface-muted px-4 py-3 text-[0.875rem] leading-relaxed">
+            <p className="font-medium text-fg">{t.placeholdersTitle}</p>
             <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
               {PLACEHOLDERS.map((name) => (
                 <div key={name} className="contents">
                   <dt>
-                    <code className="font-mono text-[0.8125rem] text-ink-900 dark:text-bone-50">{`{${name}}`}</code>
+                    <code className="font-mono text-[0.8125rem] text-fg">{`{${name}}`}</code>
                   </dt>
-                  <dd className="text-ink-600 dark:text-bone-300">{placeholderHelp[name]}</dd>
+                  <dd className="text-fg-muted">{placeholderHelp[name]}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-ink-600 dark:text-bone-300">{t.placeholdersLineHint}</p>
+            <p className="mt-3 text-fg-muted">{t.placeholdersLineHint}</p>
           </div>
 
-          <form action={saveConfirmationTemplateAction} className="space-y-6">
+          <form action={saveConfirmationTemplateAction} className="space-y-5">
             <input type="hidden" name="csrf" value={csrf} />
 
             <LocalisedField
@@ -130,7 +130,7 @@ export function ConfirmationSettings({
                 </div>
                 <div
                   lang={locale}
-                  className="rounded-sm border border-ink-900/10 px-4 py-3 text-[0.875rem] leading-relaxed text-ink-800 dark:border-bone-50/10 dark:text-bone-100"
+                  className="rounded-lg border border-line px-4 py-3 text-[0.875rem] leading-relaxed text-fg"
                 >
                   <p className="font-medium">{example.subject}</p>
                   <p className="mt-2 whitespace-pre-line">{example.body}</p>

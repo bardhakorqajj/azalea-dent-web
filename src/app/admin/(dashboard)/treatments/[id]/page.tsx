@@ -53,7 +53,7 @@ export default async function EditTreatmentPage({
         messages={{ saved: dict.treatments.savedNotice, error: dict.errors.body }}
       />
 
-      <div className="mt-6 max-w-4xl">
+      <div className="mt-5">
         <TreatmentForm
           action={updateTreatmentAction}
           csrfToken={csrfToken ?? ""}

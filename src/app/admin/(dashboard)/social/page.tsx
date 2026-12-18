@@ -42,7 +42,7 @@ export default async function SocialPage({
     return (
       <>
         <PageHeader title={dict.social.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -95,7 +95,7 @@ export default async function SocialPage({
         {dict.social.publishingNoticeBody}
       </Callout>
 
-      <Card className="mt-6">
+      <Card className="mt-5">
         <FilterBar
           action="/social"
           search={params.q}
@@ -105,21 +105,21 @@ export default async function SocialPage({
           clearHref="/social"
           clearLabel={dict.common.clearFilters}
           hasFilters={hasFilters}
+          tabs={{
+            name: "status",
+            label: dict.common.status,
+            value: oneOf(SOCIAL_STATUSES, params.status) ?? "",
+            options: [
+              { value: "", label: dict.common.all },
+              { value: "draft", label: dict.social.statusDraft },
+              { value: "ready_for_approval", label: dict.social.statusReady },
+              { value: "approved", label: dict.social.statusApproved },
+              { value: "scheduled", label: dict.social.statusScheduled },
+              { value: "published", label: dict.social.statusPublished },
+              { value: "failed", label: dict.social.statusFailed },
+            ],
+          }}
           selects={[
-            {
-              name: "status",
-              label: dict.common.status,
-              value: params.status ?? "",
-              options: [
-                { value: "", label: dict.common.all },
-                { value: "draft", label: dict.social.statusDraft },
-                { value: "ready_for_approval", label: dict.social.statusReady },
-                { value: "approved", label: dict.social.statusApproved },
-                { value: "scheduled", label: dict.social.statusScheduled },
-                { value: "published", label: dict.social.statusPublished },
-                { value: "failed", label: dict.social.statusFailed },
-              ],
-            },
             {
               name: "platform",
               label: dict.social.platform,
@@ -180,29 +180,29 @@ export default async function SocialPage({
                         {row.headline ?? excerpt(row.caption, 60)}
                       </Link>
                       {row.headline && (
-                        <span className="mt-0.5 block text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                        <span className="mt-0.5 block text-[0.8125rem] text-fg-muted">
                           {excerpt(row.caption, 70)}
                         </span>
                       )}
                       {row.hashtags.length > 0 && (
-                        <span className="mt-1 block text-[0.75rem] text-gold-700 dark:text-gold-400">
+                        <span className="mt-1 block text-[0.75rem] text-accent-fg">
                           {row.hashtags.slice(0, 4).join(" ")}
                         </span>
                       )}
                     </td>
                     <td className="hidden sm:table-cell">
                       <span className="text-[0.875rem] capitalize">{row.platform}</span>
-                      <span className="mt-0.5 block text-[0.75rem] text-ink-400 uppercase dark:text-ink-300">
+                      <span className="mt-0.5 block text-[0.75rem] text-fg-subtle uppercase">
                         {row.language}
                       </span>
                     </td>
                     <td className="hidden lg:table-cell">
                       {row.published_at ? (
-                        <span className="tnum text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                        <span className="tnum text-[0.8125rem] text-fg-muted">
                           {formatDateTime(row.published_at, locale)}
                         </span>
                       ) : row.scheduled_for ? (
-                        <span className="tnum text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                        <span className="tnum text-[0.8125rem] text-fg-muted">
                           {formatDateTime(row.scheduled_for, locale)}
                         </span>
                       ) : (

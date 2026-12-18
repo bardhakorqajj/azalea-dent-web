@@ -29,6 +29,7 @@ import { contentOverrides, listFaqItems } from "@/lib/db/repos/content";
 import { faqItemWithShippedTranslations } from "@/lib/public/translations";
 import { databaseReady } from "@/lib/db/status";
 import { text } from "@/lib/db/types";
+import { cn } from "@/lib/utils";
 
 import {
   createFaqItemAction,
@@ -60,7 +61,7 @@ export default async function ContentPage({
     return (
       <>
         <PageHeader title={dict.content.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -112,18 +113,21 @@ export default async function ContentPage({
       </Callout>
 
       {/* Tabs as links, so each group has its own address. */}
-      <nav className="admin-divide mt-6 flex flex-wrap gap-1 border-b pb-px">
+      <nav
+        aria-label={dict.content.title}
+        className="admin-divide mt-4 flex gap-1 overflow-x-auto border-b [scrollbar-width:none]"
+      >
         {([...contentGroups, "faq"] as const).map((group) => (
           <Link
             key={group}
             href={`/content?group=${group}`}
             aria-current={tab === group ? "page" : undefined}
-            className={
-              "rounded-t-sm px-4 py-2 text-[0.875rem] font-medium transition-colors " +
-              (tab === group
-                ? "border-b-2 border-ink-900 text-ink-900 dark:border-gold-400 dark:text-bone-50"
-                : "text-ink-500 hover:text-ink-900 dark:text-bone-300 dark:hover:text-bone-50")
-            }
+            className={cn(
+              "-mb-px shrink-0 border-b-2 px-3 pt-1.5 pb-2 text-[0.875rem] font-medium whitespace-nowrap transition-colors",
+              tab === group
+                ? "border-accent text-fg"
+                : "border-transparent text-fg-muted hover:text-fg",
+            )}
           >
             {groupLabels[group]}
           </Link>
@@ -131,7 +135,7 @@ export default async function ContentPage({
       </nav>
 
       {tab === "faq" ? (
-        <div className="mt-6 max-w-3xl space-y-6">
+        <div className="mt-5 space-y-4">
           {faqItems.length === 0 ? (
             <Card>
               <EmptyState title={dict.content.faqEmpty} icon={<IconContent />} />
@@ -164,7 +168,7 @@ export default async function ContentPage({
                   }
                 />
                 <CardBody>
-                  <form action={updateFaqItemAction} className="space-y-5">
+                  <form action={updateFaqItemAction} className="space-y-4">
                     <input type="hidden" name="csrf" value={csrf} />
                     <input type="hidden" name="id" value={item.id} />
 
@@ -211,7 +215,7 @@ export default async function ContentPage({
           <Card>
             <CardHeader title={dict.content.faqCreate} />
             <CardBody>
-              <form action={createFaqItemAction} className="space-y-5">
+              <form action={createFaqItemAction} className="space-y-4">
                 <input type="hidden" name="csrf" value={csrf} />
                 <LocalisedField
                   name="question"
@@ -234,98 +238,109 @@ export default async function ContentPage({
           </Card>
         </div>
       ) : (
-        <div className="mt-6 max-w-3xl">
-          <form action={saveContentGroupAction} className="space-y-6">
-            <input type="hidden" name="csrf" value={csrf} />
-            <input type="hidden" name="group" value={tab} />
+        <form action={saveContentGroupAction} className="mt-5 space-y-4">
+          <input type="hidden" name="csrf" value={csrf} />
+          <input type="hidden" name="group" value={tab} />
 
-            {blocksInGroup(tab).map((block) => {
-              const override = overrides.get(block.key);
-              const edited = override !== undefined;
+          {/* One row per piece of copy — its name on the left, the three
+              languages beside it — so a whole group reads as one table
+              rather than a stack of cards. */}
+          <Card as="section">
+            <div
+              aria-hidden="true"
+              className="admin-divide hidden gap-4 rounded-t-[0.8125rem] border-b bg-surface-muted px-5 py-2 text-[0.6875rem] font-semibold tracking-[0.08em] text-fg-subtle uppercase lg:grid lg:grid-cols-[12rem_repeat(3,minmax(0,1fr))]"
+            >
+              <span />
+              {locales.map((candidate) => (
+                <span key={candidate}>{localeNames[candidate]}</span>
+              ))}
+            </div>
 
-              return (
-                <Card key={block.key}>
-                  <CardHeader
-                    title={text(block.label, locale)}
-                    actions={
-                      edited ? (
-                        <Badge tone="gold">{dict.content.edited}</Badge>
-                      ) : (
-                        <span className="text-[0.75rem] text-ink-400 dark:text-ink-300">
-                          {dict.content.usingDefault}
-                        </span>
-                      )
-                    }
-                  />
-                  <CardBody className="space-y-3">
+            <div className="admin-divide divide-y">
+              {blocksInGroup(tab).map((block) => {
+                const override = overrides.get(block.key);
+                const edited = override !== undefined;
+
+                return (
+                  <div
+                    key={block.key}
+                    className="grid gap-x-4 gap-y-2.5 px-4 py-3.5 sm:px-5 lg:grid-cols-[12rem_repeat(3,minmax(0,1fr))]"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[0.875rem] font-medium text-fg">
+                        {text(block.label, locale)}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {edited ? (
+                          <>
+                            <Badge tone="gold">{dict.content.edited}</Badge>
+                            <ConfirmSubmit
+                              formAction={resetContentBlockAction}
+                              name="key"
+                              value={block.key}
+                              label={dict.content.resetToDefault}
+                              title={dict.content.resetConfirm}
+                              confirmLabel={dict.content.resetToDefault}
+                              cancelLabel={dict.common.cancel}
+                              tone="quiet"
+                              className="min-h-7 px-1.5 text-[0.75rem]"
+                            />
+                          </>
+                        ) : (
+                          <span className="text-[0.75rem] text-fg-subtle">
+                            {dict.content.usingDefault}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
                     {/* Each language's own field, prefilled with the override
                         and placeholder-ed with the site's original copy — so
                         it is always clear what clearing the field restores. */}
-                    <div
-                      className={
-                        block.kind === "textarea"
-                          ? "grid gap-3 lg:grid-cols-2"
-                          : "grid gap-3 sm:grid-cols-2"
-                      }
-                    >
-                      {locales.map((candidate) => {
-                        const name = `block.${block.key}.${candidate}`;
-                        return (
-                          <div key={candidate}>
-                            <label
-                              htmlFor={name}
-                              className="mb-1 block text-[0.6875rem] font-semibold tracking-[0.09em] text-ink-500 uppercase dark:text-ink-300"
-                            >
-                              {localeNames[candidate]}
-                            </label>
-                            {block.kind === "textarea" ? (
-                              <textarea
-                                id={name}
-                                name={name}
-                                rows={3}
-                                defaultValue={override?.[candidate] ?? ""}
-                                placeholder={block.fallback[candidate] ?? ""}
-                                className="admin-control resize-y leading-relaxed"
-                              />
-                            ) : (
-                              <input
-                                id={name}
-                                name={name}
-                                type="text"
-                                defaultValue={override?.[candidate] ?? ""}
-                                placeholder={block.fallback[candidate] ?? ""}
-                                className="admin-control"
-                              />
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    {locales.map((candidate) => {
+                      const name = `block.${block.key}.${candidate}`;
+                      return (
+                        <div key={candidate} className="min-w-0">
+                          <label
+                            htmlFor={name}
+                            className="mb-1 block text-[0.6875rem] font-semibold tracking-[0.09em] text-fg-subtle uppercase lg:sr-only"
+                          >
+                            {localeNames[candidate]}
+                          </label>
+                          {block.kind === "textarea" ? (
+                            <textarea
+                              id={name}
+                              name={name}
+                              rows={2}
+                              defaultValue={override?.[candidate] ?? ""}
+                              placeholder={block.fallback[candidate] ?? ""}
+                              className="admin-control max-h-64 resize-y text-[0.875rem] leading-relaxed [field-sizing:content]"
+                            />
+                          ) : (
+                            <input
+                              id={name}
+                              name={name}
+                              type="text"
+                              defaultValue={override?.[candidate] ?? ""}
+                              placeholder={block.fallback[candidate] ?? ""}
+                              className="admin-control text-[0.875rem]"
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
 
-                    {edited && (
-                      <div className="flex justify-end">
-                        <ConfirmSubmit
-                          formAction={resetContentBlockAction}
-                          name="key"
-                          value={block.key}
-                          label={dict.content.resetToDefault}
-                          title={dict.content.resetConfirm}
-                          confirmLabel={dict.content.resetToDefault}
-                          cancelLabel={dict.common.cancel}
-                          tone="quiet"
-                        />
-                      </div>
-                    )}
-                  </CardBody>
-                </Card>
-              );
-            })}
-
+          <div className="sticky bottom-3 z-20 flex items-center gap-2 rounded-xl border border-line bg-surface/90 px-3 py-2.5 shadow-raised backdrop-blur-md">
             <SubmitButton pendingLabel={dict.common.saving}>
               {dict.common.saveChanges}
             </SubmitButton>
-          </form>
-        </div>
+          </div>
+        </form>
       )}
     </>
   );

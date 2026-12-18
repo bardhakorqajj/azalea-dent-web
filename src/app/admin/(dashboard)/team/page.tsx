@@ -41,7 +41,7 @@ export default async function TeamPage() {
     return (
       <>
         <PageHeader title={dict.team.title} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.errors.databaseMissing}
             hint={dict.errors.databaseMissingBody}
@@ -76,7 +76,7 @@ export default async function TeamPage() {
         }}
       />
 
-      <Card className="mt-6">
+      <Card className="mt-5">
         {members.length === 0 ? (
           <EmptyState
             title={dict.team.empty}
@@ -138,7 +138,7 @@ export default async function TeamPage() {
                     </span>
                   </td>
                   <td className="hidden sm:table-cell">
-                    <span className="text-[0.875rem] text-ink-600 dark:text-bone-200">
+                    <span className="text-[0.875rem] text-fg-muted">
                       {text(member.role, locale)}
                     </span>
                   </td>

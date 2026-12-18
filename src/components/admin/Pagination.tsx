@@ -36,7 +36,7 @@ export function Pagination({
 }) {
   if (page.pageCount <= 1) {
     return (
-      <p className="px-5 py-3.5 text-[0.8125rem] text-ink-500 dark:text-bone-300">
+      <p className="px-5 py-3.5 text-[0.8125rem] text-fg-muted">
         {page.total} {labels.results}
       </p>
     );
@@ -57,9 +57,9 @@ export function Pagination({
 
   return (
     <div className="admin-divide flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3">
-      <p className="tnum text-[0.8125rem] text-ink-500 dark:text-bone-300">
+      <p className="tnum text-[0.8125rem] text-fg-muted">
         {labels.page} {page.page} {labels.of} {page.pageCount}
-        <span className="mx-2 text-ink-300 dark:text-ink-500">·</span>
+        <span className="mx-2 text-fg-subtle">·</span>
         {page.total} {labels.results}
       </p>
 

@@ -32,7 +32,7 @@ export function PatientForm({
   const { patients: t, common } = labels;
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form action={formAction} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {patient && <input type="hidden" name="id" value={patient.id} />}
 
@@ -44,7 +44,7 @@ export function PatientForm({
 
       <Card>
         <CardHeader title={t.title} />
-        <CardBody className="space-y-5">
+        <CardBody className="space-y-4">
           <TextField
             name="fullName"
             label={t.fullName}
@@ -53,7 +53,7 @@ export function PatientForm({
             error={errors.fullName}
           />
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               name="phone"
               label={common.phone}
@@ -70,7 +70,7 @@ export function PatientForm({
             />
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               name="dateOfBirth"
               label={`${t.dateOfBirth} (${common.optional})`}

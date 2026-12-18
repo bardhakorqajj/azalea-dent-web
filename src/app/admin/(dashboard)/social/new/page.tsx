@@ -24,7 +24,7 @@ export default async function NewSocialPostPage() {
       />
       <PageHeader title={dict.social.createTitle} />
 
-      <div className="mt-6 max-w-3xl">
+      <div className="mt-5">
         <SocialPostForm
           action={createSocialPostAction}
           csrfToken={csrfToken ?? ""}

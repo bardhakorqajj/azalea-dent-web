@@ -19,12 +19,12 @@ export default async function AdminNotFound() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-      <p className="eyebrow text-ink-500 dark:text-bone-300">Azalea Dent</p>
+      <p className="eyebrow text-fg-muted">Azalea Dent</p>
 
-      <h1 className="mt-4 font-display text-[1.6rem] text-ink-900 dark:text-bone-50">
+      <h1 className="mt-4 font-display text-[1.6rem] text-fg">
         {dict.errors.notFound}
       </h1>
-      <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-ink-500 dark:text-bone-300">
+      <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-fg-muted">
         {dict.errors.notFoundBody}
       </p>
 

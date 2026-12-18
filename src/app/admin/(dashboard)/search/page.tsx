@@ -43,7 +43,7 @@ export default async function SearchPage({
     return (
       <>
         <PageHeader title={dict.common.search} />
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState
             title={dict.common.searchPlaceholder}
             icon={<IconSearch />}
@@ -72,11 +72,11 @@ export default async function SearchPage({
       />
 
       {total === 0 ? (
-        <Card className="mt-6">
+        <Card className="mt-5">
           <EmptyState title={dict.common.noResults} icon={<IconSearch />} />
         </Card>
       ) : (
-        <div className="mt-6 space-y-6">
+        <div className="mt-5 space-y-5">
           {appointments.total > 0 && (
             <Card>
               <CardHeader
@@ -98,7 +98,7 @@ export default async function SearchPage({
                           {row.patient_name}
                         </Link>
                       </td>
-                      <td className="text-right text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                      <td className="text-right text-[0.8125rem] text-fg-muted">
                         {row.phone}
                       </td>
                     </tr>
@@ -126,7 +126,7 @@ export default async function SearchPage({
                           {row.full_name}
                         </Link>
                       </td>
-                      <td className="text-right text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                      <td className="text-right text-[0.8125rem] text-fg-muted">
                         {row.phone ?? row.email}
                       </td>
                     </tr>
@@ -154,7 +154,7 @@ export default async function SearchPage({
                           {text(row.title, locale) || row.slug}
                         </Link>
                       </td>
-                      <td className="text-right text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                      <td className="text-right text-[0.8125rem] text-fg-muted">
                         {row.slug}
                       </td>
                     </tr>
@@ -207,7 +207,7 @@ export default async function SearchPage({
                           {row.name}
                         </Link>
                       </td>
-                      <td className="text-[0.8125rem] text-ink-500 dark:text-bone-300">
+                      <td className="text-[0.8125rem] text-fg-muted">
                         {excerpt(row.body, 60)}
                       </td>
                     </tr>

@@ -48,7 +48,7 @@ export default async function EditPromotionPage({
         messages={{ saved: dict.promotions.savedNotice, error: dict.errors.body }}
       />
 
-      <div className="mt-6 max-w-4xl">
+      <div className="mt-5">
         <PromotionForm
           action={updatePromotionAction}
           csrfToken={csrfToken ?? ""}

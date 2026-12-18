@@ -24,7 +24,7 @@ export default async function NewPatientPage() {
       />
       <PageHeader title={dict.patients.createTitle} />
 
-      <div className="mt-6 max-w-3xl">
+      <div className="mt-5 max-w-4xl">
         <PatientForm
           action={createPatientAction}
           csrfToken={csrfToken ?? ""}

@@ -46,7 +46,7 @@ export default async function EditTeamMemberPage({
         messages={{ saved: dict.team.savedNotice, error: dict.errors.body }}
       />
 
-      <div className="mt-6 max-w-4xl">
+      <div className="mt-5">
         <TeamMemberForm
           action={updateTeamMemberAction}
           csrfToken={csrfToken ?? ""}

@@ -35,21 +35,21 @@ export default function DashboardError({
         <IconWarning />
       </div>
 
-      <h1 className="font-display text-[1.5rem] text-ink-900 dark:text-bone-50">
+      <h1 className="font-display text-[1.5rem] text-fg">
         Diçka shkoi keq
       </h1>
-      <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-ink-500 dark:text-bone-300">
+      <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-fg-muted">
         Veprimi nuk përfundoi. Provoni përsëri, dhe nëse vazhdon, kontrolloni
         regjistrat e serverit.
       </p>
 
       {error.digest && (
-        <p className="mt-3 font-mono text-[0.75rem] text-ink-400 dark:text-ink-500">
+        <p className="mt-3 font-mono text-[0.75rem] text-fg-subtle">
           {error.digest}
         </p>
       )}
 
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
         <button type="button" onClick={reset} className={buttonClass("primary", "md")}>
           Provo përsëri
         </button>

@@ -31,21 +31,21 @@ export function PageHeader({
   eyebrow?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-1.5 text-[0.75rem] font-medium tracking-[0.12em] text-accent-fg uppercase">
+          <p className="mb-1 text-[0.75rem] font-medium tracking-[0.12em] text-accent-fg uppercase">
             {eyebrow}
           </p>
         )}
-        <h1 className="font-display text-[1.75rem] leading-[1.15] text-fg sm:text-[2.125rem]">
+        <h1 className="font-display text-[1.625rem] leading-[1.15] text-fg sm:text-[1.875rem]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1.5 text-[0.9375rem] text-fg-muted">{description}</p>
+          <p className="mt-1 text-[0.875rem] text-fg-muted">{description}</p>
         )}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-2.5">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -58,7 +58,7 @@ export function Breadcrumbs({
   if (items.length === 0) return null;
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-4">
+    <nav aria-label="Breadcrumb" className="mb-2.5">
       <ol className="flex flex-wrap items-center gap-1 text-[0.8125rem] text-fg-muted">
         {items.map((item, index) => {
           const last = index === items.length - 1;
@@ -121,13 +121,13 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        "admin-divide flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5 sm:flex-nowrap",
+        "admin-divide flex min-h-[3.25rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2.5 sm:flex-nowrap sm:px-5",
         className,
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {icon && (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent-fg">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent-fg">
             {icon}
           </span>
         )}
@@ -135,7 +135,7 @@ export function CardHeader({
           <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-fg">
             {title}
           </h2>
-          {hint && <p className="mt-0.5 text-[0.8125rem] text-fg-muted">{hint}</p>}
+          {hint && <p className="mt-0.5 text-[0.8125rem] leading-snug text-fg-muted">{hint}</p>}
         </div>
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -152,7 +152,7 @@ export function CardBody({
   className?: string;
   padded?: boolean;
 }) {
-  return <div className={cn(padded && "px-5 py-4", className)}>{children}</div>;
+  return <div className={cn(padded && "px-4 py-4 sm:px-5", className)}>{children}</div>;
 }
 
 /** The small "View all ›" link in a card's header. */
@@ -194,36 +194,41 @@ export function StatCard({
     <Link
       href={href}
       className={cn(
-        "admin-card admin-card-interactive group relative flex flex-col overflow-hidden px-5 py-4",
+        "admin-card admin-card-interactive group relative flex h-full items-center gap-3 overflow-hidden px-3.5 py-3 sm:px-4",
         emphasis && "border-accent/45",
       )}
     >
-      {/* A thin accent along the top edge of a tile that wants attention. */}
+      {/* A thin accent along the left edge of a tile that wants attention. */}
       {emphasis && (
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-accent" />
       )}
 
-      <span className="flex items-start justify-between gap-3">
-        <span className="text-[0.8125rem] font-medium text-fg-muted">{label}</span>
-        {icon && (
-          <span
-            className={cn(
-              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-              emphasis
-                ? "bg-accent/18 text-accent-fg"
-                : "bg-fg/[0.05] text-fg-subtle group-hover:text-fg-muted",
-            )}
-          >
-            {icon}
+      {icon && (
+        <span
+          className={cn(
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors",
+            emphasis
+              ? "bg-accent/18 text-accent-fg"
+              : "bg-fg/[0.05] text-fg-subtle group-hover:text-fg-muted",
+          )}
+        >
+          {icon}
+        </span>
+      )}
+
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[0.8125rem] font-medium text-fg-muted">
+          {label}
+        </span>
+        <span className="mt-0.5 flex items-baseline gap-2">
+          <span className="tnum font-display text-[1.5rem] leading-none tracking-tight text-fg">
+            {value}
           </span>
-        )}
+          {hint && <span className="truncate text-[0.75rem] text-fg-subtle">{hint}</span>}
+        </span>
       </span>
 
-      <span className="tnum mt-1 font-display text-[2.125rem] leading-none tracking-tight text-fg">
-        {value}
-      </span>
-
-      {hint && <span className="mt-2 text-[0.75rem] text-fg-subtle">{hint}</span>}
+      <IconChevronRight className="h-4 w-4 shrink-0 text-fg-subtle opacity-0 transition-[opacity,transform] group-hover:translate-x-0.5 group-hover:opacity-100" />
     </Link>
   );
 }
@@ -244,8 +249,8 @@ const tones: Record<ButtonTone, string> = {
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  md: "min-h-10 px-4 text-[0.875rem]",
-  sm: "min-h-9 px-3 text-[0.8125rem]",
+  md: "min-h-10 px-3.5 text-[0.875rem]",
+  sm: "min-h-8 px-2.5 text-[0.8125rem]",
 };
 
 const buttonBase =
@@ -359,15 +364,15 @@ export function Callout({
   return (
     <div
       className={cn(
-        "flex gap-3 rounded-xl border px-4 py-3 text-[0.875rem] leading-relaxed",
+        "flex gap-2.5 rounded-xl border px-3.5 py-2.5 text-[0.8125rem] leading-relaxed",
         calloutTones[tone],
         className,
       )}
     >
-      <Icon className="mt-0.5 h-[1.0625rem] w-[1.0625rem] shrink-0" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0">
         {title && <p className="font-semibold">{title}</p>}
-        {children && <div className={cn(title && "mt-1 opacity-90")}>{children}</div>}
+        {children && <div className={cn(title && "mt-0.5")}>{children}</div>}
       </div>
     </div>
   );
@@ -387,17 +392,17 @@ export function EmptyState({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center px-6 py-9 text-center">
       {icon && (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent-fg ring-1 ring-accent/20 ring-inset">
+        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent-fg ring-1 ring-accent/20 ring-inset">
           {icon}
         </div>
       )}
-      <p className="font-display text-[1.125rem] text-fg">{title}</p>
+      <p className="font-display text-[1.0625rem] text-fg">{title}</p>
       {hint && (
-        <p className="mt-2 max-w-sm text-[0.875rem] leading-relaxed text-fg-muted">{hint}</p>
+        <p className="mt-1 max-w-sm text-[0.8125rem] leading-relaxed text-fg-muted">{hint}</p>
       )}
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

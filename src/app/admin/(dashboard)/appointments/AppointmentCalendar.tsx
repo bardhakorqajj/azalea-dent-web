@@ -77,7 +77,7 @@ export function AppointmentCalendar({
   return (
     <Card>
       <div className="admin-divide flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">
-        <h2 className="font-display text-[1.125rem] text-ink-900 dark:text-bone-50">
+        <h2 className="font-display text-[1.125rem] text-fg">
           {formatMonth(year, month, locale)}
         </h2>
 
@@ -113,7 +113,7 @@ export function AppointmentCalendar({
             {weekdayNames.map((name) => (
               <div
                 key={name}
-                className="pb-1 text-center text-[0.6875rem] font-semibold tracking-wide text-ink-400 uppercase dark:text-ink-300"
+                className="pb-1 text-center text-[0.6875rem] font-semibold tracking-wide text-fg-subtle uppercase"
               >
                 {name}
               </div>
@@ -135,8 +135,8 @@ export function AppointmentCalendar({
                   className={cn(
                     "min-h-[6.25rem] rounded-sm border p-1.5",
                     isToday
-                      ? "border-gold-500/60 bg-gold-400/[0.08] dark:border-gold-400/45"
-                      : "border-ink-900/8 dark:border-bone-100/10",
+                      ? "border-accent/60 bg-accent/[0.08]"
+                      : "border-line",
                   )}
                 >
                   <div className="mb-1 flex items-baseline justify-between">
@@ -144,14 +144,14 @@ export function AppointmentCalendar({
                       className={cn(
                         "tnum text-[0.75rem]",
                         isToday
-                          ? "font-semibold text-ink-900 dark:text-gold-300"
-                          : "text-ink-400 dark:text-ink-300",
+                          ? "font-semibold text-accent-fg"
+                          : "text-fg-subtle",
                       )}
                     >
                       {dayNumber}
                     </span>
                     {entries.length > 2 && (
-                      <span className="text-[0.625rem] text-ink-400 dark:text-ink-300">
+                      <span className="text-[0.625rem] text-fg-subtle">
                         {entries.length}
                       </span>
                     )}
@@ -163,12 +163,12 @@ export function AppointmentCalendar({
                         <Link
                           href={`/appointments/${entry.id}`}
                           title={`${entry.patientName} — ${entry.statusLabel}`}
-                          className="block rounded-[2px] bg-ink-900/[0.05] px-1.5 py-1 text-[0.6875rem] leading-tight transition-colors hover:bg-ink-900/[0.10] dark:bg-bone-100/[0.07] dark:hover:bg-bone-100/[0.13]"
+                          className="block rounded-[2px] bg-fg/[0.05] px-1.5 py-1 text-[0.6875rem] leading-tight transition-colors hover:bg-fg/[0.10]"
                         >
-                          <span className="tnum block text-ink-500 dark:text-bone-300">
+                          <span className="tnum block text-fg-muted">
                             {entry.time ? formatTime(entry.time) : "—"}
                           </span>
-                          <span className="block truncate text-ink-800 dark:text-bone-100">
+                          <span className="block truncate text-fg">
                             {entry.patientName}
                           </span>
                         </Link>
@@ -179,7 +179,7 @@ export function AppointmentCalendar({
                   {entries.length > 3 && (
                     <Link
                       href={`/appointments?from=${iso}&to=${iso}`}
-                      className="mt-1 block px-1.5 text-[0.625rem] text-ink-500 underline dark:text-bone-300"
+                      className="mt-1 block px-1.5 text-[0.625rem] text-fg-muted underline"
                     >
                       +{entries.length - 3}
                     </Link>
@@ -193,7 +193,7 @@ export function AppointmentCalendar({
 
       {/* A legend, because the day cells have no room for a status badge. */}
       <div className="admin-divide flex flex-wrap items-center gap-2 border-t px-5 py-3">
-        <span className="text-[0.75rem] text-ink-400 dark:text-ink-300">
+        <span className="text-[0.75rem] text-fg-subtle">
           {common.status}:
         </span>
         {(
