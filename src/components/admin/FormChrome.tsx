@@ -42,10 +42,9 @@ export function FormFooter({
   extra?: React.ReactNode;
 }) {
   return (
-    /* Floats at the bottom of the window while the form is on screen, so a
-       long form can be saved from wherever the editor is in it rather than
-       after scrolling to its end. */
-    <div className="sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface/90 px-3 py-2.5 shadow-raised backdrop-blur-md">
+    /* At the end of the form, in the flow: a bar floating at the bottom of
+       the window lay over the cards it was scrolled past. */
+    <div className="flex flex-wrap items-center gap-2">
       <SubmitButton pendingLabel={savingLabel}>{saveLabel}</SubmitButton>
       <ActionLink href={cancelHref} tone="quiet">
         {cancelLabel}

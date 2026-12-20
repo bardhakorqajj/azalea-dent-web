@@ -143,7 +143,14 @@ export function FilterBar({
       <FilterForm action={action} className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4">
         {tabs?.value && <input type="hidden" name={tabs.name} value={tabs.value} />}
 
-        <div className="relative min-w-0 flex-1 basis-56">
+        {/* Beside the Filtrat button the search stays compact, so the toolbar
+            reads as two controls rather than one long field. */}
+        <div
+          className={cn(
+            "relative min-w-0",
+            panel ? "flex-1 sm:w-52 sm:flex-none" : "flex-1 basis-56",
+          )}
+        >
           <label htmlFor="filter-q" className="sr-only">
             {searchLabel}
           </label>

@@ -335,7 +335,7 @@ export default async function ContentPage({
             </div>
           </Card>
 
-          <div className="sticky bottom-3 z-20 flex items-center gap-2 rounded-xl border border-line bg-surface/90 px-3 py-2.5 shadow-raised backdrop-blur-md">
+          <div className="flex items-center gap-2">
             <SubmitButton pendingLabel={dict.common.saving}>
               {dict.common.saveChanges}
             </SubmitButton>
