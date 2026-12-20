@@ -431,6 +431,10 @@ export const en: AdminDictionary = {
     deleteConfirmBody:
       "Patient history keeps the treatment's name, but the link goes. This cannot be undone.",
     savedNotice: "Treatment saved.",
+    treatment: "Treatment",
+    onWebsiteHint: "The price table on the service's page.",
+    addedHere: "Added in the dashboard",
+    addedHereHint: "Used in patient histories; not shown on the website.",
   },
 
   social: {

@@ -436,6 +436,10 @@ export const sq = {
     deleteConfirmBody:
       "Historiku i pacientëve ruan emrin e trajtimit, por lidhja zhduket. Nuk mund të kthehet.",
     savedNotice: "Trajtimi u ruajt.",
+    treatment: "Trajtimi",
+    onWebsiteHint: "Tabela e çmimeve në faqen e shërbimit.",
+    addedHere: "Të shtuara në panel",
+    addedHereHint: "Përdoren te historiku i pacientëve; nuk shfaqen në faqe.",
   },
 
   social: {
