@@ -7,7 +7,6 @@ import {
   appointmentStatusLabel,
   appointmentStatusTone,
   clinicTodayIso,
-  daysBetween,
   formatDateLong,
   formatDateTime,
   formatTime,
@@ -29,7 +28,6 @@ import {
   IconTeam,
   IconTrash,
 } from "@/components/admin/Icons";
-import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Toast } from "@/components/admin/Toast";
 import {
   Badge,
@@ -61,11 +59,11 @@ import { cn } from "@/lib/utils";
 import {
   createPatientFromAppointmentAction,
   deleteAppointmentAction,
-  setAppointmentStatusAction,
   updateAppointmentAction,
 } from "../actions";
 import { AppointmentForm } from "../AppointmentForm";
 import { channelList, ConfirmationCard } from "../ConfirmationCard";
+import { StatusAction, type StatusActionKind } from "../StatusAction";
 
 export const metadata: Metadata = { title: "Takimi" };
 
@@ -80,8 +78,8 @@ const CONFIRM_FORM_ID = "confirm-appointment-form";
  *     and one-tap call / WhatsApp / email.
  *  2. The next step — where the appointment is (requested → confirmed →
  *     completed) and the buttons for what comes next, chosen by its status.
- *     A pending request leads with Confirm; a visit that is due leads with
- *     Completed.
+ *     All alike in shape, each in the colour of the status it leads to, and
+ *     each asks in a dialog before it changes anything (`StatusAction`).
  *  3. What the patient wrote, and the confirmation message.
  *  4. The full edit form, folded away until it is wanted. It is a native
  *     `<details>`, so it opens without JavaScript; a failed save keeps it
@@ -145,9 +143,6 @@ export default async function AppointmentPage({
 
   const today = clinicTodayIso();
   const relative = relativeDayLabel(appointment.scheduled_date, today, t);
-  /* Due: today or already past. A confirmed visit that is due leads with
-     "Completed"; one still ahead does not push that button forward. */
-  const due = (daysBetween(today, appointment.scheduled_date) ?? 1) <= 0;
 
   const timeText = appointment.scheduled_time
     ? formatTime(appointment.scheduled_time)
@@ -159,21 +154,6 @@ export default async function AppointmentPage({
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("");
-
-  /* The Confirm button, wherever it appears. Rendered at most once: the
-     message box below posts with it through CONFIRM_FORM_ID. */
-  const confirmButton = (tone: "primary" | "secondary") => (
-    <StatusButton
-      id={appointment.id}
-      csrf={csrf}
-      status="confirmed"
-      label={t.confirm}
-      tone={tone}
-      icon={<IconCheck className="h-4 w-4" />}
-      formId={CONFIRM_FORM_ID}
-      size={tone === "primary" ? "md" : "sm"}
-    />
-  );
 
   /* What confirming will do for the patient, shown under the row of
      buttons. The checkbox joins the Confirm form through its `form`
@@ -199,34 +179,55 @@ export default async function AppointmentPage({
       </p>
     ) : null;
 
-  const statusButton = (
-    status: Exclude<AppointmentStatus, "pending" | "confirmed">,
-    tone: "primary" | "secondary" | "quiet",
-  ) => {
-    const label =
-      status === "completed"
-        ? t.markCompleted
-        : status === "no_show"
-          ? t.markNoShow
-          : t.cancelAppointment;
-    const icon =
-      status === "completed" ? (
-        <IconCheck className="h-4 w-4" />
-      ) : status === "cancelled" ? (
-        <IconClose className="h-4 w-4" />
-      ) : undefined;
+  /* Who and when, named in every status dialog so a change cannot land on
+     the wrong appointment unnoticed. */
+  const subject = `${appointment.patient_name} · ${formatDateLong(appointment.scheduled_date, locale)}, ${timeText}`;
+  const sd = t.statusDialog;
+  const words = (kind: StatusActionKind) =>
+    kind === "confirmed"
+      ? { label: t.confirm, title: sd.confirmedTitle, body: sd.confirmedBody, yes: sd.confirmedAction }
+      : kind === "completed"
+        ? { label: t.markCompleted, title: sd.completedTitle, body: sd.completedBody, yes: sd.completedAction }
+        : kind === "no_show"
+          ? { label: t.markNoShow, title: sd.noShowTitle, body: sd.noShowBody, yes: sd.noShowAction }
+          : { label: t.cancelAppointment, title: sd.cancelledTitle, body: sd.cancelledBody, yes: sd.cancelledAction };
+
+  /* Each status change the appointment can take from here: one button, one
+     dialog. Confirm is rendered at most once, because the message box below
+     posts with it through CONFIRM_FORM_ID, and its dialog carries the
+     "tell the patient" choice. */
+  const statusAction = (kind: StatusActionKind) => {
+    const text = words(kind);
     return (
-      <StatusButton
-        id={appointment.id}
+      <StatusAction
+        key={kind}
+        appointmentId={appointment.id}
         csrf={csrf}
-        status={status}
-        label={label}
-        tone={tone}
-        icon={icon}
-        size={tone === "primary" ? "md" : "sm"}
-      />
+        kind={kind}
+        label={text.label}
+        formId={kind === "confirmed" ? CONFIRM_FORM_ID : undefined}
+        dialog={{
+          title: text.title,
+          subject,
+          body: text.body,
+          note: sd.changeLater,
+          confirmLabel: text.yes,
+          cancelLabel: dict.common.back,
+        }}
+      >
+        {kind === "confirmed" ? confirmNote : undefined}
+      </StatusAction>
     );
   };
+
+  const nextActions: StatusActionKind[] =
+    appointment.status === "pending"
+      ? ["confirmed", "cancelled"]
+      : appointment.status === "confirmed"
+        ? ["completed", "no_show", "cancelled"]
+        : (["confirmed", "completed", "no_show", "cancelled"] as const).filter(
+            (kind) => kind !== appointment.status,
+          );
 
   return (
     <>
@@ -380,35 +381,15 @@ export default async function AppointmentPage({
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 md:max-w-sm md:items-end md:text-right">
-            <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
-              {appointment.status === "pending" && (
-                <>
-                  {confirmButton("primary")}
-                  {statusButton("cancelled", "secondary")}
-                </>
-              )}
-  
-              {appointment.status === "confirmed" && (
-                <>
-                  {statusButton("completed", due ? "primary" : "secondary")}
-                  {statusButton("no_show", "secondary")}
-                  {statusButton("cancelled", "quiet")}
-                </>
-              )}
-  
-              {(appointment.status === "completed" ||
-                appointment.status === "cancelled" ||
-                appointment.status === "no_show") && (
-                <>
-                  {confirmButton("secondary")}
-                  {appointment.status !== "completed" && statusButton("completed", "secondary")}
-                  {appointment.status !== "no_show" && statusButton("no_show", "secondary")}
-                  {appointment.status !== "cancelled" && statusButton("cancelled", "quiet")}
-                </>
-              )}
+          <div className="flex flex-col gap-3 md:shrink-0 md:items-end md:text-right">
+            {/* Keyed on the status, so after a change every button and its
+                dialog starts afresh rather than one staying open. */}
+            <div
+              key={appointment.status}
+              className="flex flex-wrap items-center gap-1.5 md:flex-nowrap md:justify-end"
+            >
+              {nextActions.map(statusAction)}
             </div>
-            {appointment.status !== "confirmed" && confirmNote}
           </div>
         </div>
       </section>
@@ -680,41 +661,3 @@ function Progress({
   );
 }
 
-function StatusButton({
-  id,
-  csrf,
-  status,
-  label,
-  tone,
-  icon,
-  children,
-  formId,
-  size = "sm",
-}: {
-  id: string;
-  csrf: string;
-  status: string;
-  label: string;
-  tone: "primary" | "secondary" | "quiet";
-  icon?: React.ReactNode;
-  /** Extra fields posted with this button, e.g. "also tell the patient". */
-  children?: React.ReactNode;
-  /** Lets a field elsewhere on the page post with this form. */
-  formId?: string;
-  size?: "md" | "sm";
-}) {
-  return (
-    <form id={formId} action={setAppointmentStatusAction}>
-      <input type="hidden" name="csrf" value={csrf} />
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="status" value={status} />
-      {/* Greys out from the first tap until the page has updated, so a slow
-          confirmation (it may be sending an email) cannot be pressed twice. */}
-      <SubmitButton tone={tone} size={size} pendingLabel={`${label}…`}>
-        {icon}
-        {label}
-      </SubmitButton>
-      {children}
-    </form>
-  );
-}

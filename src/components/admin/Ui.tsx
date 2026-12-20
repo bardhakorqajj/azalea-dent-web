@@ -264,6 +264,12 @@ export function buttonClass(
   return cn(buttonBase, tones[tone], buttonSizes[size], className);
 }
 
+/** A button's shape and size without its colours, for a button that brings
+    its own (the appointment status actions). */
+export function buttonShape(size: ButtonSize = "md", className?: string): string {
+  return cn(buttonBase, buttonSizes[size], className);
+}
+
 export function ActionLink({
   href,
   children,
