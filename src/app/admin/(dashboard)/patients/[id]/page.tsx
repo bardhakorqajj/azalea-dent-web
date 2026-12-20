@@ -12,7 +12,7 @@ import {
 import { getAdminContext } from "@/admin/locale";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { SelectField, TextField, TextareaField } from "@/components/admin/Fields";
-import { IconPlus, IconTrash } from "@/components/admin/Icons";
+import { IconPlus } from "@/components/admin/Icons";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Toast } from "@/components/admin/Toast";
 import {
@@ -38,18 +38,16 @@ import { todayIso } from "@/admin/format";
 
 import {
   addPatientTreatmentAction,
-  deletePatientAction,
   deletePatientTreatmentAction,
   setPatientArchivedAction,
-  updatePatientAction,
 } from "../actions";
-import { PatientForm } from "../PatientForm";
+import { PatientDetails } from "../PatientDetails";
 
 export const metadata: Metadata = { title: "Pacienti" };
 
 /**
- * One patient: their details, their appointments, and their treatment
- * history.
+ * One patient: their details (read first, edited in place on "Ndrysho"),
+ * their appointments, and their treatment history.
  *
  * Everything on this page is clinic-internal. There is no "view on site"
  * link because there is no public page for a patient, and there never will
@@ -117,23 +115,16 @@ export default async function PatientPage({
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-5">
-          <PatientForm
-            action={updatePatientAction}
-            csrfToken={csrf}
+          {/* Keyed on the row's last change, so after a save the card opens
+              on the details again rather than staying in the form. */}
+          <PatientDetails
+            key={patient.updated_at.toISOString()}
             patient={patient}
-            cancelHref="/patients"
-            labels={{ patients: dict.patients, common: dict.common }}
-            deleteSlot={
-              <ConfirmSubmit
-                formAction={deletePatientAction}
-                label={dict.common.delete}
-                title={dict.patients.deleteConfirm}
-                body={dict.patients.deleteConfirmBody}
-                confirmLabel={dict.common.delete}
-                cancelLabel={dict.common.cancel}
-                icon={<IconTrash className="h-4 w-4" />}
-              />
+            csrf={csrf}
+            dateOfBirth={
+              patient.date_of_birth ? formatDate(patient.date_of_birth, locale) : null
             }
+            labels={{ patients: dict.patients, common: dict.common }}
           />
 
           <Card>

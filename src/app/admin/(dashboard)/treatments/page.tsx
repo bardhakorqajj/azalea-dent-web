@@ -84,10 +84,14 @@ export default async function TreatmentsPage({
           search={params.q}
           searchLabel={dict.common.search}
           searchPlaceholder={dict.common.searchPlaceholder}
-          submitLabel={dict.common.filter}
           clearHref="/treatments"
           clearLabel={dict.common.clearFilters}
           hasFilters={hasFilters}
+          panel={{
+            label: dict.common.filters,
+            applyLabel: dict.common.apply,
+            cancelLabel: dict.common.cancel,
+          }}
           selects={[
             {
               name: "service",

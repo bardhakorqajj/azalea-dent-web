@@ -124,7 +124,6 @@ export default async function ServicesPage({
           search={params.q}
           searchLabel={dict.common.search}
           searchPlaceholder={dict.common.searchPlaceholder}
-          submitLabel={dict.common.filter}
           clearHref="/services"
           clearLabel={dict.common.clearFilters}
           hasFilters={hasFilters}

@@ -69,7 +69,10 @@ export function FilterPanel({
   }, [open]);
 
   return (
-    <div ref={root} className="relative flex-none">
+    /* On a phone the dropdown is placed against the whole toolbar (the
+       form, which is `relative`) and spans it, wherever the button sits;
+       from `sm` it hangs from the button. */
+    <div ref={root} className="flex-none sm:relative">
       <button
         ref={trigger}
         type="button"
@@ -98,7 +101,7 @@ export function FilterPanel({
         id={`${id}-panel`}
         data-filter-panel=""
         hidden={!open}
-        className="absolute top-full right-0 z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface shadow-overlay sm:right-auto sm:left-0"
+        className="absolute inset-x-3 top-full z-30 mt-1 rounded-xl border border-line bg-surface shadow-overlay sm:inset-x-auto sm:left-0 sm:mt-2 sm:w-[21rem]"
       >
         <div key={draft} className="space-y-3.5 p-3.5">
           {children}

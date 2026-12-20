@@ -338,6 +338,8 @@ export const sq = {
     create: "Pacient i ri",
     createTitle: "Pacient i ri",
     editTitle: "Përpuno pacientin",
+    details: "Të dhënat e pacientit",
+    editDetails: "Ndrysho",
     fullName: "Emri dhe mbiemri",
     dateOfBirth: "Datëlindja",
     address: "Adresa",

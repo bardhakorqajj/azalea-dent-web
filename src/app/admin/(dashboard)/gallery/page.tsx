@@ -4,8 +4,7 @@ import Link from "next/link";
 import { galleryKindLabel } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
 import { LocalisedField, SelectField, TextField } from "@/components/admin/Fields";
-import { FilterForm } from "@/components/admin/FilterForm";
-import { ListLink } from "@/components/admin/ListNavigation";
+import { FilterBar } from "@/components/admin/FilterBar";
 import { DialogButton } from "@/components/admin/DialogButton";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import {
@@ -176,7 +175,6 @@ export default async function GalleryPage({
             >
               <form
                 action={uploadGalleryImagesAction}
-                encType="multipart/form-data"
                 className="space-y-3.5"
               >
                 <input type="hidden" name="csrf" value={csrf} />
@@ -246,56 +244,41 @@ export default async function GalleryPage({
       <div className="mt-4 space-y-4">
           {/* --- Filters ------------------------------------------------- */}
           <Card>
-            <FilterForm
+            <FilterBar
               action="/gallery"
-              className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4"
+              clearHref="/gallery"
+              clearLabel={dict.common.clearFilters}
+              hasFilters={Boolean(params.category || params.kind)}
+              panel={{
+                label: dict.common.filters,
+                applyLabel: dict.common.apply,
+                cancelLabel: dict.common.cancel,
+              }}
+              selects={[
+                {
+                  name: "category",
+                  label: dict.gallery.category,
+                  value: params.category ?? "",
+                  options: [
+                    { value: "", label: dict.common.all },
+                    ...categories.map((category) => ({
+                      value: category.id,
+                      label: text(category.name, locale) || category.slug,
+                    })),
+                  ],
+                },
+                {
+                  name: "kind",
+                  label: dict.gallery.kind,
+                  value: params.kind ?? "",
+                  options: [{ value: "", label: dict.common.all }, ...kindOptions],
+                },
+              ]}
             >
-              <label htmlFor="filter-category" className="sr-only">
-                {dict.gallery.category}
-              </label>
-              <select
-                id="filter-category"
-                name="category"
-                defaultValue={params.category ?? ""}
-                className="admin-control admin-select min-h-9 w-auto max-w-[15rem] py-1.5 text-[0.875rem]"
-              >
-                <option value="">{`${dict.gallery.category}: ${dict.common.all}`}</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {text(category.name, locale) || category.slug}
-                  </option>
-                ))}
-              </select>
-
-              <label htmlFor="filter-kind" className="sr-only">
-                {dict.gallery.kind}
-              </label>
-              <select
-                id="filter-kind"
-                name="kind"
-                defaultValue={params.kind ?? ""}
-                className="admin-control admin-select min-h-9 w-auto max-w-[15rem] py-1.5 text-[0.875rem]"
-              >
-                <option value="">{`${dict.gallery.kind}: ${dict.common.all}`}</option>
-                {kindOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-
-              <button type="submit" className={buttonClass("secondary", "sm", "min-h-9")}>
-                {dict.common.filter}
-              </button>
-              {(params.category || params.kind) && (
-                <ListLink href="/gallery" className={buttonClass("quiet", "sm", "min-h-9")}>
-                  {dict.common.clearFilters}
-                </ListLink>
-              )}
               <span className="tnum ml-auto text-[0.8125rem] text-fg-subtle">
                 {images.length}
               </span>
-            </FilterForm>
+            </FilterBar>
           </Card>
 
           {/* --- The grid ----------------------------------------------- */}

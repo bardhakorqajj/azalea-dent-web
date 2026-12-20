@@ -2,7 +2,7 @@
 
 import { IconWarning } from "./Icons";
 import { SubmitButton } from "./SubmitButton";
-import { ActionLink } from "./Ui";
+import { ActionLink, buttonClass } from "./Ui";
 
 /**
  * The two pieces every edit form in the dashboard repeats: the banner that
@@ -31,6 +31,7 @@ export function FormFooter({
   saveLabel,
   savingLabel,
   cancelHref,
+  onCancel,
   cancelLabel,
   /** A delete button, or anything else that belongs beside the save. */
   extra,
@@ -38,6 +39,8 @@ export function FormFooter({
   saveLabel: string;
   savingLabel: string;
   cancelHref: string;
+  /** Cancel without leaving the page, for a form opened in place. */
+  onCancel?: () => void;
   cancelLabel: string;
   extra?: React.ReactNode;
 }) {
@@ -46,9 +49,15 @@ export function FormFooter({
        the window lay over the cards it was scrolled past. */
     <div className="flex flex-wrap items-center gap-2">
       <SubmitButton pendingLabel={savingLabel}>{saveLabel}</SubmitButton>
-      <ActionLink href={cancelHref} tone="quiet">
-        {cancelLabel}
-      </ActionLink>
+      {onCancel ? (
+        <button type="button" onClick={onCancel} className={buttonClass("quiet", "md")}>
+          {cancelLabel}
+        </button>
+      ) : (
+        <ActionLink href={cancelHref} tone="quiet">
+          {cancelLabel}
+        </ActionLink>
+      )}
       {extra && <div className="ml-auto">{extra}</div>}
     </div>
   );

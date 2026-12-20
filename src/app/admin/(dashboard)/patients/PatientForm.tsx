@@ -15,6 +15,7 @@ export function PatientForm({
   csrfToken,
   patient,
   cancelHref,
+  onCancel,
   deleteSlot,
 }: {
   action: (previous: ActionState, formData: FormData) => Promise<ActionState>;
@@ -25,6 +26,8 @@ export function PatientForm({
   csrfToken: string;
   patient?: PatientRow;
   cancelHref: string;
+  /** Set when the form is opened in place over the patient's details. */
+  onCancel?: () => void;
   deleteSlot?: React.ReactNode;
 }) {
   const [state, formAction] = useActionState(action, idleState);
@@ -43,7 +46,7 @@ export function PatientForm({
       <Callout tone="info">{t.privacyNotice}</Callout>
 
       <Card>
-        <CardHeader title={t.title} />
+        <CardHeader title={patient ? t.details : t.title} />
         <CardBody className="space-y-4">
           <TextField
             name="fullName"
@@ -98,6 +101,7 @@ export function PatientForm({
         saveLabel={common.save}
         savingLabel={common.saving}
         cancelHref={cancelHref}
+        onCancel={onCancel}
         cancelLabel={common.cancel}
         extra={deleteSlot}
       />
