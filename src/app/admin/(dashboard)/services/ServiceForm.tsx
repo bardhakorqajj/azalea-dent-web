@@ -37,6 +37,7 @@ export function ServiceForm({
   service,
   cancelHref,
   deleteSlot,
+  id,
 }: {
   action: (previous: ActionState, formData: FormData) => Promise<ActionState>;
   labels: ServiceFormLabels;
@@ -46,6 +47,8 @@ export function ServiceForm({
   cancelHref: string;
   /** The delete button, rendered by the page that knows the id. */
   deleteSlot?: React.ReactNode;
+  /** Lets buttons elsewhere on the page (the header's) submit this form. */
+  id?: string;
 }) {
   const [state, formAction] = useActionState(action, idleState);
   const errors = state.fieldErrors ?? {};
@@ -58,7 +61,7 @@ export function ServiceForm({
   ) as Record<Locale, string>;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form id={id} action={formAction} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {service && <input type="hidden" name="id" value={service.id} />}
 

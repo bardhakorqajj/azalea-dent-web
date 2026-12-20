@@ -5,8 +5,6 @@ import { formatDateTime } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
 import { FilterBar } from "@/components/admin/FilterBar";
 import {
-  IconChevronLeft,
-  IconChevronRight,
   IconExternal,
   IconPlus,
   IconServices,
@@ -30,11 +28,11 @@ import { listServices } from "@/lib/db/repos/services";
 import { pageNumber } from "@/lib/db/sql";
 import { databaseReady } from "@/lib/db/status";
 import { missingLocales, text } from "@/lib/db/types";
+import { serviceWithShippedTranslations } from "@/lib/public/translations";
 import { siteUrl } from "@/lib/site";
 
 import {
   importSiteContentAction,
-  moveServiceAction,
   toggleServiceActiveAction,
 } from "./actions";
 
@@ -154,9 +152,6 @@ export default async function ServicesPage({
             <TableWrap>
               <thead>
                 <tr>
-                  <th scope="col" className="w-16">
-                    {dict.common.order}
-                  </th>
                   <th scope="col">{dict.common.title}</th>
                   <th scope="col" className="hidden lg:table-cell">
                     {dict.common.slug}
@@ -171,35 +166,15 @@ export default async function ServicesPage({
                 </tr>
               </thead>
               <tbody>
-                {page.rows.map((row, index) => {
-                  const missing = missingLocales(row.title);
+                {page.rows.map((row) => {
+                  /* Judged on what the website shows: a service imported
+                     before German was added holds no German itself, but the
+                     site (and its edit form) uses the German it ships with
+                     while the Albanian is unchanged. */
+                  const missing = missingLocales(serviceWithShippedTranslations(row).title);
 
                   return (
                     <tr key={row.id}>
-                      <td>
-                        {/* Reordering is two small posts rather than a
-                            drag-and-drop, so it works on a phone and with no
-                            JavaScript at all. */}
-                        <div className="flex gap-1">
-                          <ReorderButton
-                            id={row.id}
-                            csrf={csrf}
-                            direction="up"
-                            label={dict.common.moveUp}
-                            disabled={index === 0 && page.page === 1}
-                          />
-                          <ReorderButton
-                            id={row.id}
-                            csrf={csrf}
-                            direction="down"
-                            label={dict.common.moveDown}
-                            disabled={
-                              index === page.rows.length - 1 &&
-                              page.page === page.pageCount
-                            }
-                          />
-                        </div>
-                      </td>
                       <td>
                         <Link
                           href={`/services/${row.id}`}
@@ -286,40 +261,5 @@ export default async function ServicesPage({
         )}
       </Card>
     </>
-  );
-}
-
-function ReorderButton({
-  id,
-  csrf,
-  direction,
-  label,
-  disabled,
-}: {
-  id: string;
-  csrf: string;
-  direction: "up" | "down";
-  label: string;
-  disabled: boolean;
-}) {
-  return (
-    <form action={moveServiceAction}>
-      <input type="hidden" name="csrf" value={csrf} />
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="direction" value={direction} />
-      <button
-        type="submit"
-        disabled={disabled}
-        aria-label={label}
-        title={label}
-        className={buttonClass("quiet", "sm", "min-h-7 px-1.5")}
-      >
-        {direction === "up" ? (
-          <IconChevronLeft className="h-3.5 w-3.5 rotate-90" />
-        ) : (
-          <IconChevronRight className="h-3.5 w-3.5 rotate-90" />
-        )}
-      </button>
-    </form>
   );
 }

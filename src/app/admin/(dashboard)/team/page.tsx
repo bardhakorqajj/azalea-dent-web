@@ -3,8 +3,6 @@ import Link from "next/link";
 
 import { getAdminContext } from "@/admin/locale";
 import {
-  IconChevronLeft,
-  IconChevronRight,
   IconPlus,
   IconTeam,
 } from "@/components/admin/Icons";
@@ -16,15 +14,11 @@ import {
   EmptyState,
   PageHeader,
   TableWrap,
-  buttonClass,
 } from "@/components/admin/Ui";
-import { readCsrfToken } from "@/lib/admin/session";
 import { listTeam } from "@/lib/db/repos/team";
 import { databaseReady } from "@/lib/db/status";
 import { text } from "@/lib/db/types";
 import { initials } from "@/lib/utils";
-
-import { moveTeamMemberAction } from "./actions";
 
 export const metadata: Metadata = { title: "Ekipi" };
 
@@ -51,8 +45,7 @@ export default async function TeamPage() {
     );
   }
 
-  const [members, csrfToken] = await Promise.all([listTeam(), readCsrfToken()]);
-  const csrf = csrfToken ?? "";
+  const members = await listTeam();
 
   return (
     <>
@@ -92,9 +85,6 @@ export default async function TeamPage() {
           <TableWrap>
             <thead>
               <tr>
-                <th scope="col" className="w-16">
-                  {dict.common.order}
-                </th>
                 <th scope="col">{dict.common.name}</th>
                 <th scope="col" className="hidden sm:table-cell">
                   {dict.team.role}
@@ -106,26 +96,8 @@ export default async function TeamPage() {
               </tr>
             </thead>
             <tbody>
-              {members.map((member, index) => (
+              {members.map((member) => (
                 <tr key={member.id}>
-                  <td>
-                    <div className="flex gap-1">
-                      <MoveButton
-                        id={member.id}
-                        csrf={csrf}
-                        direction="up"
-                        label={dict.common.moveUp}
-                        disabled={index === 0}
-                      />
-                      <MoveButton
-                        id={member.id}
-                        csrf={csrf}
-                        direction="down"
-                        label={dict.common.moveDown}
-                        disabled={index === members.length - 1}
-                      />
-                    </div>
-                  </td>
                   <td>
                     <span className="flex items-center gap-3">
                       <Portrait photoId={member.photo_id} name={member.name} />
@@ -189,40 +161,5 @@ function Portrait({ photoId, name }: { photoId: string | null; name: string }) {
       alt=""
       className="h-9 w-9 shrink-0 rounded-full object-cover"
     />
-  );
-}
-
-function MoveButton({
-  id,
-  csrf,
-  direction,
-  label,
-  disabled,
-}: {
-  id: string;
-  csrf: string;
-  direction: "up" | "down";
-  label: string;
-  disabled: boolean;
-}) {
-  return (
-    <form action={moveTeamMemberAction}>
-      <input type="hidden" name="csrf" value={csrf} />
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="direction" value={direction} />
-      <button
-        type="submit"
-        disabled={disabled}
-        aria-label={label}
-        title={label}
-        className={buttonClass("quiet", "sm", "min-h-7 px-1.5")}
-      >
-        {direction === "up" ? (
-          <IconChevronLeft className="h-3.5 w-3.5 rotate-90" />
-        ) : (
-          <IconChevronRight className="h-3.5 w-3.5 rotate-90" />
-        )}
-      </button>
-    </form>
   );
 }
