@@ -231,13 +231,29 @@ export default async function AppointmentPage({
 
   return (
     <>
-      <Breadcrumbs
-        items={[
-          { label: dict.nav.breadcrumbHome, href: "/" },
-          { label: t.title, href: "/appointments" },
-          { label: appointment.patient_name },
-        ]}
-      />
+      {/* Delete sits at the top right, on the breadcrumb line, as on the other
+          pages: out of the way of the everyday buttons, easy to find. */}
+      <div className="flex items-start justify-between gap-3">
+        <Breadcrumbs
+          items={[
+            { label: dict.nav.breadcrumbHome, href: "/" },
+            { label: t.title, href: "/appointments" },
+            { label: appointment.patient_name },
+          ]}
+        />
+        <form action={deleteAppointmentAction} className="-mt-1 mb-1.5 shrink-0">
+          <input type="hidden" name="csrf" value={csrf} />
+          <input type="hidden" name="id" value={appointment.id} />
+          <ConfirmSubmit
+            label={dict.common.delete}
+            title={t.deleteConfirm}
+            body={t.deleteConfirmBody}
+            confirmLabel={dict.common.delete}
+            cancelLabel={dict.common.cancel}
+            icon={<IconTrash className="h-4 w-4" />}
+          />
+        </form>
+      </div>
 
       <Toast
         closeLabel={dict.common.close}
@@ -522,18 +538,6 @@ export default async function AppointmentPage({
             </CardBody>
           </Card>
 
-          <form action={deleteAppointmentAction} className="flex justify-center lg:justify-start">
-            <input type="hidden" name="csrf" value={csrf} />
-            <input type="hidden" name="id" value={appointment.id} />
-            <ConfirmSubmit
-              label={dict.common.delete}
-              title={t.deleteConfirm}
-              body={t.deleteConfirmBody}
-              confirmLabel={dict.common.delete}
-              cancelLabel={dict.common.cancel}
-              icon={<IconTrash className="h-4 w-4" />}
-            />
-          </form>
         </div>
       </div>
     </>
