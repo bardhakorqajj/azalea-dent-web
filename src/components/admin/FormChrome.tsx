@@ -34,28 +34,17 @@ export function FormFooter({
   cancelLabel,
   /** A delete button, or anything else that belongs beside the save. */
   extra,
-  floating = true,
 }: {
   saveLabel: string;
   savingLabel: string;
   cancelHref: string;
   cancelLabel: string;
   extra?: React.ReactNode;
-  /** Off for a form that sits inside a page, where a floating bar would lie
-      over the cards around it: the buttons then simply end the form. */
-  floating?: boolean;
 }) {
   return (
-    /* Floating, it stays at the bottom of the window while the form is on
-       screen, so a long form can be saved from wherever the editor is in it
-       rather than after scrolling to its end. */
-    <div
-      className={
-        floating
-          ? "sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface/90 px-3 py-2.5 shadow-raised backdrop-blur-md"
-          : "flex flex-wrap items-center gap-2"
-      }
-    >
+    /* At the end of the form, in the flow: a bar floating at the bottom of
+       the window lay over the cards it was scrolled past. */
+    <div className="flex flex-wrap items-center gap-2">
       <SubmitButton pendingLabel={savingLabel}>{saveLabel}</SubmitButton>
       <ActionLink href={cancelHref} tone="quiet">
         {cancelLabel}

@@ -262,9 +262,6 @@ export function AppointmentForm({
         savingLabel={common.saving}
         cancelHref={cancelHref}
         cancelLabel={common.cancel}
-        /* Without columns the form is the one folded into an appointment's
-           page (Përpuno takimin), where a floating bar lay over its cards. */
-        floating={columns}
       />
     </form>
   );
