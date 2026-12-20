@@ -189,15 +189,16 @@ export function TeamMemberForm({
             </Card>
           </>
         }
-      />
-
-      <FormFooter
-        saveLabel={common.save}
-        savingLabel={common.saving}
-        cancelHref={cancelHref}
-        onCancel={onCancel}
-        cancelLabel={common.cancel}
-        extra={deleteSlot}
+        footer={
+          <FormFooter
+            saveLabel={common.save}
+            savingLabel={common.saving}
+            cancelHref={cancelHref}
+            onCancel={onCancel}
+            cancelLabel={common.cancel}
+            extra={deleteSlot}
+          />
+        }
       />
     </form>
   );

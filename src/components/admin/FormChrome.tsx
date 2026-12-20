@@ -78,16 +78,31 @@ export function FormFooter({
 export function FormColumns({
   main,
   aside,
+  footer,
 }: {
   main: React.ReactNode;
   aside?: React.ReactNode;
+  /** The form's buttons, aligned under the main column's cards. */
+  footer?: React.ReactNode;
 }) {
-  if (!aside) return <div className="space-y-5">{main}</div>;
+  if (!aside) {
+    return (
+      <div className="space-y-5">
+        {main}
+        {footer}
+      </div>
+    );
+  }
 
+  /* The side column spans both rows, so the footer sits right under the main
+     cards (its row takes the leftover height and the footer keeps to its top)
+     and ends at their right edge. On a phone it comes last, after the side
+     column's fields. */
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="min-w-0 space-y-5">{main}</div>
-      <div className="min-w-0 space-y-5">{aside}</div>
+      <div className="min-w-0 space-y-5 lg:row-span-2">{aside}</div>
+      {footer && <div className="min-w-0 lg:col-start-1">{footer}</div>}
     </div>
   );
 }

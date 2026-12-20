@@ -255,13 +255,14 @@ export function AppointmentForm({
             </Card>
           </>
         ) : undefined}
-      />
-
-      <FormFooter
-        saveLabel={common.save}
-        savingLabel={common.saving}
-        cancelHref={cancelHref}
-        cancelLabel={common.cancel}
+        footer={
+          <FormFooter
+            saveLabel={common.save}
+            savingLabel={common.saving}
+            cancelHref={cancelHref}
+            cancelLabel={common.cancel}
+          />
+        }
       />
     </form>
   );
