@@ -460,12 +460,14 @@ export function TableWrap({ children }: { children: React.ReactNode }) {
 export function FieldValue({
   label,
   children,
+  className,
 }: {
   label: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div>
+    <div className={className}>
       <dt className="text-[0.75rem] font-medium tracking-wide text-fg-subtle uppercase">
         {label}
       </dt>

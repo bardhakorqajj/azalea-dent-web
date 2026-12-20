@@ -333,6 +333,8 @@ export const en: AdminDictionary = {
     create: "New patient",
     createTitle: "New patient",
     editTitle: "Edit patient",
+    details: "Patient details",
+    editDetails: "Edit",
     fullName: "Full name",
     dateOfBirth: "Date of birth",
     address: "Address",
