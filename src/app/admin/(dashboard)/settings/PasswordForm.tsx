@@ -73,7 +73,9 @@ export function PasswordForm({
         error={errors.confirmPassword}
       />
 
-      <SubmitButton pendingLabel={common.saving}>{t.changePassword}</SubmitButton>
+      <div className="flex justify-end">
+        <SubmitButton pendingLabel={common.saving}>{t.changePassword}</SubmitButton>
+      </div>
     </form>
   );
 }

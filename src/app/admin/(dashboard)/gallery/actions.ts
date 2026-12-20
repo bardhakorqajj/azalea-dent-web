@@ -10,18 +10,13 @@ import {
   bool,
   Errors,
   errorState,
-  isValidSlug,
   localised,
-  slugify,
   str,
   type ActionState,
 } from "@/lib/admin/forms";
 import {
-  createGalleryCategory,
   createGalleryImage,
-  deleteGalleryCategory,
   deleteGalleryImage,
-  galleryCategorySlugAvailable,
   galleryConsentSatisfied,
   galleryImageMedia,
   moveGalleryImage,
@@ -31,7 +26,7 @@ import {
 } from "@/lib/db/repos/gallery";
 import { deleteMediaIfUnused, storeMedia } from "@/lib/db/repos/media";
 import { asUuid } from "@/lib/db/sql";
-import { GALLERY_KINDS, hasText, oneOf, text } from "@/lib/db/types";
+import { GALLERY_KINDS, hasText, oneOf } from "@/lib/db/types";
 import { PUBLIC_TAGS, refreshPublic } from "@/lib/public/tags";
 
 /**
@@ -46,7 +41,9 @@ import { PUBLIC_TAGS, refreshPublic } from "@/lib/public/tags";
 
 function readImageForm(formData: FormData): GalleryImageInput {
   return {
-    categoryId: asUuid(formData.get("categoryId")),
+    /* Categories are not used on the website, so the dashboard no longer
+       offers them; a saved image drops any it had. */
+    categoryId: null,
     alt: localised(formData, "alt", 400),
     caption: localised(formData, "caption", 400),
     kind: oneOf(GALLERY_KINDS, str(formData, "kind", 20)) ?? "clinic",
@@ -81,7 +78,7 @@ export async function uploadGalleryImagesAction(formData: FormData): Promise<voi
     if (!result.ok) continue;
 
     await createGalleryImage(result.id, {
-      categoryId: asUuid(formData.get("categoryId")),
+      categoryId: null,
       alt: {},
       caption: {},
       kind: oneOf(GALLERY_KINDS, str(formData, "kind", 20)) ?? "clinic",
@@ -178,35 +175,5 @@ export async function deleteGalleryImageAction(formData: FormData): Promise<void
   if (media) await deleteMediaIfUnused(media.id);
 
   refreshPublic(PUBLIC_TAGS.gallery);
-  redirect("/gallery?notice=deleted");
-}
-
-// === Categories ===========================================================
-
-export async function createGalleryCategoryAction(formData: FormData): Promise<void> {
-  await requireAdminMutation(formData);
-
-  const locale = await getAdminLocale();
-  const name = localised(formData, "name", 120);
-  const slugInput = str(formData, "slug", 80);
-  const slug = slugInput === "" ? slugify(text(name, locale)) : slugInput;
-
-  if (slug === "" || !isValidSlug(slug) || !(await galleryCategorySlugAvailable(slug))) {
-    redirect("/gallery?notice=error");
-  }
-
-  await createGalleryCategory({ slug, name });
-  refreshPublic(PUBLIC_TAGS.gallery);
-  redirect("/gallery?notice=saved");
-}
-
-export async function deleteGalleryCategoryAction(formData: FormData): Promise<void> {
-  await requireAdminMutation(formData);
-
-  const id = asUuid(formData.get("id"));
-  if (id) {
-    await deleteGalleryCategory(id);
-    refreshPublic(PUBLIC_TAGS.gallery);
-  }
   redirect("/gallery?notice=deleted");
 }

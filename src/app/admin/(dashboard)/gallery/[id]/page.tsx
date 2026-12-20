@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { galleryKindLabel } from "@/admin/format";
+import { galleryKindLabel, gallerySectionLabel } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { IconTrash } from "@/components/admin/Icons";
@@ -19,7 +19,7 @@ import {
 import { localeNames } from "@/i18n/config";
 import { formatBytes } from "@/lib/admin/image";
 import { readCsrfToken } from "@/lib/admin/session";
-import { getGalleryImage, listGalleryCategories } from "@/lib/db/repos/gallery";
+import { getGalleryImage } from "@/lib/db/repos/gallery";
 import { asUuid } from "@/lib/db/sql";
 import { text } from "@/lib/db/types";
 
@@ -38,11 +38,7 @@ export default async function EditGalleryImagePage({
   if (!id) notFound();
 
   const { dict, locale } = await getAdminContext();
-  const [image, categories, csrfToken] = await Promise.all([
-    getGalleryImage(id),
-    listGalleryCategories(),
-    readCsrfToken(),
-  ]);
+  const [image, csrfToken] = await Promise.all([getGalleryImage(id), readCsrfToken()]);
   if (!image) notFound();
 
   return (
@@ -82,13 +78,6 @@ export default async function EditGalleryImagePage({
             cancelHref="/gallery"
             localeLabels={localeNames}
             labels={{ gallery: dict.gallery, common: dict.common }}
-            categoryOptions={[
-              { value: "", label: dict.gallery.noCategory },
-              ...categories.map((category) => ({
-                value: category.id,
-                label: text(category.name, locale) || category.slug,
-              })),
-            ]}
             deleteSlot={
               <ConfirmSubmit
                 formAction={deleteGalleryImageAction}
@@ -129,10 +118,8 @@ export default async function EditGalleryImagePage({
                 <FieldValue label={dict.gallery.fileSize}>
                   <span className="tnum">{formatBytes(image.byte_size)}</span>
                 </FieldValue>
-                <FieldValue label={dict.gallery.category}>
-                  {image.category_name
-                    ? text(image.category_name, locale)
-                    : dict.gallery.noCategory}
+                <FieldValue label={dict.gallery.whereShown}>
+                  {gallerySectionLabel(image.kind, dict)}
                 </FieldValue>
               </dl>
             </CardBody>

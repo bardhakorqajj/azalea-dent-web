@@ -255,9 +255,11 @@ export default async function SettingsPage({
                   />
                 </div>
 
-                <SubmitButton pendingLabel={dict.common.saving}>
-                  {dict.common.saveChanges}
-                </SubmitButton>
+                <div className="flex justify-end">
+                  <SubmitButton pendingLabel={dict.common.saving}>
+                    {dict.common.saveChanges}
+                  </SubmitButton>
+                </div>
               </form>
             </CardBody>
           </Card>
@@ -308,9 +310,11 @@ export default async function SettingsPage({
                   </div>
                 </div>
 
-                <SubmitButton pendingLabel={dict.common.saving}>
-                  {dict.common.saveChanges}
-                </SubmitButton>
+                <div className="flex justify-end">
+                  <SubmitButton pendingLabel={dict.common.saving}>
+                    {dict.common.saveChanges}
+                  </SubmitButton>
+                </div>
               </form>
             </CardBody>
           </Card>
@@ -417,9 +421,11 @@ export default async function SettingsPage({
                   defaultValue={settings.notifyEmail}
                 />
 
-                <SubmitButton pendingLabel={dict.common.saving}>
-                  {dict.common.saveChanges}
-                </SubmitButton>
+                <div className="flex justify-end">
+                  <SubmitButton pendingLabel={dict.common.saving}>
+                    {dict.common.saveChanges}
+                  </SubmitButton>
+                </div>
               </form>
             </CardBody>
           </Card>
@@ -451,9 +457,11 @@ export default async function SettingsPage({
                     label={dict.common.name}
                     defaultValue={account?.name ?? ""}
                   />
-                  <SubmitButton pendingLabel={dict.common.saving}>
-                    {dict.common.saveChanges}
-                  </SubmitButton>
+                  <div className="flex justify-end">
+                    <SubmitButton pendingLabel={dict.common.saving}>
+                      {dict.common.saveChanges}
+                    </SubmitButton>
+                  </div>
                 </form>
               </CardBody>
             </Card>

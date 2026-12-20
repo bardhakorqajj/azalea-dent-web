@@ -6,8 +6,6 @@ import type { AdminDictionary } from "@/admin/get-dictionary";
 import {
   CheckboxField,
   LocalisedField,
-  SelectField,
-  type SelectOption,
 } from "@/components/admin/Fields";
 import { FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
 import { Callout, Card, CardBody, CardHeader } from "@/components/admin/Ui";
@@ -30,7 +28,6 @@ export function GalleryImageForm({
   localeLabels,
   csrfToken,
   image,
-  categoryOptions,
   cancelHref,
   deleteSlot,
 }: {
@@ -42,7 +39,6 @@ export function GalleryImageForm({
   localeLabels: Record<Locale, string>;
   csrfToken: string;
   image: GalleryImageRow;
-  categoryOptions: SelectOption[];
   cancelHref: string;
   deleteSlot?: React.ReactNode;
 }) {
@@ -108,13 +104,6 @@ export function GalleryImageForm({
                 <option value="other">{t.kindOther}</option>
               </select>
             </div>
-
-            <SelectField
-              name="categoryId"
-              label={t.category}
-              defaultValue={image.category_id}
-              options={categoryOptions}
-            />
           </div>
         </CardBody>
       </Card>

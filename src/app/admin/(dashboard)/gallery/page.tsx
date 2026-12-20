@@ -3,15 +3,13 @@ import Link from "next/link";
 
 import { galleryKindLabel } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
-import { LocalisedField, SelectField, TextField } from "@/components/admin/Fields";
+import { SelectField } from "@/components/admin/Fields";
 import { FilterBar } from "@/components/admin/FilterBar";
 import { DialogButton } from "@/components/admin/DialogButton";
-import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import {
   IconChevronLeft,
   IconChevronRight,
   IconGallery,
-  IconPlus,
   IconUpload,
 } from "@/components/admin/Icons";
 import { SubmitButton } from "@/components/admin/SubmitButton";
@@ -24,20 +22,24 @@ import {
   PageHeader,
   buttonClass,
 } from "@/components/admin/Ui";
-import { localeNames } from "@/i18n/config";
+import {
+  galleryOrder,
+  isImportedPhoto,
+  photos as sitePhotos,
+  workPhotos,
+  type Photo,
+} from "@/content/images";
 import { formatBytes, MAX_UPLOAD_BYTES } from "@/lib/admin/image";
 import { readCsrfToken } from "@/lib/admin/session";
 import {
   galleryCounts,
-  listGalleryCategories,
   listGalleryImages,
+  type GalleryImageWithMedia,
 } from "@/lib/db/repos/gallery";
 import { databaseReady } from "@/lib/db/status";
 import { GALLERY_KINDS, oneOf, text } from "@/lib/db/types";
 
 import {
-  createGalleryCategoryAction,
-  deleteGalleryCategoryAction,
   moveGalleryImageAction,
   toggleGalleryPublishedAction,
   uploadGalleryImagesAction,
@@ -49,7 +51,12 @@ export const metadata: Metadata = { title: "Galeria" };
  * The gallery.
  *
  * A grid rather than a table: these are photographs, and a row of filenames is
- * no way to choose between them. The upload form posts straight to a server
+ * no way to choose between them.
+ *
+ * Laid out the way the public Gallery page shows them, section by section:
+ * the photos that ship with the site first (read-only here), then the uploads
+ * that join them. Uploads of a kind the site has no place for get a section of
+ * their own, so nothing looks published that a visitor never sees. The upload form posts straight to a server
  * action with `multiple`, so several photos can be added at once and it works
  * without JavaScript.
  */
@@ -77,12 +84,8 @@ export default async function GalleryPage({
 
   const kind = oneOf(GALLERY_KINDS, params.kind);
 
-  const [images, categories, counts, csrfToken] = await Promise.all([
-    listGalleryImages({
-      categoryId: params.category,
-      kind: kind ?? "all",
-    }),
-    listGalleryCategories(),
+  const [images, counts, csrfToken] = await Promise.all([
+    listGalleryImages({ kind: kind ?? "all" }),
     galleryCounts(),
     readCsrfToken(),
   ]);
@@ -90,18 +93,40 @@ export default async function GalleryPage({
   const csrf = csrfToken ?? "";
   const sizeLimit = formatBytes(MAX_UPLOAD_BYTES);
 
-  const categoryOptions = [
-    { value: "", label: dict.gallery.noCategory },
-    ...categories.map((category) => ({
-      value: category.id,
-      label: text(category.name, locale) || category.slug,
-    })),
-  ];
-
   const kindOptions = GALLERY_KINDS.map((value) => ({
     value,
     label: galleryKindLabel(value, dict),
   }));
+
+  /* The public Gallery page's sections, in its order. A kind filter keeps the
+     built-in photos only where they are of that kind. */
+  const showAll = !kind;
+  const sections: Section[] = [
+    {
+      key: "clinic",
+      title: dict.gallery.sectionClinic,
+      hint: dict.gallery.sectionClinicHint,
+      site: showAll || kind === "clinic" ? galleryOrder.map((key) => sitePhotos[key]) : [],
+      uploads: images.filter((image) => image.kind === "clinic" || image.kind === "other"),
+      fit: "cover",
+    },
+    {
+      key: "work",
+      title: dict.gallery.sectionWork,
+      hint: dict.gallery.sectionWorkHint,
+      site: showAll || kind === "work" ? workPhotos : [],
+      uploads: images.filter((image) => image.kind === "work"),
+      fit: "contain",
+    },
+    {
+      key: "team",
+      title: dict.gallery.sectionHidden,
+      hint: dict.gallery.sectionHiddenHint,
+      site: [],
+      uploads: images.filter((image) => image.kind === "team"),
+      fit: "cover",
+    },
+  ].filter((section): section is Section => section.site.length + section.uploads.length > 0);
 
   return (
     <>
@@ -114,58 +139,8 @@ export default async function GalleryPage({
         }
         actions={
           <>
-            {/* Categories and uploads open over the page, so the pictures
-                get the full width instead of sharing it with two forms. */}
-            <DialogButton
-              label={dict.gallery.categories}
-              title={dict.gallery.categories}
-              closeLabel={dict.common.close}
-            >
-              {categories.length > 0 && (
-                <ul className="admin-divide -mx-5 -mt-4 mb-4 divide-y border-b">
-                  {categories.map((category) => (
-                    <li
-                      key={category.id}
-                      className="flex items-center justify-between gap-2 px-5 py-2"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-[0.875rem]">
-                          {text(category.name, locale) || category.slug}
-                        </span>
-                        <span className="tnum block text-[0.75rem] text-fg-subtle">
-                          {category.image_count}
-                        </span>
-                      </span>
-                      <form action={deleteGalleryCategoryAction}>
-                        <input type="hidden" name="csrf" value={csrf} />
-                        <input type="hidden" name="id" value={category.id} />
-                        <ConfirmSubmit
-                          label={dict.common.delete}
-                          title={dict.common.delete}
-                          confirmLabel={dict.common.delete}
-                          cancelLabel={dict.common.cancel}
-                          tone="quiet"
-                        />
-                      </form>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <form action={createGalleryCategoryAction} className="space-y-3.5">
-                <input type="hidden" name="csrf" value={csrf} />
-                <LocalisedField
-                  name="name"
-                  label={dict.gallery.createCategory}
-                  localeLabels={localeNames}
-                />
-                <TextField name="slug" label={dict.common.slug} />
-                <SubmitButton pendingLabel={dict.common.saving} tone="secondary">
-                  <IconPlus className="h-4 w-4" />
-                  {dict.common.create}
-                </SubmitButton>
-              </form>
-            </DialogButton>
-
+            {/* The upload form opens over the page, so the pictures get the
+                full width instead of sharing it with a form. */}
             <DialogButton
               label={dict.gallery.upload}
               title={dict.gallery.upload}
@@ -197,19 +172,12 @@ export default async function GalleryPage({
                   </p>
                 </div>
 
-                <div className="grid gap-3.5 sm:grid-cols-2">
-                  <SelectField
-                    name="kind"
-                    label={dict.gallery.kind}
-                    defaultValue="clinic"
-                    options={kindOptions}
-                  />
-                  <SelectField
-                    name="categoryId"
-                    label={dict.gallery.category}
-                    options={categoryOptions}
-                  />
-                </div>
+                <SelectField
+                  name="kind"
+                  label={dict.gallery.kind}
+                  defaultValue="clinic"
+                  options={kindOptions}
+                />
 
                 <SubmitButton pendingLabel={dict.gallery.uploading} className="w-full">
                   <IconUpload className="h-4 w-4" />
@@ -242,128 +210,198 @@ export default async function GalleryPage({
       )}
 
       <div className="mt-4 space-y-4">
-          {/* --- Filters ------------------------------------------------- */}
-          <Card>
-            <FilterBar
-              action="/gallery"
-              clearHref="/gallery"
-              clearLabel={dict.common.clearFilters}
-              hasFilters={Boolean(params.category || params.kind)}
-              panel={{
-                label: dict.common.filters,
-                applyLabel: dict.common.apply,
-                cancelLabel: dict.common.cancel,
-              }}
-              selects={[
-                {
-                  name: "category",
-                  label: dict.gallery.category,
-                  value: params.category ?? "",
-                  options: [
-                    { value: "", label: dict.common.all },
-                    ...categories.map((category) => ({
-                      value: category.id,
-                      label: text(category.name, locale) || category.slug,
-                    })),
-                  ],
-                },
-                {
-                  name: "kind",
-                  label: dict.gallery.kind,
-                  value: params.kind ?? "",
-                  options: [{ value: "", label: dict.common.all }, ...kindOptions],
-                },
-              ]}
-            >
-              <span className="tnum ml-auto text-[0.8125rem] text-fg-subtle">
-                {images.length}
-              </span>
-            </FilterBar>
-          </Card>
-
-          {/* --- The grid ----------------------------------------------- */}
-      {images.length === 0 ? (
         <Card>
-          <EmptyState
-            title={dict.gallery.empty}
-            hint={dict.gallery.emptyHint.replace("{size}", sizeLimit)}
-            icon={<IconGallery />}
-          />
+          <FilterBar
+            action="/gallery"
+            clearHref="/gallery"
+            clearLabel={dict.common.clearFilters}
+            hasFilters={Boolean(kind)}
+            panel={{
+              label: dict.common.filters,
+              applyLabel: dict.common.apply,
+              cancelLabel: dict.common.cancel,
+            }}
+            selects={[
+              {
+                name: "kind",
+                label: dict.gallery.kind,
+                value: kind ?? "",
+                options: [{ value: "", label: dict.common.all }, ...kindOptions],
+              },
+            ]}
+          >
+            <span className="tnum ml-auto text-[0.8125rem] text-fg-subtle">
+              {sections.reduce((sum, section) => sum + section.site.length + section.uploads.length, 0)}
+            </span>
+          </FilterBar>
         </Card>
-      ) : (
-        <div className="admin-list-dim grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-          {images.map((image, index) => (
-            <Card key={image.id} className="overflow-hidden" as="article">
-              <Link href={`/gallery/${image.id}`} className="block">
-                {/* eslint-disable-next-line @next/next/no-img-element -- a dashboard thumbnail from an id-addressed route */}
-                <img
-                  src={`/api/media/${image.media_id}`}
-                  alt={text(image.alt, locale)}
-                  className="aspect-[4/3] w-full bg-surface-muted object-cover"
-                />
-              </Link>
 
-              <div className="px-3 py-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge tone={image.is_published ? "positive" : "neutral"}>
-                    {image.is_published
-                      ? dict.common.published
-                      : dict.common.unpublished}
-                  </Badge>
-                  {image.kind === "work" && (
-                    <Badge tone={image.consent_on_file ? "info" : "danger"}>
-                      {galleryKindLabel(image.kind, dict)}
-                    </Badge>
-                  )}
-                  {image.is_featured && (
-                    <Badge tone="gold">{dict.common.featured}</Badge>
-                  )}
-                </div>
-
-                {!text(image.alt, locale) && (
-                  <p className="mt-1.5 text-[0.75rem] text-danger">
-                    {dict.gallery.altText}: {dict.errors.required.toLowerCase()}
-                  </p>
-                )}
-
-                <div className="mt-2 flex items-center justify-between gap-1">
-                  <div className="flex gap-1">
-                    <MoveButton
-                      id={image.id}
-                      csrf={csrf}
-                      direction="up"
-                      label={dict.common.moveUp}
-                      disabled={index === 0}
-                    />
-                    <MoveButton
-                      id={image.id}
-                      csrf={csrf}
-                      direction="down"
-                      label={dict.common.moveDown}
-                      disabled={index === images.length - 1}
-                    />
-                  </div>
-
-                  <form action={toggleGalleryPublishedAction}>
-                    <input type="hidden" name="csrf" value={csrf} />
-                    <input type="hidden" name="id" value={image.id} />
-                    <button
-                      type="submit"
-                      className={buttonClass("quiet", "sm", "min-h-7 px-2 text-[0.75rem]")}
-                    >
-                      {image.is_published
-                        ? dict.reviews.unpublish
-                        : dict.reviews.publish}
-                    </button>
-                  </form>
-                </div>
+        {sections.length === 0 ? (
+          <Card>
+            <EmptyState
+              title={dict.gallery.empty}
+              hint={dict.gallery.emptyHint.replace("{size}", sizeLimit)}
+              icon={<IconGallery />}
+            />
+          </Card>
+        ) : (
+          sections.map((section) => (
+            <section key={section.key} aria-labelledby={`gallery-${section.key}`}>
+              <div className="mb-2.5 flex items-baseline gap-2 px-0.5">
+                <h2 id={`gallery-${section.key}`} className="text-[0.9375rem] font-semibold">
+                  {section.title}
+                </h2>
+                <span className="tnum text-[0.8125rem] text-fg-subtle">
+                  {section.site.length + section.uploads.length}
+                </span>
               </div>
-            </Card>
-          ))}
-        </div>
-      )}
+              <p className="-mt-1.5 mb-3 px-0.5 text-[0.8125rem] text-fg-muted">{section.hint}</p>
+
+              <div className="admin-list-dim grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+                {section.site.map((photo, index) => (
+                  <SitePhotoTile
+                    key={`site-${index}`}
+                    photo={photo}
+                    fit={section.fit}
+                    alt={photo.alt[locale]}
+                    caption={photo.caption[locale]}
+                    label={dict.gallery.sitePhoto}
+                    hint={dict.gallery.sitePhotoHint}
+                    publishedLabel={dict.common.published}
+                  />
+                ))}
+
+                {section.uploads.map((image, index) => (
+                  <Card key={image.id} className="overflow-hidden" as="article">
+                    <Link href={`/gallery/${image.id}`} className="block">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a dashboard thumbnail from an id-addressed route */}
+                      <img
+                        src={`/api/media/${image.media_id}`}
+                        alt={text(image.alt, locale)}
+                        className={`aspect-[4/3] w-full bg-surface-muted ${
+                          section.fit === "contain" ? "object-contain" : "object-cover"
+                        }`}
+                      />
+                    </Link>
+
+                    <div className="px-3 py-2.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge tone={image.is_published ? "positive" : "neutral"}>
+                          {image.is_published ? dict.common.published : dict.common.unpublished}
+                        </Badge>
+                        {image.kind === "work" && (
+                          <Badge tone={image.consent_on_file ? "info" : "danger"}>
+                            {galleryKindLabel(image.kind, dict)}
+                          </Badge>
+                        )}
+                        {image.kind === "other" && (
+                          <Badge tone="neutral">{galleryKindLabel(image.kind, dict)}</Badge>
+                        )}
+                        {image.is_featured && <Badge tone="gold">{dict.common.featured}</Badge>}
+                      </div>
+
+                      {!text(image.alt, locale) && (
+                        <p className="mt-1.5 text-[0.75rem] text-danger">
+                          {dict.gallery.altText}: {dict.errors.required.toLowerCase()}
+                        </p>
+                      )}
+
+                      <div className="mt-2 flex items-center justify-between gap-1">
+                        <div className="flex gap-1">
+                          <MoveButton
+                            id={image.id}
+                            csrf={csrf}
+                            direction="up"
+                            label={dict.common.moveUp}
+                            disabled={index === 0}
+                          />
+                          <MoveButton
+                            id={image.id}
+                            csrf={csrf}
+                            direction="down"
+                            label={dict.common.moveDown}
+                            disabled={index === section.uploads.length - 1}
+                          />
+                        </div>
+
+                        <form action={toggleGalleryPublishedAction}>
+                          <input type="hidden" name="csrf" value={csrf} />
+                          <input type="hidden" name="id" value={image.id} />
+                          <button
+                            type="submit"
+                            className={buttonClass("quiet", "sm", "min-h-7 px-2 text-[0.75rem]")}
+                          >
+                            {image.is_published ? dict.reviews.unpublish : dict.reviews.publish}
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </section>
+          ))
+        )}
       </div>
     </>
+  );
+}
+
+type Section = {
+  key: "clinic" | "work" | "team";
+  title: string;
+  hint: string;
+  /** Photos that ship with the site and always show; read-only here. */
+  site: Photo[];
+  uploads: GalleryImageWithMedia[];
+  /** Before/after pairs are tall, so their tiles show the whole frame. */
+  fit: "cover" | "contain";
+};
+
+/** A photo bundled with the site: shown as it appears, with no controls. */
+function SitePhotoTile({
+  photo,
+  fit,
+  alt,
+  caption,
+  label,
+  hint,
+  publishedLabel,
+}: {
+  photo: Photo;
+  fit: Section["fit"];
+  alt: string;
+  caption: string;
+  label: string;
+  hint: string;
+  publishedLabel: string;
+}) {
+  const src = isImportedPhoto(photo.src) ? photo.src.src : photo.src.url;
+
+  return (
+    <Card className="overflow-hidden" as="article">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a dashboard thumbnail of a bundled asset */}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className={`aspect-[4/3] w-full bg-surface-muted ${
+          fit === "contain" ? "object-contain" : "object-cover"
+        }`}
+        style={photo.focus ? { objectPosition: photo.focus } : undefined}
+      />
+      <div className="px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge tone="positive">{publishedLabel}</Badge>
+          <span title={hint}>
+            <Badge tone="neutral">{label}</Badge>
+          </span>
+        </div>
+        <p className="mt-1.5 truncate text-[0.75rem] text-fg-muted" title={caption}>
+          {caption}
+        </p>
+      </div>
+    </Card>
   );
 }
 

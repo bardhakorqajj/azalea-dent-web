@@ -96,7 +96,7 @@ export function ConfirmationSettings({
               maxLength={2000}
             />
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-3">
               <SubmitButton pendingLabel={dict.common.saving}>{dict.common.saveChanges}</SubmitButton>
             </div>
           </form>
