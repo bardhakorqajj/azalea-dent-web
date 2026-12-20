@@ -312,6 +312,17 @@ export function galleryKindLabel(kind: GalleryKind, dict: AdminDictionary): stri
   return labels[kind];
 }
 
+/**
+ * Where on the website a gallery photo of this kind appears, as the public
+ * Gallery page places it: clinic and other in the first section, work in
+ * "Our work", and team nowhere.
+ */
+export function gallerySectionLabel(kind: GalleryKind, dict: AdminDictionary): string {
+  if (kind === "work") return dict.gallery.onSiteWork;
+  if (kind === "team") return dict.gallery.notOnSite;
+  return dict.gallery.onSiteClinic;
+}
+
 // === Misc =================================================================
 
 /** `/api/media/<id>` — where an uploaded image is served from. */

@@ -436,6 +436,10 @@ export const sq = {
     deleteConfirmBody:
       "Historiku i pacientëve ruan emrin e trajtimit, por lidhja zhduket. Nuk mund të kthehet.",
     savedNotice: "Trajtimi u ruajt.",
+    treatment: "Trajtimi",
+    onWebsiteHint: "Tabela e çmimeve në faqen e shërbimit.",
+    addedHere: "Të shtuara në panel",
+    addedHereHint: "Përdoren te historiku i pacientëve; nuk shfaqen në faqe.",
   },
 
   social: {
@@ -571,10 +575,18 @@ export const sq = {
     altTextHint:
       "Përshkruani çfarë duket në fotografi. Lexohet nga lexuesat e ekranit dhe nga motorët e kërkimit.",
     caption: "Nënshkrimi",
-    category: "Kategoria",
-    noCategory: "Pa kategori",
-    categories: "Kategoritë",
-    createCategory: "Kategori e re",
+    whereShown: "Ku shfaqet",
+    sectionClinic: "Ambienti i klinikës",
+    sectionClinicHint: "Seksioni i parë i faqes Galeria. Këtu shkojnë edhe fotografitë e tipit Tjetër.",
+    sectionWork: "Puna jonë (para/pas)",
+    sectionWorkHint: "Seksioni “Puna jonë” i faqes Galeria.",
+    sectionHidden: "Nuk shfaqen në faqe",
+    sectionHiddenHint: "Faqja nuk ka vend për fotografitë e tipit Ekipi; ndryshojani tipin që të shfaqen.",
+    onSiteClinic: "Galeria › Ambienti i klinikës",
+    onSiteWork: "Galeria › Puna jonë",
+    notOnSite: "Nuk shfaqet në faqe",
+    sitePhoto: "E faqes",
+    sitePhotoHint: "Fotografi që vjen me faqen. Shfaqet gjithmonë dhe nuk ndryshohet nga paneli.",
     kind: "Tipi",
     kindClinic: "Klinika",
     kindWork: "Puna (para/pas)",

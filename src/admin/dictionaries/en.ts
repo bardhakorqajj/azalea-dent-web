@@ -431,6 +431,10 @@ export const en: AdminDictionary = {
     deleteConfirmBody:
       "Patient history keeps the treatment's name, but the link goes. This cannot be undone.",
     savedNotice: "Treatment saved.",
+    treatment: "Treatment",
+    onWebsiteHint: "The price table on the service's page.",
+    addedHere: "Added in the dashboard",
+    addedHereHint: "Used in patient histories; not shown on the website.",
   },
 
   social: {
@@ -566,10 +570,18 @@ export const en: AdminDictionary = {
     altTextHint:
       "Describe what is in the frame. Screen readers and search engines read this.",
     caption: "Caption",
-    category: "Category",
-    noCategory: "No category",
-    categories: "Categories",
-    createCategory: "New category",
+    whereShown: "Where it shows",
+    sectionClinic: "The clinic",
+    sectionClinicHint: "The first section of the Gallery page. Photos of type Other go here too.",
+    sectionWork: "Our work (before/after)",
+    sectionWorkHint: "The “Our work” section of the Gallery page.",
+    sectionHidden: "Not shown on the website",
+    sectionHiddenHint: "The website has no place for photos of type Team; change their type to show them.",
+    onSiteClinic: "Gallery › The clinic",
+    onSiteWork: "Gallery › Our work",
+    notOnSite: "Not shown on the website",
+    sitePhoto: "Built in",
+    sitePhotoHint: "A photo that ships with the website. It always shows and can't be changed from the dashboard.",
     kind: "Kind",
     kindClinic: "The clinic",
     kindWork: "Work (before/after)",

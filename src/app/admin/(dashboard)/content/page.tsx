@@ -193,10 +193,14 @@ export default async function ContentPage({
                     />
 
                     <div className="flex items-center gap-3">
-                      <SubmitButton pendingLabel={dict.common.saving} size="sm">
+                      <SubmitButton
+                        pendingLabel={dict.common.saving}
+                        size="sm"
+                        className="order-last ml-auto"
+                      >
                         {dict.common.save}
                       </SubmitButton>
-                      <div className="ml-auto">
+                      <div>
                         <ConfirmSubmit
                           formAction={deleteFaqItemAction}
                           label={dict.common.delete}
@@ -335,7 +339,7 @@ export default async function ContentPage({
             </div>
           </Card>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <SubmitButton pendingLabel={dict.common.saving}>
               {dict.common.saveChanges}
             </SubmitButton>

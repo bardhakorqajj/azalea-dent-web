@@ -3,26 +3,39 @@ import Link from "next/link";
 
 import { getAdminContext } from "@/admin/locale";
 import { FilterBar } from "@/components/admin/FilterBar";
-import { IconPlus, IconTreatments } from "@/components/admin/Icons";
+import { IconExternal, IconPlus, IconTreatments } from "@/components/admin/Icons";
 import { Pagination } from "@/components/admin/Pagination";
 import { Toast } from "@/components/admin/Toast";
 import {
   ActionLink,
   Badge,
   Card,
+  CardHeader,
   Dash,
   EmptyState,
   PageHeader,
   TableWrap,
 } from "@/components/admin/Ui";
+import { formatPrice, priceGroups } from "@/content/prices";
+import { path } from "@/i18n/config";
 import { serviceOptions } from "@/lib/db/repos/services";
 import { listTreatments } from "@/lib/db/repos/treatments";
 import { pageNumber } from "@/lib/db/sql";
 import { databaseReady } from "@/lib/db/status";
 import { text } from "@/lib/db/types";
+import { publicServices } from "@/lib/public/services";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Trajtimet" };
 
+/**
+ * The treatments.
+ *
+ * First what the website shows: each service's page lists its treatments in a
+ * price table (`content/prices.ts`), so those are listed here the same way,
+ * one table per service, read-only. Below them, any treatments added in the
+ * dashboard, which patient histories link to.
+ */
 export default async function TreatmentsPage({
   searchParams,
 }: {
@@ -45,16 +58,35 @@ export default async function TreatmentsPage({
     );
   }
 
-  const [page, services] = await Promise.all([
+  const [page, services, website] = await Promise.all([
     listTreatments({
       search: params.q,
       serviceId: params.service,
       page: pageNumber(params.page),
     }),
     serviceOptions(),
+    publicServices(),
   ]);
 
   const hasFilters = Boolean(params.q || params.service);
+
+  /* The website's services in their order, each with its price table, matched
+     to the dashboard's service by slug so the Shërbimi filter applies. */
+  const needle = (params.q ?? "").trim().toLocaleLowerCase();
+  const websiteGroups = website
+    .map((service) => {
+      const group = priceGroups.find((candidate) => candidate.id === service.priceGroupId);
+      const id = services.find((option) => option.slug === service.slug)?.id ?? null;
+      const items = (group?.items ?? []).filter(
+        (item) =>
+          needle === "" ||
+          Object.values(item.name).some((name) => name.toLocaleLowerCase().includes(needle)),
+      );
+      return { slug: service.slug, id, title: service.title[locale], items };
+    })
+    .filter(
+      (group) => group.items.length > 0 && (!params.service || group.id === params.service),
+    );
 
   return (
     <>
@@ -108,7 +140,7 @@ export default async function TreatmentsPage({
           ]}
         />
 
-        {page.rows.length === 0 ? (
+        {websiteGroups.length === 0 && page.rows.length === 0 && (
           <EmptyState
             title={hasFilters ? dict.common.noResults : dict.treatments.empty}
             hint={hasFilters ? undefined : dict.treatments.emptyHint}
@@ -125,8 +157,50 @@ export default async function TreatmentsPage({
               )
             }
           />
-        ) : (
-          <>
+        )}
+      </Card>
+
+      {websiteGroups.map((group) => (
+        <Card key={group.slug} className="mt-4">
+          <CardHeader
+            title={`${group.title} · ${group.items.length}`}
+            hint={dict.treatments.onWebsiteHint}
+            actions={
+              <ActionLink
+                href={`${siteUrl()}${path(locale, "/services")}/${group.slug}`}
+                tone="quiet"
+                size="sm"
+                external
+              >
+                <IconExternal className="h-4 w-4" />
+                <span className="sr-only sm:not-sr-only">{dict.common.onPublicSite}</span>
+              </ActionLink>
+            }
+          />
+          <TableWrap>
+            <thead>
+              <tr>
+                <th scope="col">{dict.treatments.treatment}</th>
+                <th scope="col" className="w-28 text-right">
+                  {dict.common.price}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.items.map((item) => (
+                <tr key={item.name.sq}>
+                  <td>{item.name[locale]}</td>
+                  <td className="tnum text-right whitespace-nowrap">{formatPrice(item.price)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </TableWrap>
+        </Card>
+      ))}
+
+      {page.rows.length > 0 && (
+        <Card className="mt-4">
+          <CardHeader title={dict.treatments.addedHere} hint={dict.treatments.addedHereHint} />
             <TableWrap>
               <thead>
                 <tr>
@@ -204,9 +278,8 @@ export default async function TreatmentsPage({
                 results: dict.common.results,
               }}
             />
-          </>
-        )}
-      </Card>
+        </Card>
+      )}
     </>
   );
 }

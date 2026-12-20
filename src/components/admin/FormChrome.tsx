@@ -46,9 +46,14 @@ export function FormFooter({
 }) {
   return (
     /* At the end of the form, in the flow: a bar floating at the bottom of
-       the window lay over the cards it was scrolled past. */
-    <div className="flex flex-wrap items-center gap-2">
-      <SubmitButton pendingLabel={savingLabel}>{saveLabel}</SubmitButton>
+       the window lay over the cards it was scrolled past. Anulo and Ruaj sit
+       at the right, Ruaj last, as in the page headers; a delete keeps to the
+       left, away from them. Ruaj stays first in the markup, so it remains the
+       form's default button (Enter saves); `order` places it visually. */
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      <SubmitButton pendingLabel={savingLabel} className="order-last">
+        {saveLabel}
+      </SubmitButton>
       {onCancel ? (
         <button type="button" onClick={onCancel} className={buttonClass("quiet", "md")}>
           {cancelLabel}
@@ -58,7 +63,7 @@ export function FormFooter({
           {cancelLabel}
         </ActionLink>
       )}
-      {extra && <div className="ml-auto">{extra}</div>}
+      {extra && <div className="order-first mr-auto">{extra}</div>}
     </div>
   );
 }
