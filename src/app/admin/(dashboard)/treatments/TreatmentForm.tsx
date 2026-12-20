@@ -165,14 +165,15 @@ export function TreatmentForm({
             </Card>
           </>
         }
-      />
-
-      <FormFooter
-        saveLabel={common.save}
-        savingLabel={common.saving}
-        cancelHref={cancelHref}
-        cancelLabel={common.cancel}
-        extra={deleteSlot}
+        footer={
+          <FormFooter
+            saveLabel={common.save}
+            savingLabel={common.saving}
+            cancelHref={cancelHref}
+            cancelLabel={common.cancel}
+            extra={deleteSlot}
+          />
+        }
       />
     </form>
   );
