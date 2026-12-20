@@ -399,6 +399,8 @@ export const sq = {
     create: "Anëtar i ri",
     createTitle: "Anëtar i ri i ekipit",
     editTitle: "Përpuno anëtarin",
+    editDetails: "Ndrysho",
+    profile: "Profili",
     role: "Pozita",
     bio: "Biografia",
     qualifications: "Kualifikimet",

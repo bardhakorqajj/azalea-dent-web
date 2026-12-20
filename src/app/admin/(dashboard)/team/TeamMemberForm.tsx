@@ -19,6 +19,8 @@ export function TeamMemberForm({
   member,
   cancelHref,
   deleteSlot,
+  id,
+  onCancel,
 }: {
   action: (previous: ActionState, formData: FormData) => Promise<ActionState>;
   labels: {
@@ -31,6 +33,10 @@ export function TeamMemberForm({
   member?: TeamMemberRow;
   cancelHref: string;
   deleteSlot?: React.ReactNode;
+  /** Lets buttons elsewhere on the page (the header's) submit this form. */
+  id?: string;
+  /** Set when the form is opened in place over the member's profile. */
+  onCancel?: () => void;
 }) {
   const [state, formAction] = useActionState(action, idleState);
   const errors = state.fieldErrors ?? {};
@@ -40,7 +46,7 @@ export function TeamMemberForm({
     listToLines(member?.[field] ?? [], locale);
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form id={id} action={formAction} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {member && <input type="hidden" name="id" value={member.id} />}
 
@@ -189,6 +195,7 @@ export function TeamMemberForm({
         saveLabel={common.save}
         savingLabel={common.saving}
         cancelHref={cancelHref}
+        onCancel={onCancel}
         cancelLabel={common.cancel}
         extra={deleteSlot}
       />
