@@ -318,3 +318,32 @@ export function IconArrowRight({ className }: IconProps) {
     </Svg>
   );
 }
+
+export function IconCheckCircle({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <circle cx="10" cy="10" r="7.75" />
+      <path d="m6.75 10.25 2.25 2.25 4.25-4.75" />
+    </Svg>
+  );
+}
+
+/** A person crossed out: someone who did not come. */
+export function IconUserOff({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <circle cx="8.5" cy="6.5" r="3" />
+      <path d="M2.75 17c0-2.9 2.57-5 5.75-5 1.2 0 2.32.3 3.25.82" />
+      <path d="m13.5 12.5 4 4M17.5 12.5l-4 4" />
+    </Svg>
+  );
+}
+
+export function IconBan({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <circle cx="10" cy="10" r="7.75" />
+      <path d="m4.6 15.4 10.8-10.8" />
+    </Svg>
+  );
+}

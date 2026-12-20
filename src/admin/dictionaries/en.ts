@@ -229,6 +229,22 @@ export const en: AdminDictionary = {
     markCompleted: "Mark completed",
     markNoShow: "Mark as no-show",
     cancelAppointment: "Cancel appointment",
+    statusDialog: {
+      confirmedTitle: "Confirm this appointment?",
+      completedTitle: "Mark this appointment as completed?",
+      noShowTitle: "Mark that the patient did not come?",
+      cancelledTitle: "Cancel this appointment?",
+      confirmedBody: "The appointment moves to “Confirmed”.",
+      completedBody: "The appointment moves to “Completed”.",
+      noShowBody: "The appointment moves to “No-show”.",
+      cancelledBody:
+        "The appointment moves to “Cancelled”. The patient is not told about the cancellation.",
+      changeLater: "You can change the status again later.",
+      confirmedAction: "Yes, confirm",
+      completedAction: "Yes, completed",
+      noShowAction: "Yes, no-show",
+      cancelledAction: "Yes, cancel it",
+    },
     deleteConfirm: "Delete this appointment for good?",
     deleteConfirmBody:
       "Deleting cannot be undone. To keep the history, cancel the appointment instead.",
