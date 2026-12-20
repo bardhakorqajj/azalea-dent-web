@@ -173,7 +173,6 @@ export default async function AppointmentsPage({
           search={params.q}
           searchLabel={dict.common.search}
           searchPlaceholder={dict.common.searchPlaceholder}
-          submitLabel={dict.common.filter}
           clearHref="/appointments"
           clearLabel={dict.common.clearFilters}
           hasFilters={hasFilters}

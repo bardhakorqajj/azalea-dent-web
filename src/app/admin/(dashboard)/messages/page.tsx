@@ -140,24 +140,28 @@ export default async function MessagesPage({
           search={params.q}
           searchLabel={dict.common.search}
           searchPlaceholder={dict.common.searchPlaceholder}
-          submitLabel={dict.common.filter}
           clearHref="/messages"
           clearLabel={dict.common.clearFilters}
           hasFilters={hasFilters}
-          tabs={{
-            name: "status",
-            label: dict.common.status,
-            value: oneOf(MESSAGE_STATUSES, params.status) ?? "",
-            options: [
-              { value: "", label: dict.common.all },
-              { value: "new", label: dict.messages.statusNew },
-              { value: "in_progress", label: dict.messages.statusInProgress },
-              { value: "replied", label: dict.messages.statusReplied },
-              { value: "archived", label: dict.messages.statusArchived },
-              { value: "spam", label: dict.messages.statusSpam },
-            ],
+          panel={{
+            label: dict.common.filters,
+            applyLabel: dict.common.apply,
+            cancelLabel: dict.common.cancel,
           }}
           selects={[
+            {
+              name: "status",
+              label: dict.common.status,
+              value: oneOf(MESSAGE_STATUSES, params.status) ?? "",
+              options: [
+                { value: "", label: dict.common.all },
+                { value: "new", label: dict.messages.statusNew },
+                { value: "in_progress", label: dict.messages.statusInProgress },
+                { value: "replied", label: dict.messages.statusReplied },
+                { value: "archived", label: dict.messages.statusArchived },
+                { value: "spam", label: dict.messages.statusSpam },
+              ],
+            },
             {
               name: "unread",
               label: dict.messages.unread,

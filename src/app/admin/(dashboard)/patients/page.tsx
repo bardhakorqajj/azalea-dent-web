@@ -80,10 +80,14 @@ export default async function PatientsPage({
           search={params.q}
           searchLabel={dict.common.search}
           searchPlaceholder={dict.common.searchPlaceholder}
-          submitLabel={dict.common.filter}
           clearHref="/patients"
           clearLabel={dict.common.clearFilters}
           hasFilters={hasFilters}
+          panel={{
+            label: dict.common.filters,
+            applyLabel: dict.common.apply,
+            cancelLabel: dict.common.cancel,
+          }}
           selects={[
             {
               name: "archived",

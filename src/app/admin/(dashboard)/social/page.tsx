@@ -101,25 +101,29 @@ export default async function SocialPage({
           search={params.q}
           searchLabel={dict.common.search}
           searchPlaceholder={dict.common.searchPlaceholder}
-          submitLabel={dict.common.filter}
           clearHref="/social"
           clearLabel={dict.common.clearFilters}
           hasFilters={hasFilters}
-          tabs={{
-            name: "status",
-            label: dict.common.status,
-            value: oneOf(SOCIAL_STATUSES, params.status) ?? "",
-            options: [
-              { value: "", label: dict.common.all },
-              { value: "draft", label: dict.social.statusDraft },
-              { value: "ready_for_approval", label: dict.social.statusReady },
-              { value: "approved", label: dict.social.statusApproved },
-              { value: "scheduled", label: dict.social.statusScheduled },
-              { value: "published", label: dict.social.statusPublished },
-              { value: "failed", label: dict.social.statusFailed },
-            ],
+          panel={{
+            label: dict.common.filters,
+            applyLabel: dict.common.apply,
+            cancelLabel: dict.common.cancel,
           }}
           selects={[
+            {
+              name: "status",
+              label: dict.common.status,
+              value: oneOf(SOCIAL_STATUSES, params.status) ?? "",
+              options: [
+                { value: "", label: dict.common.all },
+                { value: "draft", label: dict.social.statusDraft },
+                { value: "ready_for_approval", label: dict.social.statusReady },
+                { value: "approved", label: dict.social.statusApproved },
+                { value: "scheduled", label: dict.social.statusScheduled },
+                { value: "published", label: dict.social.statusPublished },
+                { value: "failed", label: dict.social.statusFailed },
+              ],
+            },
             {
               name: "platform",
               label: dict.social.platform,
