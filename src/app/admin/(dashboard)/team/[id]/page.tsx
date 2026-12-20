@@ -2,22 +2,24 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getAdminContext } from "@/admin/locale";
-import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
-import { IconTrash } from "@/components/admin/Icons";
 import { Toast } from "@/components/admin/Toast";
-import { Breadcrumbs, PageHeader } from "@/components/admin/Ui";
-import { localeNames } from "@/i18n/config";
+import { Breadcrumbs } from "@/components/admin/Ui";
+import { localeNames, path } from "@/i18n/config";
 import { readCsrfToken } from "@/lib/admin/session";
 import { getTeamMember } from "@/lib/db/repos/team";
 import { teamMemberWithShippedTranslations } from "@/lib/public/translations";
 import { asUuid } from "@/lib/db/sql";
+import { siteUrl } from "@/lib/site";
 
-import { deleteTeamMemberAction, updateTeamMemberAction } from "../actions";
-import { TeamMemberForm } from "../TeamMemberForm";
+import { TeamMemberDetails } from "../TeamMemberDetails";
 
 export const metadata: Metadata = { title: "Anëtari" };
 
-export default async function EditTeamMemberPage({
+/**
+ * One team member: the profile as the website shows it, with Ndrysho to
+ * edit it in place (`TeamMemberDetails`).
+ */
+export default async function TeamMemberPage({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -26,7 +28,7 @@ export default async function EditTeamMemberPage({
   const id = asUuid(raw);
   if (!id) notFound();
 
-  const { dict } = await getAdminContext();
+  const { dict, locale } = await getAdminContext();
   const [member, csrfToken] = await Promise.all([getTeamMember(id), readCsrfToken()]);
   if (!member) notFound();
 
@@ -39,34 +41,23 @@ export default async function EditTeamMemberPage({
           { label: member.name },
         ]}
       />
-      <PageHeader title={member.name} description={dict.team.editTitle} />
 
       <Toast
         closeLabel={dict.common.close}
         messages={{ saved: dict.team.savedNotice, error: dict.errors.body }}
       />
 
-      <div className="mt-5">
-        <TeamMemberForm
-          action={updateTeamMemberAction}
-          csrfToken={csrfToken ?? ""}
-          member={teamMemberWithShippedTranslations(member)}
-          cancelHref="/team"
-          localeLabels={localeNames}
-          labels={{ team: dict.team, common: dict.common, gallery: dict.gallery }}
-          deleteSlot={
-            <ConfirmSubmit
-              formAction={deleteTeamMemberAction}
-              label={dict.common.delete}
-              title={dict.team.deleteConfirm}
-              body={dict.team.deleteConfirmBody}
-              confirmLabel={dict.common.delete}
-              cancelLabel={dict.common.cancel}
-              icon={<IconTrash className="h-4 w-4" />}
-            />
-          }
-        />
-      </div>
+      {/* Keyed on the row's last change, so after a save the page opens on
+          the profile again rather than staying in the form. */}
+      <TeamMemberDetails
+        key={member.updated_at.toISOString()}
+        member={teamMemberWithShippedTranslations(member)}
+        csrf={csrfToken ?? ""}
+        /* Members have no page of their own: they appear on About. */
+        publicHref={member.is_active ? `${siteUrl()}${path(locale, "/about")}` : null}
+        localeLabels={localeNames}
+        labels={{ team: dict.team, common: dict.common, gallery: dict.gallery }}
+      />
     </>
   );
 }

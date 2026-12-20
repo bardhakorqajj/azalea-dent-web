@@ -394,6 +394,8 @@ export const en: AdminDictionary = {
     create: "New member",
     createTitle: "New team member",
     editTitle: "Edit team member",
+    editDetails: "Edit",
+    profile: "Profile",
     role: "Position",
     bio: "Biography",
     qualifications: "Qualifications",

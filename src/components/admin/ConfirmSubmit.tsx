@@ -29,6 +29,7 @@ export function ConfirmSubmit({
   name,
   value,
   formAction,
+  form,
 }: {
   label: string;
   title: string;
@@ -51,6 +52,8 @@ export function ConfirmSubmit({
    * was asked to remove.
    */
   formAction?: (formData: FormData) => void | Promise<void>;
+  /** The id of the form to submit, for a button placed outside it. */
+  form?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -58,6 +61,7 @@ export function ConfirmSubmit({
     <>
       <button
         type="submit"
+        form={form}
         name={name}
         value={value}
         formAction={formAction}
@@ -98,6 +102,7 @@ export function ConfirmSubmit({
                 when one is given, otherwise to the form's own action. */}
             <button
               type="submit"
+              form={form}
               name={name}
               value={value}
               formAction={formAction}
