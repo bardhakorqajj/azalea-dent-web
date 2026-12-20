@@ -98,7 +98,7 @@ export function FilterPanel({
         id={`${id}-panel`}
         data-filter-panel=""
         hidden={!open}
-        className="absolute top-full right-0 z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface shadow-overlay"
+        className="absolute top-full right-0 z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface shadow-overlay sm:right-auto sm:left-0"
       >
         <div key={draft} className="space-y-3.5 p-3.5">
           {children}
