@@ -8,6 +8,7 @@ import {
   LocalisedField,
 } from "@/components/admin/Fields";
 import { FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { SelectMenu } from "@/components/admin/SelectMenu";
 import { Callout, Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import type { Locale } from "@/i18n/config";
 import { idleState, type ActionState } from "@/lib/admin/forms";
@@ -85,24 +86,24 @@ export function GalleryImageForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             {/* Controlled, so the consent warning below reacts as the kind is
-                changed. React renders the selected option on the server too,
-                so this still submits the right value before hydration. */}
+                changed. The value is rendered on the server too, so it still
+                submits the right kind before hydration. */}
             <div>
               <label htmlFor="kind" className="admin-label mb-1.5">
                 {t.kind}
               </label>
-              <select
+              <SelectMenu
                 id="kind"
                 name="kind"
                 value={kind}
-                onChange={(event) => setKind(event.target.value as GalleryKind)}
-                className="admin-control admin-select"
-              >
-                <option value="clinic">{t.kindClinic}</option>
-                <option value="work">{t.kindWork}</option>
-                <option value="team">{t.kindTeam}</option>
-                <option value="other">{t.kindOther}</option>
-              </select>
+                onValueChange={(value) => setKind(value as GalleryKind)}
+                options={[
+                  { value: "clinic", label: t.kindClinic },
+                  { value: "work", label: t.kindWork },
+                  { value: "team", label: t.kindTeam },
+                  { value: "other", label: t.kindOther },
+                ]}
+              />
             </div>
           </div>
         </CardBody>

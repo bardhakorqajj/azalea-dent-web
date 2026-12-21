@@ -9,6 +9,7 @@ import {
   SelectField,
   TextField,
   TextareaField,
+  TimeField,
   type SelectOption,
 } from "@/components/admin/Fields";
 import { FormColumns, FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
@@ -141,10 +142,10 @@ export function AppointmentForm({
                     defaultValue={appointment?.scheduled_date}
                     error={errors.scheduledDate}
                   />
-                  <TextField
+                  <TimeField
                     name="scheduledTime"
                     label={t.scheduledTime}
-                    type="time"
+                    labels={common}
                     defaultValue={appointment?.scheduled_time}
                     hint={t.noTime}
                     error={errors.scheduledTime}

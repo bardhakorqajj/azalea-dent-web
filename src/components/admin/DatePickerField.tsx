@@ -17,6 +17,7 @@ import {
 } from "./calendar";
 import { Field } from "./Fields";
 import { IconCalendar, IconChevronLeft, IconChevronRight, IconClose } from "./Icons";
+import { TimePicker } from "./TimePicker";
 
 /**
  * A form field for one day, in the dashboard's own calendar rather than the
@@ -35,6 +36,9 @@ import { IconCalendar, IconChevronLeft, IconChevronRight, IconClose } from "./Ic
 export type DatePickerLabels = Pick<
   AdminDictionary["common"],
   | "pickDate"
+  | "clearTime"
+  | "hour"
+  | "minute"
   | "clearDate"
   | "previousMonth"
   | "nextMonth"
@@ -118,6 +122,8 @@ export function DatePickerField({
 
   function choose(day: string) {
     setValue(day);
+    /* Show the time that will be saved, rather than a blank. */
+    if (withTime && !time) setTime("09:00");
     setOpen(false);
     buttonRef.current?.focus();
   }
@@ -208,13 +214,13 @@ export function DatePickerField({
         </div>
 
         {withTime && (
-          <input
-            type="time"
-            aria-label={label}
+          <TimePicker
+            ariaLabel={label}
             value={time}
-            onChange={(event) => setTime(event.target.value)}
+            onValueChange={setTime}
+            labels={labels}
+            required
             disabled={!value}
-            className="admin-control tnum"
           />
         )}
 
