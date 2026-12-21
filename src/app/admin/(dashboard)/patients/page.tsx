@@ -156,6 +156,24 @@ export default async function PatientsPage({
                           <Badge tone="neutral">{dict.patients.archived}</Badge>
                         </span>
                       )}
+                      {/* On a narrow screen the phone and email columns are
+                          hidden, so they show under the name instead. */}
+                      {row.phone && (
+                        <a
+                          href={`tel:${row.phone.replace(/[^\d+]/g, "")}`}
+                          className="tnum mt-0.5 block text-[0.75rem] text-fg-muted hover:underline sm:hidden"
+                        >
+                          {row.phone}
+                        </a>
+                      )}
+                      {row.email && (
+                        <a
+                          href={`mailto:${row.email}`}
+                          className="mt-0.5 block text-[0.75rem] break-all text-fg-muted hover:underline lg:hidden"
+                        >
+                          {row.email}
+                        </a>
+                      )}
                     </td>
                     <td className="hidden sm:table-cell">
                       {row.phone ? (
