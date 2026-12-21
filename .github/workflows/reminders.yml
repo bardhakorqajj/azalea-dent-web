@@ -1,0 +1,38 @@
+name: Appointment reminders
+
+# Every 15 minutes, sends the reminders that have come due: a notification to
+# the clinic's phones and an email, 12 hours before each appointment.
+# GitHub may start a scheduled run a few minutes late; a reminder is then a
+# few minutes late too, never lost.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   CRON_SECRET    the same value as the site's CRON_SECRET on Vercel
+#   REMINDERS_URL  the site's address, e.g. https://azalea-dent.org
+# Until both are set, each run says so and stops without failing.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send due reminders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          REMINDERS_URL: ${{ secrets.REMINDERS_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$REMINDERS_URL" ]; then
+            echo "::notice::Reminders are not set up yet: add the CRON_SECRET and REMINDERS_URL secrets."
+            exit 0
+          fi
+          node scripts/send-reminders.mjs

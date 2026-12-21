@@ -521,3 +521,41 @@ Worth doing once on the live site, in this order:
 5. Send the appointment form on the public site. The request arrives by email
    as before, *and* appears in **Appointments** as pending.
 6. Sign out. Then try a dashboard page again — it returns you to sign-in.
+
+## 16. Appointment reminders, 12 hours before
+
+Twelve hours before each appointment that is waiting or confirmed, the clinic
+gets a reminder: a notification on every phone that switched notifications on
+in the dashboard, and an email to **azaleadent@hotmail.com** (or to
+`APPOINTMENT_TO_EMAIL` if that is set). The email uses the Resend key from
+step 2; without it only the phones are told. An appointment with only a part
+of the day counts as 09:00 (morning), the opening time (afternoon) or 17:00
+(evening). Each appointment is reminded once, and again if it is moved to
+another time.
+
+Something has to start the check every few minutes. This repository does that
+with a GitHub workflow (`.github/workflows/reminders.yml`, every 15 minutes),
+which works on any Vercel plan. To switch it on:
+
+1. Make up a long random secret, e.g. with `openssl rand -hex 32`.
+2. **Vercel** → the project → **Settings** → **Environment Variables** → add
+   **`CRON_SECRET`** with that value (Production) → redeploy.
+3. Apply the database change: `npm run db:migrate` (migration 0005). Until
+   then the check answers that the migration is missing and sends nothing.
+4. **GitHub** → the repository → **Settings** → **Secrets and variables** →
+   **Actions** → **New repository secret**, twice:
+   - **`CRON_SECRET`**: the same value as on Vercel.
+   - **`REMINDERS_URL`**: the site's address, `https://azalea-dent.org`.
+5. **GitHub** → **Actions** → **Appointment reminders** → **Run workflow** to
+   try it at once. The log says how many reminders went out.
+
+To send what is due by hand, from a computer with `CRON_SECRET` and
+`REMINDERS_URL` in `.env.local`:
+
+```bash
+npm run reminders
+```
+
+On a paid Vercel plan, Vercel Cron can call `/api/cron/reminders` instead
+(it sends `CRON_SECRET` the same way); then the GitHub workflow can be
+disabled.
