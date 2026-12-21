@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import type { AdminDictionary } from "@/admin/get-dictionary";
+import { DatePickerField } from "@/components/admin/DatePickerField";
 import { TextField, TextareaField } from "@/components/admin/Fields";
 import { FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
 import { Callout, Card, CardBody, CardHeader } from "@/components/admin/Ui";
@@ -74,10 +75,10 @@ export function PatientForm({
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField
+            <DatePickerField
               name="dateOfBirth"
               label={`${t.dateOfBirth} (${common.optional})`}
-              type="date"
+              labels={common}
               defaultValue={patient?.date_of_birth}
               error={errors.dateOfBirth}
             />

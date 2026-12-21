@@ -127,6 +127,25 @@ export async function deleteById(
  * feeding a non-uuid to a uuid column raises a database error rather than
  * simply not matching — so ids are checked before they reach a query.
  */
+/**
+ * One filter condition matching any of several values, or nothing to add
+ * when there are none (or "all"): `status = any($3::text[])`. A single value
+ * still works, so callers that pass one need no change.
+ */
+export function anyOf(
+  column: string,
+  value: string | readonly string[] | null | undefined,
+  params: unknown[],
+  cast: "text" | "uuid" = "text",
+): string | null {
+  const values = (Array.isArray(value) ? value : value ? [value] : []).filter(
+    (item: string) => item !== "" && item !== "all",
+  );
+  if (values.length === 0) return null;
+  params.push(values);
+  return `${column} = any($${params.length}::${cast}[])`;
+}
+
 export function asUuid(value: unknown): string | null {
   return typeof value === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)

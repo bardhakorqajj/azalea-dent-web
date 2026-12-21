@@ -87,16 +87,15 @@ export default async function PatientsPage({
             label: dict.common.filters,
             applyLabel: dict.common.apply,
             cancelLabel: dict.common.cancel,
+            allLabel: dict.common.all,
+            selectedLabel: dict.common.selectedCount,
           }}
           selects={[
             {
               name: "archived",
               label: dict.patients.showArchived,
-              value: includeArchived ? "1" : "",
-              options: [
-                { value: "", label: dict.common.no },
-                { value: "1", label: dict.common.yes },
-              ],
+              values: includeArchived ? ["1"] : [],
+              options: [{ value: "1", label: dict.common.yes }],
             },
           ]}
         />

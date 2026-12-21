@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import type { AdminDictionary } from "@/admin/get-dictionary";
+import { DatePickerField } from "@/components/admin/DatePickerField";
 import {
   CheckboxField,
   LocalisedField,
@@ -99,10 +100,10 @@ export function ReviewForm({
                       { value: "other", label: t.sourceOther },
                     ]}
                   />
-                  <TextField
+                  <DatePickerField
                     name="reviewedOn"
                     label={t.reviewedOn}
-                    type="date"
+                    labels={common}
                     defaultValue={review?.reviewed_on}
                   />
                 </div>

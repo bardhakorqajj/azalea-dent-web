@@ -1,5 +1,5 @@
 import { execute, query, queryOne } from "@/lib/db/client";
-import { deleteById, json, nextPosition, reorderRow, slugAvailable } from "@/lib/db/sql";
+import { anyOf, deleteById, json, nextPosition, reorderRow, slugAvailable } from "@/lib/db/sql";
 import type {
   GalleryCategoryRow,
   GalleryImageRow,
@@ -45,7 +45,7 @@ const JOINED = `
 
 export async function listGalleryImages(filters: {
   categoryId?: string;
-  kind?: GalleryKind | "all";
+  kind?: GalleryKind | GalleryKind[] | "all";
   publishedOnly?: boolean;
 } = {}): Promise<GalleryImageWithMedia[]> {
   const conditions: string[] = [];
@@ -55,10 +55,8 @@ export async function listGalleryImages(filters: {
     params.push(filters.categoryId);
     conditions.push(`g.category_id = $${params.length}::uuid`);
   }
-  if (filters.kind && filters.kind !== "all") {
-    params.push(filters.kind);
-    conditions.push(`g.kind = $${params.length}`);
-  }
+  const kind = anyOf("g.kind", filters.kind, params);
+  if (kind) conditions.push(kind);
   if (filters.publishedOnly) conditions.push("g.is_published = true");
 
   const where = conditions.length > 0 ? `where ${conditions.join(" and ")}` : "";

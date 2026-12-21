@@ -3,6 +3,7 @@ import { FilterForm } from "./FilterForm";
 import { FilterPanel } from "./FilterPanel";
 import { IconSearch } from "./Icons";
 import { ListLink } from "./ListNavigation";
+import { MultiSelectField } from "./MultiSelectField";
 import { buttonClass } from "./Ui";
 
 /**
@@ -21,10 +22,16 @@ import { buttonClass } from "./Ui";
  * button, or with no dropdown as a form with a single field does.
  */
 
+/**
+ * A filter that can hold several values: a dropdown of options to tick, any
+ * number at once, and none ticked means no filter. An option with an empty
+ * value (an old "All") is left out, since ticking nothing is "all".
+ */
 export type FilterSelect = {
   name: string;
   label: string;
-  value: string;
+  /** The values ticked now. */
+  values: string[];
   options: { value: string; label: string }[];
 };
 
@@ -48,7 +55,15 @@ export function FilterBar({
   searchLabel?: string;
   selects?: FilterSelect[];
   /** The "Filtrat" dropdown's words; needed whenever there are selects. */
-  panel?: { label: string; applyLabel: string; cancelLabel: string };
+  panel?: {
+    label: string;
+    applyLabel: string;
+    cancelLabel: string;
+    /** A multi-select with nothing ticked: "Të gjitha". */
+    allLabel: string;
+    /** "{count} të zgjedhura". */
+    selectedLabel: string;
+  };
   dateRange?: {
     label: string;
     from?: string;
@@ -64,7 +79,7 @@ export function FilterBar({
   children?: React.ReactNode;
 }) {
   const activeCount =
-    selects.filter((select) => select.value).length +
+    selects.filter((select) => select.values.length > 0).length +
     (dateRange?.from || dateRange?.to ? 1 : 0);
   const hasPanel = panel && (selects.length > 0 || dateRange);
 
@@ -96,23 +111,15 @@ export function FilterBar({
             activeCount={activeCount}
           >
             {selects.map((select) => (
-              <div key={select.name}>
-                <label htmlFor={`filter-${select.name}`} className="admin-label mb-1">
-                  {select.label}
-                </label>
-                <select
-                  id={`filter-${select.name}`}
-                  name={select.name}
-                  defaultValue={select.value}
-                  className="admin-control admin-select"
-                >
-                  {select.options.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <MultiSelectField
+                key={select.name}
+                name={select.name}
+                label={select.label}
+                options={select.options.filter((option) => option.value !== "")}
+                defaultValues={select.values}
+                allLabel={panel.allLabel}
+                selectedLabel={panel.selectedLabel}
+              />
             ))}
             {dateRange && (
               <DateRangeField

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import type { AdminDictionary } from "@/admin/get-dictionary";
+import { DatePickerField } from "@/components/admin/DatePickerField";
 import {
   SelectField,
   TextField,
@@ -141,10 +142,11 @@ export function SocialPostForm({
                       { value: "failed", label: t.statusFailed },
                     ]}
                   />
-                  <TextField
+                  <DatePickerField
                     name="scheduledFor"
                     label={t.scheduledFor}
-                    type="datetime-local"
+                    labels={common}
+                    withTime
                     defaultValue={scheduledValue}
                     error={errors.scheduledFor}
                   />

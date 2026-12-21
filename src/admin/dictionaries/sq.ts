@@ -89,6 +89,17 @@ export const sq = {
     thisMonth: "Këtë muaj",
     selectPlaceholder: "Zgjidh…",
     andMore: "dhe {count} të tjera",
+    pickDate: "Zgjidh datën",
+    clearDate: "Hiq datën",
+    previousMonth: "Muaji i mëparshëm",
+    nextMonth: "Muaji tjetër",
+    selectedCount: "{count} të zgjedhura",
+    monthNames: [
+      "janar", "shkurt", "mars", "prill", "maj", "qershor",
+      "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor",
+    ],
+    /** Monday first. */
+    weekdayNames: ["Hë", "Ma", "Më", "En", "Pr", "Sh", "Di"],
   },
 
   nav: {

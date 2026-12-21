@@ -20,9 +20,9 @@ import { formatPrice, priceGroups } from "@/content/prices";
 import { path } from "@/i18n/config";
 import { serviceOptions } from "@/lib/db/repos/services";
 import { listTreatments } from "@/lib/db/repos/treatments";
-import { pageNumber } from "@/lib/db/sql";
+import { asUuid, pageNumber } from "@/lib/db/sql";
 import { databaseReady } from "@/lib/db/status";
-import { text } from "@/lib/db/types";
+import { paramValues, text } from "@/lib/db/types";
 import { publicServices } from "@/lib/public/services";
 import { siteUrl } from "@/lib/site";
 
@@ -58,17 +58,19 @@ export default async function TreatmentsPage({
     );
   }
 
+  const serviceIds = paramValues(params.service).filter((id) => asUuid(id) !== null);
+
   const [page, services, website] = await Promise.all([
     listTreatments({
       search: params.q,
-      serviceId: params.service,
+      serviceId: serviceIds,
       page: pageNumber(params.page),
     }),
     serviceOptions(),
     publicServices(),
   ]);
 
-  const hasFilters = Boolean(params.q || params.service);
+  const hasFilters = Boolean(params.q || serviceIds.length);
 
   /* The website's services in their order, each with its price table, matched
      to the dashboard's service by slug so the Shërbimi filter applies. */
@@ -85,7 +87,9 @@ export default async function TreatmentsPage({
       return { slug: service.slug, id, title: service.title[locale], items };
     })
     .filter(
-      (group) => group.items.length > 0 && (!params.service || group.id === params.service),
+      (group) =>
+        group.items.length > 0 &&
+        (serviceIds.length === 0 || (group.id !== null && serviceIds.includes(group.id))),
     );
 
   return (
@@ -123,14 +127,15 @@ export default async function TreatmentsPage({
             label: dict.common.filters,
             applyLabel: dict.common.apply,
             cancelLabel: dict.common.cancel,
+            allLabel: dict.common.all,
+            selectedLabel: dict.common.selectedCount,
           }}
           selects={[
             {
               name: "service",
               label: dict.treatments.parentService,
-              value: params.service ?? "",
+              values: serviceIds,
               options: [
-                { value: "", label: dict.common.all },
                 ...services.map((service) => ({
                   value: service.id,
                   label: text(service.title, locale),
@@ -269,7 +274,7 @@ export default async function TreatmentsPage({
             <Pagination
               page={page}
               basePath="/treatments"
-              params={{ q: params.q, service: params.service }}
+              params={{ q: params.q, service: serviceIds.join(",") || undefined }}
               labels={{
                 previous: dict.common.previous,
                 next: dict.common.next,

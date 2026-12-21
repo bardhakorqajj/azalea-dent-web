@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { execute, query, queryOne } from "@/lib/db/client";
-import { deleteById, likeTerm } from "@/lib/db/sql";
+import { anyOf, deleteById, likeTerm } from "@/lib/db/sql";
 import {
   toPage,
   type MessageRow,
@@ -22,7 +22,7 @@ const PER_PAGE = 20;
 
 export type MessageFilters = {
   search?: string;
-  status?: MessageStatus | "all";
+  status?: MessageStatus | MessageStatus[] | "all";
   unreadOnly?: boolean;
   page?: number;
 };
@@ -41,10 +41,8 @@ export async function listMessages(filters: MessageFilters = {}): Promise<Page<M
     );
   }
 
-  if (filters.status && filters.status !== "all") {
-    params.push(filters.status);
-    conditions.push(`status = $${params.length}`);
-  }
+  const status = anyOf("status", filters.status, params);
+  if (status) conditions.push(status);
 
   if (filters.unreadOnly) conditions.push("is_read = false");
 

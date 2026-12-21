@@ -254,3 +254,16 @@ describe("isUnlistedDeployment", () => {
     expect(isUnlistedDeployment()).toBe(false);
   });
 });
+
+describe("filter parameters with several values", () => {
+  it("reads comma-separated and repeated parameters alike", async () => {
+    const { manyOf, paramValues } = await import("@/lib/db/types");
+    expect(paramValues("pending,confirmed")).toEqual(["pending", "confirmed"]);
+    expect(paramValues(["pending", "confirmed,pending"])).toEqual(["pending", "confirmed"]);
+    expect(paramValues(undefined)).toEqual([]);
+    expect(manyOf(["pending", "confirmed"] as const, "pending,bogus, ,confirmed")).toEqual([
+      "pending",
+      "confirmed",
+    ]);
+  });
+});

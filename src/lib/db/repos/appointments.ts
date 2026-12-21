@@ -1,5 +1,5 @@
 import { execute, query, queryOne } from "@/lib/db/client";
-import { deleteById, likeTerm } from "@/lib/db/sql";
+import { anyOf, deleteById, likeTerm } from "@/lib/db/sql";
 import {
   toPage,
   type AppointmentRow,
@@ -53,10 +53,12 @@ const FROM_WITH_NAMES = `
 
 export type AppointmentFilters = {
   search?: string;
-  status?: AppointmentStatus | "all";
+  /** One status or several; "all" or none for every status. */
+  status?: AppointmentStatus | AppointmentStatus[] | "all";
   from?: string;
   to?: string;
-  serviceId?: string;
+  /** One service or several. */
+  serviceId?: string | string[];
   teamMemberId?: string;
   patientId?: string;
   page?: number;
@@ -80,10 +82,8 @@ function buildFilters(filters: AppointmentFilters): {
     );
   }
 
-  if (filters.status && filters.status !== "all") {
-    params.push(filters.status);
-    conditions.push(`a.status = $${params.length}`);
-  }
+  const status = anyOf("a.status", filters.status, params);
+  if (status) conditions.push(status);
 
   if (filters.from) {
     params.push(filters.from);
@@ -95,10 +95,8 @@ function buildFilters(filters: AppointmentFilters): {
     conditions.push(`a.scheduled_date <= $${params.length}::date`);
   }
 
-  if (filters.serviceId) {
-    params.push(filters.serviceId);
-    conditions.push(`a.service_id = $${params.length}::uuid`);
-  }
+  const service = anyOf("a.service_id", filters.serviceId, params, "uuid");
+  if (service) conditions.push(service);
 
   if (filters.teamMemberId) {
     params.push(filters.teamMemberId);

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import type { AdminDictionary } from "@/admin/get-dictionary";
+import { DatePickerField } from "@/components/admin/DatePickerField";
 import {
   CheckboxField,
   SelectField,
@@ -132,10 +133,10 @@ export function AppointmentForm({
               <CardHeader title={t.detailsTitle} />
               <CardBody className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <TextField
+                  <DatePickerField
                     name="scheduledDate"
                     label={t.scheduledDate}
-                    type="date"
+                    labels={common}
                     required
                     defaultValue={appointment?.scheduled_date}
                     error={errors.scheduledDate}

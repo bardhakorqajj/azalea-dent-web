@@ -27,7 +27,7 @@ import { readCsrfToken } from "@/lib/admin/session";
 import { listMessages } from "@/lib/db/repos/messages";
 import { pageNumber } from "@/lib/db/sql";
 import { databaseReady } from "@/lib/db/status";
-import { MESSAGE_STATUSES, oneOf } from "@/lib/db/types";
+import { manyOf, MESSAGE_STATUSES } from "@/lib/db/types";
 
 import { createMessageAction } from "./actions";
 
@@ -56,10 +56,11 @@ export default async function MessagesPage({
   }
 
   const unreadOnly = params.unread === "1";
+  const statuses = manyOf(MESSAGE_STATUSES, params.status);
   const [page, csrfToken] = await Promise.all([
     listMessages({
       search: params.q,
-      status: oneOf(MESSAGE_STATUSES, params.status) ?? "all",
+      status: statuses,
       unreadOnly,
       page: pageNumber(params.page),
     }),
@@ -67,7 +68,7 @@ export default async function MessagesPage({
   ]);
 
   const csrf = csrfToken ?? "";
-  const hasFilters = Boolean(params.q || params.status || unreadOnly);
+  const hasFilters = Boolean(params.q || statuses.length || unreadOnly);
 
   return (
     <>
@@ -147,14 +148,15 @@ export default async function MessagesPage({
             label: dict.common.filters,
             applyLabel: dict.common.apply,
             cancelLabel: dict.common.cancel,
+            allLabel: dict.common.all,
+            selectedLabel: dict.common.selectedCount,
           }}
           selects={[
             {
               name: "status",
               label: dict.common.status,
-              value: oneOf(MESSAGE_STATUSES, params.status) ?? "",
+              values: statuses,
               options: [
-                { value: "", label: dict.common.all },
                 { value: "new", label: dict.messages.statusNew },
                 { value: "in_progress", label: dict.messages.statusInProgress },
                 { value: "replied", label: dict.messages.statusReplied },
@@ -165,9 +167,8 @@ export default async function MessagesPage({
             {
               name: "unread",
               label: dict.messages.unread,
-              value: unreadOnly ? "1" : "",
+              values: unreadOnly ? ["1"] : [],
               options: [
-                { value: "", label: dict.common.all },
                 { value: "1", label: dict.messages.unread },
               ],
             },
@@ -259,7 +260,11 @@ export default async function MessagesPage({
             <Pagination
               page={page}
               basePath="/messages"
-              params={{ q: params.q, status: params.status, unread: params.unread }}
+              params={{
+                q: params.q,
+                status: statuses.join(",") || undefined,
+                unread: unreadOnly ? "1" : undefined,
+              }}
               labels={{
                 previous: dict.common.previous,
                 next: dict.common.next,

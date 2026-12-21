@@ -9,7 +9,7 @@ import { useListNavigation, useRefreshOnHistory } from "./ListNavigation";
  * filtered view has an address. With JavaScript it applies in place instead —
  * the list re-renders and the page does not reload (see `ListNavigation.tsx`)
  * — and empty fields are left out of the address, so it reads
- * `?status=pending`, not `?q=&status=pending&service=&from=&to=`.
+ * `?status=pending,confirmed`, not `?q=&status=pending&status=confirmed&from=`.
  *
  * A dropdown or date in the toolbar applies as soon as it changes. Fields in
  * a `[data-filter-panel]` wait for that panel's Apply button.
@@ -27,10 +27,15 @@ export function FilterForm({
   useRefreshOnHistory();
 
   function apply(form: HTMLFormElement) {
-    const params = new URLSearchParams();
+    /* A filter with several values ticked posts its name once per value;
+       they go into the address as one comma-separated parameter. */
+    const values = new Map<string, string[]>();
     for (const [key, value] of new FormData(form)) {
-      if (typeof value === "string" && value.trim() !== "") params.set(key, value.trim());
+      if (typeof value !== "string" || value.trim() === "") continue;
+      values.set(key, [...(values.get(key) ?? []), value.trim()]);
     }
+    const params = new URLSearchParams();
+    for (const [key, list] of values) params.set(key, list.join(","));
     const query = params.toString();
     navigate(query ? `${action}?${query}` : action);
   }
