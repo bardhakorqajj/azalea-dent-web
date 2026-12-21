@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "qa:dashboard": "node scripts/qa-dashboard.mjs",
+    "reminders": "node scripts/send-reminders.mjs",
     "images": "node scripts/process-images.mjs",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
