@@ -37,7 +37,7 @@ import {
   type GalleryImageWithMedia,
 } from "@/lib/db/repos/gallery";
 import { databaseReady } from "@/lib/db/status";
-import { GALLERY_KINDS, oneOf, text } from "@/lib/db/types";
+import { GALLERY_KINDS, manyOf, text } from "@/lib/db/types";
 
 import {
   moveGalleryImageAction,
@@ -82,10 +82,11 @@ export default async function GalleryPage({
     );
   }
 
-  const kind = oneOf(GALLERY_KINDS, params.kind);
+  /* One type or several; none ticked shows them all. */
+  const kinds = manyOf(GALLERY_KINDS, params.kind);
 
   const [images, counts, csrfToken] = await Promise.all([
-    listGalleryImages({ kind: kind ?? "all" }),
+    listGalleryImages({ kind: kinds }),
     galleryCounts(),
     readCsrfToken(),
   ]);
@@ -100,13 +101,13 @@ export default async function GalleryPage({
 
   /* The public Gallery page's sections, in its order. A kind filter keeps the
      built-in photos only where they are of that kind. */
-  const showAll = !kind;
+  const showAll = kinds.length === 0;
   const sections: Section[] = [
     {
       key: "clinic",
       title: dict.gallery.sectionClinic,
       hint: dict.gallery.sectionClinicHint,
-      site: showAll || kind === "clinic" ? galleryOrder.map((key) => sitePhotos[key]) : [],
+      site: showAll || kinds.includes("clinic") ? galleryOrder.map((key) => sitePhotos[key]) : [],
       uploads: images.filter((image) => image.kind === "clinic" || image.kind === "other"),
       fit: "cover",
     },
@@ -114,7 +115,7 @@ export default async function GalleryPage({
       key: "work",
       title: dict.gallery.sectionWork,
       hint: dict.gallery.sectionWorkHint,
-      site: showAll || kind === "work" ? workPhotos : [],
+      site: showAll || kinds.includes("work") ? workPhotos : [],
       uploads: images.filter((image) => image.kind === "work"),
       fit: "contain",
     },
@@ -215,18 +216,20 @@ export default async function GalleryPage({
             action="/gallery"
             clearHref="/gallery"
             clearLabel={dict.common.clearFilters}
-            hasFilters={Boolean(kind)}
+            hasFilters={kinds.length > 0}
             panel={{
               label: dict.common.filters,
               applyLabel: dict.common.apply,
               cancelLabel: dict.common.cancel,
+              allLabel: dict.common.all,
+              selectedLabel: dict.common.selectedCount,
             }}
             selects={[
               {
                 name: "kind",
                 label: dict.gallery.kind,
-                value: kind ?? "",
-                options: [{ value: "", label: dict.common.all }, ...kindOptions],
+                values: kinds,
+                options: kindOptions,
               },
             ]}
           >

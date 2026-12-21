@@ -126,6 +126,31 @@ export function oneOf<T extends string>(
     : null;
 }
 
+/**
+ * The values of a filter that can hold several, narrowed to a fixed set.
+ *
+ * The dashboard's filters put them in one parameter, comma-separated
+ * (`?status=pending,confirmed`); a form posted without JavaScript repeats the
+ * parameter instead. Both read the same, unknown values are dropped, and
+ * each value appears once.
+ */
+export function manyOf<T extends string>(allowed: readonly T[], value: unknown): T[] {
+  return paramValues(value).filter((item): item is T =>
+    (allowed as readonly string[]).includes(item),
+  );
+}
+
+/** Every value in a query parameter, split on commas, without blanks or repeats. */
+export function paramValues(value: unknown): string[] {
+  const raw = Array.isArray(value) ? value : [value];
+  const items = raw
+    .filter((item): item is string => typeof item === "string")
+    .flatMap((item) => item.split(","))
+    .map((item) => item.trim())
+    .filter((item) => item !== "");
+  return [...new Set(items)];
+}
+
 // === Rows =================================================================
 
 export type MediaRow = {

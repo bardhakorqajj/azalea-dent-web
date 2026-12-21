@@ -1,5 +1,5 @@
 import { execute, query, queryOne } from "@/lib/db/client";
-import { deleteById, json, likeTerm, nextPosition, reorderRow, slugAvailable } from "@/lib/db/sql";
+import { anyOf, deleteById, json, likeTerm, nextPosition, reorderRow, slugAvailable } from "@/lib/db/sql";
 import { toPage, type LocalisedValue, type Page, type TreatmentRow } from "@/lib/db/types";
 
 /**
@@ -24,7 +24,7 @@ export type TreatmentWithService = TreatmentRow & {
 
 export async function listTreatments(filters: {
   search?: string;
-  serviceId?: string;
+  serviceId?: string | string[];
   page?: number;
 } = {}): Promise<Page<TreatmentWithService>> {
   const conditions: string[] = [];
@@ -36,10 +36,8 @@ export async function listTreatments(filters: {
     conditions.push(`(t.slug ilike ${p} escape '\\' or t.title::text ilike ${p} escape '\\')`);
   }
 
-  if (filters.serviceId) {
-    params.push(filters.serviceId);
-    conditions.push(`t.service_id = $${params.length}::uuid`);
-  }
+  const service = anyOf("t.service_id", filters.serviceId, params, "uuid");
+  if (service) conditions.push(service);
 
   const where = conditions.length > 0 ? `where ${conditions.join(" and ")}` : "";
 

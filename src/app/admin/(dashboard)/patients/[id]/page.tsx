@@ -11,6 +11,7 @@ import {
 } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
+import { DatePickerField } from "@/components/admin/DatePickerField";
 import { SelectField, TextField, TextareaField } from "@/components/admin/Fields";
 import { IconPlus } from "@/components/admin/Icons";
 import { SubmitButton } from "@/components/admin/SubmitButton";
@@ -284,10 +285,10 @@ export default async function PatientPage({
                   }))}
                 />
 
-                <TextField
+                <DatePickerField
                   name="performedOn"
                   label={dict.patients.performedOn}
-                  type="date"
+                  labels={dict.common}
                   required
                   defaultValue={todayIso()}
                 />

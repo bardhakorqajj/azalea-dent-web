@@ -33,8 +33,8 @@ import {
 } from "@/lib/db/repos/appointments";
 import { serviceOptions } from "@/lib/db/repos/services";
 import { databaseReady } from "@/lib/db/status";
-import { APPOINTMENT_STATUSES, oneOf, text } from "@/lib/db/types";
-import { pageNumber } from "@/lib/db/sql";
+import { APPOINTMENT_STATUSES, manyOf, paramValues, text } from "@/lib/db/types";
+import { asUuid, pageNumber } from "@/lib/db/sql";
 
 import { AppointmentCalendar } from "./AppointmentCalendar";
 
@@ -147,19 +147,23 @@ export default async function AppointmentsPage({
     );
   }
 
+  /* Status and service can each hold several values (`?status=pending,confirmed`). */
+  const statuses = manyOf(APPOINTMENT_STATUSES, params.status);
+  const serviceIds = paramValues(params.service).filter((id) => asUuid(id) !== null);
+
   const filters: AppointmentFilters = {
     search: params.q,
-    status: oneOf(APPOINTMENT_STATUSES, params.status) ?? "all",
+    status: statuses,
     from: params.from,
     to: params.to,
-    serviceId: params.service,
+    serviceId: serviceIds,
     page: pageNumber(params.page),
     order: "date_desc",
   };
 
   const page = await listAppointments(filters);
   const hasFilters = Boolean(
-    params.q || params.status || params.from || params.to || params.service,
+    params.q || statuses.length || params.from || params.to || serviceIds.length,
   );
 
   return (
@@ -180,6 +184,8 @@ export default async function AppointmentsPage({
             label: dict.common.filters,
             applyLabel: dict.common.apply,
             cancelLabel: dict.common.cancel,
+            allLabel: dict.common.all,
+            selectedLabel: dict.common.selectedCount,
           }}
           dateRange={{
             label: dict.common.dateRange,
@@ -202,9 +208,8 @@ export default async function AppointmentsPage({
             {
               name: "status",
               label: dict.common.status,
-              value: !filters.status || filters.status === "all" ? "" : filters.status,
+              values: statuses,
               options: [
-                { value: "", label: dict.common.all },
                 { value: "pending", label: dict.appointments.statusPending },
                 { value: "confirmed", label: dict.appointments.statusConfirmed },
                 { value: "completed", label: dict.appointments.statusCompleted },
@@ -215,9 +220,8 @@ export default async function AppointmentsPage({
             {
               name: "service",
               label: dict.appointments.service,
-              value: params.service ?? "",
+              values: serviceIds,
               options: [
-                { value: "", label: dict.common.all },
                 ...services.map((service) => ({
                   value: service.id,
                   label: text(service.title, locale),
@@ -324,10 +328,10 @@ export default async function AppointmentsPage({
               basePath="/appointments"
               params={{
                 q: params.q,
-                status: params.status,
+                status: statuses.join(",") || undefined,
                 from: params.from,
                 to: params.to,
-                service: params.service,
+                service: serviceIds.join(",") || undefined,
               }}
               labels={{
                 previous: dict.common.previous,

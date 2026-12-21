@@ -1,5 +1,5 @@
 import { execute, query, queryOne } from "@/lib/db/client";
-import { deleteById, json, likeTerm } from "@/lib/db/sql";
+import { anyOf, deleteById, json, likeTerm } from "@/lib/db/sql";
 import {
   toPage,
   type Page,
@@ -47,8 +47,8 @@ const STATUS_ORDER = `
 
 export async function listSocialPosts(filters: {
   search?: string;
-  status?: SocialStatus | "all";
-  platform?: SocialPlatform | "all";
+  status?: SocialStatus | SocialStatus[] | "all";
+  platform?: SocialPlatform | SocialPlatform[] | "all";
   page?: number;
 } = {}): Promise<Page<SocialPostRow>> {
   const conditions: string[] = [];
@@ -63,15 +63,11 @@ export async function listSocialPosts(filters: {
     );
   }
 
-  if (filters.status && filters.status !== "all") {
-    params.push(filters.status);
-    conditions.push(`status = $${params.length}`);
-  }
+  const status = anyOf("status", filters.status, params);
+  if (status) conditions.push(status);
 
-  if (filters.platform && filters.platform !== "all") {
-    params.push(filters.platform);
-    conditions.push(`platform = $${params.length}`);
-  }
+  const platform = anyOf("platform", filters.platform, params);
+  if (platform) conditions.push(platform);
 
   const where = conditions.length > 0 ? `where ${conditions.join(" and ")}` : "";
 

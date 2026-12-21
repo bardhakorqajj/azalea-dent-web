@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import type { AdminDictionary } from "@/admin/get-dictionary";
+import { DatePickerField } from "@/components/admin/DatePickerField";
 import { CheckboxField, LocalisedField, TextField } from "@/components/admin/Fields";
 import { FormColumns, FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
 import { ImagePicker } from "@/components/admin/ImagePicker";
@@ -128,17 +129,17 @@ export function PromotionForm({
               <CardHeader title={common.date} />
               <CardBody className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <TextField
+                  <DatePickerField
                     name="startsOn"
                     label={t.startsOn}
-                    type="date"
+                    labels={common}
                     defaultValue={promotion?.starts_on}
                     error={errors.startsOn}
                   />
-                  <TextField
+                  <DatePickerField
                     name="endsOn"
                     label={t.endsOn}
-                    type="date"
+                    labels={common}
                     defaultValue={promotion?.ends_on}
                     error={errors.endsOn}
                   />

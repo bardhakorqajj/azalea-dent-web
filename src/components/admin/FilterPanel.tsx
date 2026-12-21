@@ -54,6 +54,8 @@ export function FilterPanel({
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      /* A list or calendar open inside closes first, on its own. */
+      if (root.current?.querySelector("[data-popover-open]")) return;
       close();
       trigger.current?.focus();
     };

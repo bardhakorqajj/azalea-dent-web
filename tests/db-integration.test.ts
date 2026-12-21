@@ -376,6 +376,18 @@ describeDb("appointments", () => {
     expect(confirmedInMay.rows[0]?.scheduled_date).toBe("2026-05-01");
   });
 
+  it("filters on several statuses at once", async () => {
+    const all = await repos.appointments.listAppointments({});
+    const either = await repos.appointments.listAppointments({
+      status: ["confirmed", "pending"],
+    });
+    const confirmed = await repos.appointments.listAppointments({ status: ["confirmed"] });
+    const pending = await repos.appointments.listAppointments({ status: "pending" });
+    expect(either.total).toBe(confirmed.total + pending.total);
+    expect(either.rows.every((row) => ["confirmed", "pending"].includes(row.status))).toBe(true);
+    expect((await repos.appointments.listAppointments({ status: [] })).total).toBe(all.total);
+  });
+
   it("includes both endpoints of a date range", async () => {
     const onTheEdge = await repos.appointments.listAppointments({
       from: "2026-05-10",

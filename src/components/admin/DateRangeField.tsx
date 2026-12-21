@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { addDays, displayDate as display, monthBounds, parseIso as parse, weekStart } from "./calendar";
 import { IconCalendar, IconChevronLeft, IconChevronRight, IconClose } from "./Icons";
 
 /**
@@ -31,38 +32,6 @@ export type DateRangeLabels = {
   next: string;
   clear: string;
 };
-
-function parse(iso: string): Date {
-  return new Date(`${iso}T00:00:00Z`);
-}
-
-function iso(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(value: string, days: number): string {
-  const date = parse(value);
-  date.setUTCDate(date.getUTCDate() + days);
-  return iso(date);
-}
-
-/** "2026-12-05" → "05.12.2026", the way dates are written across the dashboard. */
-function display(value: string): string {
-  const [year, month, day] = value.split("-");
-  return `${day}.${month}.${year}`;
-}
-
-function weekStart(value: string): string {
-  const weekday = (parse(value).getUTCDay() + 6) % 7; // Monday = 0
-  return addDays(value, -weekday);
-}
-
-function monthBounds(value: string): [string, string] {
-  const date = parse(value);
-  const first = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
-  const last = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0));
-  return [iso(first), iso(last)];
-}
 
 export function DateRangeField({
   label,

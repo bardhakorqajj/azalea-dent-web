@@ -85,6 +85,16 @@ export const en: AdminDictionary = {
     thisMonth: "This month",
     selectPlaceholder: "Choose…",
     andMore: "and {count} more",
+    pickDate: "Choose a date",
+    clearDate: "Clear date",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    selectedCount: "{count} selected",
+    monthNames: [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December",
+    ],
+    weekdayNames: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
   },
 
   nav: {

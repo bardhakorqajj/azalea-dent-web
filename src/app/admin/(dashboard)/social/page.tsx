@@ -20,7 +20,7 @@ import {
 import { listSocialPosts, socialCounts } from "@/lib/db/repos/social";
 import { pageNumber } from "@/lib/db/sql";
 import { databaseReady } from "@/lib/db/status";
-import { oneOf, SOCIAL_PLATFORMS, SOCIAL_STATUSES } from "@/lib/db/types";
+import { manyOf, SOCIAL_PLATFORMS, SOCIAL_STATUSES } from "@/lib/db/types";
 
 export const metadata: Metadata = { title: "Rrjetet sociale" };
 
@@ -52,17 +52,20 @@ export default async function SocialPage({
     );
   }
 
+  const statuses = manyOf(SOCIAL_STATUSES, params.status);
+  const platforms = manyOf(SOCIAL_PLATFORMS, params.platform);
+
   const [page, counts] = await Promise.all([
     listSocialPosts({
       search: params.q,
-      status: oneOf(SOCIAL_STATUSES, params.status) ?? "all",
-      platform: oneOf(SOCIAL_PLATFORMS, params.platform) ?? "all",
+      status: statuses,
+      platform: platforms,
       page: pageNumber(params.page),
     }),
     socialCounts(),
   ]);
 
-  const hasFilters = Boolean(params.q || params.status || params.platform);
+  const hasFilters = Boolean(params.q || statuses.length || platforms.length);
 
   return (
     <>
@@ -108,14 +111,15 @@ export default async function SocialPage({
             label: dict.common.filters,
             applyLabel: dict.common.apply,
             cancelLabel: dict.common.cancel,
+            allLabel: dict.common.all,
+            selectedLabel: dict.common.selectedCount,
           }}
           selects={[
             {
               name: "status",
               label: dict.common.status,
-              value: oneOf(SOCIAL_STATUSES, params.status) ?? "",
+              values: statuses,
               options: [
-                { value: "", label: dict.common.all },
                 { value: "draft", label: dict.social.statusDraft },
                 { value: "ready_for_approval", label: dict.social.statusReady },
                 { value: "approved", label: dict.social.statusApproved },
@@ -127,9 +131,8 @@ export default async function SocialPage({
             {
               name: "platform",
               label: dict.social.platform,
-              value: params.platform ?? "",
+              values: platforms,
               options: [
-                { value: "", label: dict.common.all },
                 { value: "instagram", label: "Instagram" },
                 { value: "facebook", label: "Facebook" },
                 { value: "tiktok", label: "TikTok" },
@@ -233,7 +236,11 @@ export default async function SocialPage({
             <Pagination
               page={page}
               basePath="/social"
-              params={{ q: params.q, status: params.status, platform: params.platform }}
+              params={{
+                q: params.q,
+                status: statuses.join(",") || undefined,
+                platform: platforms.join(",") || undefined,
+              }}
               labels={{
                 previous: dict.common.previous,
                 next: dict.common.next,
