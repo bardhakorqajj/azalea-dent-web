@@ -308,10 +308,9 @@ export default async function AppointmentPage({
                   {phoneLink && (
                     <a href={phoneLink} className={buttonClass("secondary", "sm")}>
                       <Phone className="h-4 w-4" />
-                      {t.call}
-                      <span className="tnum hidden text-fg-muted sm:inline">
-                        {appointment.phone}
-                      </span>
+                      {/* The number itself, on a phone too: it is what the
+                          clinic reads back or copies. */}
+                      <span className="tnum">{appointment.phone}</span>
                     </a>
                   )}
                   {whatsappBase && (
@@ -329,10 +328,11 @@ export default async function AppointmentPage({
                     <a
                       href={emailLink}
                       title={appointment.email ?? undefined}
-                      className={buttonClass("secondary", "sm")}
+                      aria-label={`${t.sendEmail}: ${appointment.email}`}
+                      className={buttonClass("secondary", "sm", "max-w-full")}
                     >
-                      <Mail className="h-4 w-4" />
-                      {t.sendEmail}
+                      <Mail className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{appointment.email}</span>
                     </a>
                   )}
                 </div>
