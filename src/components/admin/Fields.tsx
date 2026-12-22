@@ -2,10 +2,14 @@ import { locales, type Locale } from "@/i18n/config";
 import type { LocalisedValue } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
 
+import { SelectMenu } from "./SelectMenu";
+import { TimePicker, type TimePickerLabels } from "./TimePicker";
+
 /**
  * Form fields.
  *
- * Server components with no state of their own: the browser holds the value,
+ * Server components with no state of their own (a select and a time render a
+ * small client control, `SelectMenu` and `TimePicker`): the browser holds the value,
  * and the server action reads it back out of `FormData`. That keeps forms
  * working before hydration and after a failed submit without a controlled-input
  * dance, and it is why every field takes `defaultValue` rather than `value`.
@@ -228,22 +232,52 @@ export function SelectField({
       required={required}
       className={className}
     >
-      <select
+      <SelectMenu
         id={name}
         name={name}
-        defaultValue={defaultValue ?? ""}
+        options={options}
+        defaultValue={defaultValue}
+        placeholder={placeholder}
         required={required}
-        aria-invalid={error ? "true" : undefined}
-        aria-describedby={describedBy(name, hint, error)}
-        className="admin-control admin-select"
-      >
-        {placeholder !== undefined && <option value="">{placeholder}</option>}
-        {options.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.disabled}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        invalid={Boolean(error)}
+        describedBy={describedBy(name, hint, error)}
+      />
+    </Field>
+  );
+}
+
+/** A time of day, `HH:MM`, in the dashboard's own picker (`TimePicker.tsx`). */
+export function TimeField({
+  name,
+  label,
+  labels,
+  hint,
+  error,
+  required,
+  defaultValue,
+  className,
+}: {
+  name: string;
+  label: string;
+  /** `dict.common` will do. */
+  labels: TimePickerLabels;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  defaultValue?: string | null;
+  className?: string;
+}) {
+  return (
+    <Field name={name} label={label} hint={hint} error={error} required={required} className={className}>
+      <TimePicker
+        id={name}
+        name={name}
+        defaultValue={defaultValue}
+        labels={labels}
+        required={required}
+        invalid={Boolean(error)}
+        describedBy={describedBy(name, hint, error)}
+      />
     </Field>
   );
 }

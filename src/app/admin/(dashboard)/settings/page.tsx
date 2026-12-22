@@ -6,6 +6,7 @@ import { getAdminContext } from "@/admin/locale";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { CheckboxField, TextField, TextareaField } from "@/components/admin/Fields";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { TimePicker } from "@/components/admin/TimePicker";
 import { Toast } from "@/components/admin/Toast";
 import {
   Badge,
@@ -273,10 +274,10 @@ export default async function SettingsPage({
                 <input type="hidden" name="csrf" value={csrf} />
 
                 {/* A small table: one row a day, the two times beside it. */}
-                <div className="admin-divide overflow-hidden rounded-xl border">
+                <div className="admin-divide rounded-xl border">
                   <div
                     aria-hidden="true"
-                    className="admin-divide grid grid-cols-[minmax(0,1fr)_8.5rem_8.5rem] gap-3 border-b bg-surface-muted px-4 py-2 text-[0.6875rem] font-semibold tracking-[0.08em] text-fg-subtle uppercase"
+                    className="admin-divide grid grid-cols-[minmax(0,1fr)_8.5rem_8.5rem] gap-3 rounded-t-xl border-b bg-surface-muted px-4 py-2 text-[0.6875rem] font-semibold tracking-[0.08em] text-fg-subtle uppercase"
                   >
                     <span />
                     <span>{dict.settings.opens}</span>
@@ -291,19 +292,19 @@ export default async function SettingsPage({
                         <span className="text-[0.875rem] font-medium text-fg">
                           {dayLabels[day]}
                         </span>
-                        <input
+                        <TimePicker
                           name={`hours.${day}.opens`}
-                          type="time"
-                          aria-label={`${dayLabels[day]} — ${dict.settings.opens}`}
+                          ariaLabel={`${dayLabels[day]} — ${dict.settings.opens}`}
                           defaultValue={hours[day].opens}
-                          className="admin-control min-h-9 py-1.5"
+                          labels={dict.common}
+                          compact
                         />
-                        <input
+                        <TimePicker
                           name={`hours.${day}.closes`}
-                          type="time"
-                          aria-label={`${dayLabels[day]} — ${dict.settings.closes}`}
+                          ariaLabel={`${dayLabels[day]} — ${dict.settings.closes}`}
                           defaultValue={hours[day].closes}
-                          className="admin-control min-h-9 py-1.5"
+                          labels={dict.common}
+                          compact
                         />
                       </div>
                     ))}
