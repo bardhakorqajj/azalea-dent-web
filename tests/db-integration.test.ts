@@ -405,6 +405,28 @@ describeDb("appointments", () => {
     ]);
   });
 
+  it("lists a day's active visits for the clash check, and moves one", async () => {
+    await reset();
+    const kept = await repos.appointments.createAppointment(
+      appointmentInput({ patientName: "Kept", scheduledDate: "2026-07-06", scheduledTime: "15:00" }),
+    );
+    const editing = await repos.appointments.createAppointment(
+      appointmentInput({ patientName: "Editing", scheduledDate: "2026-07-06", scheduledTime: "16:00" }),
+    );
+    const cancelled = await repos.appointments.createAppointment(
+      appointmentInput({ patientName: "Cancelled", scheduledDate: "2026-07-06", scheduledTime: "17:00" }),
+    );
+    await repos.appointments.setAppointmentStatus(cancelled, "cancelled");
+
+    const others = await repos.appointments.activeAppointmentsOn("2026-07-06", editing);
+    expect(others.map((row) => row.id)).toEqual([kept]);
+    expect(others[0]).toHaveProperty("service_duration_minutes");
+
+    expect(await repos.appointments.rescheduleAppointment(editing, "2026-07-07", "09:30")).toBe(true);
+    const moved = await repos.appointments.getAppointment(editing);
+    expect([moved?.scheduled_date, moved?.scheduled_time]).toEqual(["2026-07-07", "09:30"]);
+  });
+
   it("joins the service and dentist names for the list", async () => {
     await reset();
     const serviceId = await repos.services.createService(serviceInput());

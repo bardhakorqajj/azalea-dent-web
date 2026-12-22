@@ -36,7 +36,10 @@ export function AppointmentCalendar({
   locale,
   days,
   labels,
+  switcher,
 }: {
+  /** The week/month switch, shown beside the arrows. */
+  switcher?: React.ReactNode;
   year: number;
   month: number;
   locale: Locale;
@@ -82,22 +85,23 @@ export function AppointmentCalendar({
           {formatMonth(year, month, locale)}
         </h2>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {switcher}
           <ListLink
-            href={`/appointments?view=calendar&year=${previous.year}&month=${previous.month}`}
+            href={`/appointments?view=calendar&mode=month&year=${previous.year}&month=${previous.month}`}
             aria-label={t.previousMonth}
             className={buttonClass("secondary", "sm")}
           >
             <IconChevronLeft className="h-4 w-4" />
           </ListLink>
           <ListLink
-            href="/appointments?view=calendar"
+            href="/appointments?view=calendar&mode=month"
             className={buttonClass("quiet", "sm")}
           >
             {t.monthToday}
           </ListLink>
           <ListLink
-            href={`/appointments?view=calendar&year=${next.year}&month=${next.month}`}
+            href={`/appointments?view=calendar&mode=month&year=${next.year}&month=${next.month}`}
             aria-label={t.nextMonth}
             className={buttonClass("secondary", "sm")}
           >

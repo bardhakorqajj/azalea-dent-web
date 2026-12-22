@@ -172,6 +172,16 @@ export function monthBounds(year: number, month: number): { from: string; to: st
   };
 }
 
+/** A week's span, "21 – 27 dhjetor 2026" or "29 dhjetor 2026 – 4 janar 2027". */
+export function formatWeekRange(from: string, to: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(LOCALE_TAGS[locale], {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).formatRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`));
+}
+
 export function formatMonth(year: number, month: number, locale: Locale): string {
   return new Intl.DateTimeFormat(LOCALE_TAGS[locale], {
     month: "long",

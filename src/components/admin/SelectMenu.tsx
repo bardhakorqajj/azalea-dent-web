@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { IconCheck } from "./Icons";
+import { useAnnounceChange } from "./useAnnounceChange";
 import { usePopover } from "./usePopover";
 
 export type SelectMenuOption = { value: string; label: string; disabled?: boolean };
@@ -67,6 +68,7 @@ export function SelectMenu({
   });
   const value = controlled ?? own;
   const { open, setOpen, placeUp, rootRef, triggerRef } = usePopover();
+  const postedRef = useAnnounceChange(value);
   const [active, setActive] = useState(-1);
 
   const selected = all.find((option) => option.value === value);
@@ -130,6 +132,7 @@ export function SelectMenu({
       {/* Not `type="hidden"`, so `required` still stops an empty submit;
           focus on it is handed to the button. */}
       <input
+        ref={postedRef}
         name={name}
         value={value}
         required={required}
