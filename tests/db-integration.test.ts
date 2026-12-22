@@ -44,6 +44,7 @@ type Repos = {
   settings: typeof import("@/lib/db/repos/settings");
   activity: typeof import("@/lib/db/repos/activity");
   status: typeof import("@/lib/db/status");
+  trash: typeof import("@/lib/db/trash");
 };
 
 let repos: Repos;
@@ -69,6 +70,7 @@ const PNG_2X1 = new Uint8Array([
 ]);
 
 const ALL_TABLES = [
+  "deleted_item",
   "activity",
   "auth_attempt",
   "admin_session",
@@ -159,6 +161,7 @@ beforeAll(async () => {
     settings: await import("@/lib/db/repos/settings"),
     activity: await import("@/lib/db/repos/activity"),
     status: await import("@/lib/db/status"),
+    trash: await import("@/lib/db/trash"),
   };
 
   const status = await repos.status.databaseStatus();
@@ -1754,5 +1757,116 @@ describeDb("team", () => {
     const row = await repos.appointments.getAppointment(appointmentId);
     expect(row).not.toBeNull();
     expect(row?.team_member_id).toBeNull();
+  });
+});
+
+describeDb("undo after delete", () => {
+  beforeAll(reset);
+
+  it("brings a patient back with their history and their appointments' link", async () => {
+    const patientId = await repos.patients.createPatient({
+      fullName: "Arta Krasniqi",
+      phone: null,
+      email: null,
+      dateOfBirth: null,
+      address: null,
+      notes: null,
+    });
+    const appointmentId = await repos.appointments.createAppointment(
+      appointmentInput({ patientId }),
+    );
+    await repos.patients.addPatientTreatment({
+      patientId,
+      treatmentId: null,
+      appointmentId,
+      label: "Mbushje",
+      performedOn: "2026-03-12",
+      costText: "40 €",
+      notes: null,
+    });
+
+    const deleted = await repos.trash.deleteWithUndo("patient", patientId);
+    expect(deleted.deleted).toBe(true);
+    expect(await repos.patients.getPatient(patientId)).toBeNull();
+    expect((await repos.appointments.getAppointment(appointmentId))?.patient_id).toBeNull();
+
+    const restored = await repos.trash.restoreDeleted(deleted.undoId as string);
+    expect(restored.ok).toBe(true);
+    expect((await repos.patients.getPatient(patientId))?.full_name).toBe("Arta Krasniqi");
+    const history = await repos.patients.patientTreatments(patientId);
+    expect(history.map((row) => [row.label, row.appointment_id])).toEqual([
+      ["Mbushje", appointmentId],
+    ]);
+    expect((await repos.appointments.getAppointment(appointmentId))?.patient_id).toBe(patientId);
+
+    /* Once only. */
+    expect(await repos.trash.restoreDeleted(deleted.undoId as string)).toEqual({
+      ok: false,
+      reason: "gone",
+    });
+  });
+
+  it("leaves a link alone that was changed after the delete", async () => {
+    const serviceId = await repos.services.createService(serviceInput({ slug: "zbardhim" }));
+    const otherId = await repos.services.createService(serviceInput({ slug: "pastrim" }));
+    const appointmentId = await repos.appointments.createAppointment(
+      appointmentInput({ serviceId }),
+    );
+
+    const deleted = await repos.trash.deleteWithUndo("service", serviceId);
+    await repos.appointments.updateAppointment(
+      appointmentId,
+      appointmentInput({ serviceId: otherId }),
+    );
+    expect((await repos.trash.restoreDeleted(deleted.undoId as string)).ok).toBe(true);
+
+    expect((await repos.services.getService(serviceId))?.slug).toBe("zbardhim");
+    expect((await repos.appointments.getAppointment(appointmentId))?.service_id).toBe(otherId);
+  });
+
+  it("refuses, and keeps the copy, when something has taken the row's place", async () => {
+    const serviceId = await repos.services.createService(serviceInput({ slug: "kurore" }));
+    const deleted = await repos.trash.deleteWithUndo("service", serviceId);
+    const newcomer = await repos.services.createService(serviceInput({ slug: "kurore" }));
+
+    expect(await repos.trash.restoreDeleted(deleted.undoId as string)).toEqual({
+      ok: false,
+      reason: "conflict",
+    });
+
+    /* Once the slug is free again, the same undo works. */
+    await repos.services.deleteService(newcomer);
+    expect((await repos.trash.restoreDeleted(deleted.undoId as string)).ok).toBe(true);
+  });
+
+  it("keeps a deleted gallery image's file until the undo has expired", async () => {
+    const upload = await repos.media.storeMedia({
+      filename: "undo.png",
+      bytes: PNG_2X1,
+      maxBytes: 1024 * 1024,
+    });
+    if (!upload.ok) throw new Error("upload failed");
+    const imageId = await repos.gallery.createGalleryImage(upload.id, {
+      categoryId: null,
+      alt: { sq: "Recepsioni" },
+      caption: {},
+      kind: "clinic",
+      consentOnFile: false,
+      isPublished: true,
+      isFeatured: false,
+    });
+
+    const deleted = await repos.trash.deleteWithUndo("gallery_image", imageId);
+    expect(await repos.media.deleteMediaIfUnused(upload.id)).toBe(false);
+    expect((await repos.trash.restoreDeleted(deleted.undoId as string)).ok).toBe(true);
+    expect((await repos.gallery.getGalleryImage(imageId))?.media_id).toBe(upload.id);
+
+    /* Deleted again, and the day has passed. */
+    await repos.trash.deleteWithUndo("gallery_image", imageId);
+    await repos.client.execute(
+      "update deleted_item set deleted_at = now() - interval '25 hours'",
+    );
+    await repos.trash.purgeExpired();
+    expect(await repos.media.getMediaMeta(upload.id)).toBeNull();
   });
 });

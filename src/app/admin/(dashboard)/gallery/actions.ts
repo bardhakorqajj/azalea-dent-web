@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminDictionary } from "@/admin/get-dictionary";
 import { getAdminLocale } from "@/admin/locale";
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminMutation } from "@/lib/admin/auth";
 import { MAX_UPLOAD_BYTES } from "@/lib/admin/image";
 import {
@@ -16,7 +17,6 @@ import {
 } from "@/lib/admin/forms";
 import {
   createGalleryImage,
-  deleteGalleryImage,
   galleryConsentSatisfied,
   galleryImageMedia,
   moveGalleryImage,
@@ -171,9 +171,10 @@ export async function deleteGalleryImageAction(formData: FormData): Promise<void
   if (!id) redirect("/gallery");
 
   const media = await galleryImageMedia(id);
-  await deleteGalleryImage(id);
+  const result = await deleteWithUndo("gallery_image", id);
+  /* Kept while the delete can be undone; see `deleteMediaIfUnused`. */
   if (media) await deleteMediaIfUnused(media.id);
 
   refreshPublic(PUBLIC_TAGS.gallery);
-  redirect("/gallery?notice=deleted");
+  redirect(withUndo("/gallery?notice=deleted", result));
 }

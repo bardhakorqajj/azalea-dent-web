@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminDictionary } from "@/admin/get-dictionary";
 import { getAdminLocale } from "@/admin/locale";
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminMutation } from "@/lib/admin/auth";
 import {
   bool,
@@ -18,7 +19,6 @@ import {
 } from "@/lib/admin/forms";
 import {
   createTreatment,
-  deleteTreatment,
   moveTreatment,
   treatmentSlugAvailable,
   updateTreatment,
@@ -120,9 +120,7 @@ export async function deleteTreatmentAction(formData: FormData): Promise<void> {
   await requireAdminMutation(formData);
 
   const id = asUuid(formData.get("id"));
-  if (id) {
-    await deleteTreatment(id);
-    refreshPublic(PUBLIC_TAGS.treatments);
-  }
-  redirect("/treatments?notice=deleted");
+  const result = id ? await deleteWithUndo("treatment", id) : null;
+  if (result) refreshPublic(PUBLIC_TAGS.treatments);
+  redirect(withUndo("/treatments?notice=deleted", result));
 }

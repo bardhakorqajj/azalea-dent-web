@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { probeImage, type AllowedImageType } from "@/lib/admin/image";
 import { execute, query, queryOne } from "@/lib/db/client";
+import { mediaHeldByTrash } from "@/lib/db/trash";
 import type { MediaRow } from "@/lib/db/types";
 
 /**
@@ -120,6 +121,9 @@ export async function deleteMediaIfUnused(id: string): Promise<boolean> {
      )::text as uses`,
     [id],
   );
+
+  /* A deleted gallery image that can still be brought back keeps its file. */
+  if (await mediaHeldByTrash(id)) return false;
 
   if (Number(row?.uses ?? 0) > 0) return false;
 
