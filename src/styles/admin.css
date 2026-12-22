@@ -260,6 +260,16 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a9b0b4' stroke-width='1.5'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   }
 
+  /* Hours the clinic is closed, on the week calendar: faint diagonal lines. */
+  .admin-closed {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--admin-fg) 5%, transparent) 0 1px,
+      transparent 1px 7px
+    );
+    background-color: color-mix(in oklab, var(--admin-fg) 2.5%, transparent);
+  }
+
   .admin-label {
     display: block;
     font-size: 0.8125rem;

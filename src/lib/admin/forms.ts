@@ -19,6 +19,8 @@ export type ActionState = {
   message?: string;
   /** Keyed by field name, so each input can show its own error. */
   fieldErrors?: Record<string, string>;
+  /** Problems the person may choose to save past, e.g. a clashing time. */
+  warnings?: string[];
 };
 
 export const idleState: ActionState = { status: "idle" };

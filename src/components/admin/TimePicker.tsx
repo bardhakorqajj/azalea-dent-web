@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { IconClock, IconClose } from "./Icons";
+import { useAnnounceChange } from "./useAnnounceChange";
 import { usePopover } from "./usePopover";
 
 /**
@@ -61,6 +62,7 @@ export function TimePicker({
   const [own, setOwn] = useState(valid(defaultValue));
   const value = controlled !== undefined ? valid(controlled) : own;
   const { open, setOpen, placeUp, rootRef, triggerRef } = usePopover(280);
+  const postedRef = useAnnounceChange(value);
 
   const [hour, minute] = value ? value.split(":") : ["", ""];
   const minutes = Array.from({ length: 60 / MINUTE_STEP }, (_, index) =>
@@ -92,6 +94,7 @@ export function TimePicker({
     <div ref={rootRef} data-popover-open={open || undefined} className={cn("relative min-w-0", className)}>
       {name && (
         <input
+          ref={postedRef}
           name={name}
           value={value}
           required={required}

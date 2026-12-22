@@ -8,13 +8,15 @@ import {
   clinicTodayIso,
   formatDateShort,
   formatTime,
+  formatWeekRange,
   monthBounds,
   timeSlotLabel,
 } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
 import { FilterBar } from "@/components/admin/FilterBar";
+import { addDays, isIsoDate, weekStart } from "@/components/admin/calendar";
 import { ListLink } from "@/components/admin/ListNavigation";
-import { IconCalendar, IconPlus } from "@/components/admin/Icons";
+import { IconCalendar, IconChevronLeft, IconChevronRight, IconPlus } from "@/components/admin/Icons";
 import { Pagination } from "@/components/admin/Pagination";
 import {
   ActionLink,
@@ -24,6 +26,7 @@ import {
   EmptyState,
   PageHeader,
   TableWrap,
+  buttonClass,
 } from "@/components/admin/Ui";
 import { Toast } from "@/components/admin/Toast";
 import {
@@ -32,11 +35,15 @@ import {
   type AppointmentFilters,
 } from "@/lib/db/repos/appointments";
 import { serviceOptions } from "@/lib/db/repos/services";
+import { readSettings } from "@/lib/db/repos/settings";
+import { readCsrfToken } from "@/lib/admin/session";
+import { hoursByDay, WEEKDAYS } from "@/lib/settings/registry";
 import { databaseReady } from "@/lib/db/status";
 import { APPOINTMENT_STATUSES, manyOf, paramValues, text } from "@/lib/db/types";
 import { asUuid, pageNumber } from "@/lib/db/sql";
 
 import { AppointmentCalendar } from "./AppointmentCalendar";
+import { WeekCalendar } from "./WeekCalendar";
 
 export const metadata: Metadata = { title: "Takimet" };
 
@@ -110,6 +117,98 @@ export default async function AppointmentsPage({
     />
   );
 
+  /* The calendar opens on the week; an old month link (year and month, no
+     mode) still opens that month. */
+  const calendarMode =
+    params.mode === "month" || (!params.mode && (params.year || params.month)) ? "month" : "week";
+
+  const modeSwitch = (
+    <div className="admin-card flex overflow-hidden p-0.5">
+      <ViewTab
+        href="/appointments?view=calendar&mode=week"
+        active={calendarMode === "week"}
+        label={dict.appointments.weekView}
+      />
+      <ViewTab
+        href="/appointments?view=calendar&mode=month"
+        active={calendarMode === "month"}
+        label={dict.appointments.monthView}
+      />
+    </div>
+  );
+
+  if (view === "calendar" && calendarMode === "week") {
+    const today = clinicTodayIso();
+    const monday = weekStart(isIsoDate(params.date) ? params.date : today);
+    const sunday = addDays(monday, 6);
+    const [rows, settings, csrfToken] = await Promise.all([
+      appointmentsBetween(monday, sunday),
+      readSettings(),
+      readCsrfToken(),
+    ]);
+    const hours = hoursByDay(settings.hours);
+    const weekHref = (date: string) => `/appointments?view=calendar&mode=week&date=${date}`;
+
+    return (
+      <>
+        {header}
+        {toast}
+        <Card className="mt-5">
+          <div className="admin-divide flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">
+            <h2 className="font-display text-[1.125rem] text-fg">
+              {formatWeekRange(monday, sunday, locale)}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              {modeSwitch}
+              <ListLink
+                href={weekHref(addDays(monday, -7))}
+                aria-label={dict.appointments.previousWeek}
+                className={buttonClass("secondary", "sm")}
+              >
+                <IconChevronLeft className="h-4 w-4" />
+              </ListLink>
+              <ListLink href={weekHref(today)} className={buttonClass("quiet", "sm")}>
+                {dict.common.thisWeek}
+              </ListLink>
+              <ListLink
+                href={weekHref(addDays(monday, 7))}
+                aria-label={dict.appointments.nextWeek}
+                className={buttonClass("secondary", "sm")}
+              >
+                <IconChevronRight className="h-4 w-4" />
+              </ListLink>
+            </div>
+          </div>
+          <WeekCalendar
+            today={today}
+            csrfToken={csrfToken ?? ""}
+            errorLabel={dict.errors.body}
+            labels={{ appointments: dict.appointments, common: dict.common }}
+            days={WEEKDAYS.map((weekday, index) => {
+              const date = addDays(monday, index);
+              const day = hours[weekday];
+              return {
+                date,
+                label: `${dict.common.weekdayNames[index]} ${Number(date.slice(8))}`,
+                hours: day.opens && day.closes ? { opens: day.opens, closes: day.closes } : null,
+              };
+            })}
+            entries={rows.map((row) => ({
+              id: row.id,
+              date: row.scheduled_date,
+              time: row.scheduled_time,
+              durationMinutes: row.duration_minutes ?? row.service_duration_minutes,
+              patientName: row.patient_name,
+              detail: row.service_title ? text(row.service_title, locale) : row.service_label,
+              status: row.status,
+              statusLabel: appointmentStatusLabel(row.status, dict),
+            }))}
+          />
+        </Card>
+      </>
+    );
+  }
+
   if (view === "calendar") {
     /* One month at a time, one query. The month comes from the query string so
        paging through the calendar is a normal navigation. */
@@ -126,6 +225,7 @@ export default async function AppointmentsPage({
         {toast}
         <div className="mt-5">
           <AppointmentCalendar
+            switcher={modeSwitch}
             year={year}
             month={safeMonth}
             locale={locale}

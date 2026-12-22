@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 
 import { getAdminDictionary } from "@/admin/get-dictionary";
 import { getAdminLocale } from "@/admin/locale";
-import { requireAdminMutation } from "@/lib/admin/auth";
+import { requireAdminForAction, requireAdminMutation } from "@/lib/admin/auth";
+import { scheduleChanged } from "@/lib/appointment-clashes";
+import { clashesFor, describeClashes } from "@/lib/appointment-schedule";
 import {
   clinicReplyAddress,
   confirmationForAppointment,
@@ -31,6 +33,7 @@ import {
   deleteAppointment,
   getAppointment,
   recordAppointmentConfirmation,
+  rescheduleAppointment,
   setAppointmentStatus,
   updateAppointment,
   type AppointmentInput,
@@ -109,6 +112,124 @@ async function readForm(formData: FormData): Promise<
   };
 }
 
+/**
+ * Holds a save back when the time clashes with another visit or the opening
+ * hours, unless the person has seen the warning and chose "Save anyway".
+ * Only bookings still to happen are checked, and an edit only when it moves
+ * the visit or changes its doctor, so fixing a note never nags.
+ */
+async function clashGate(
+  formData: FormData,
+  input: AppointmentInput,
+  existing: AppointmentWithNames | null,
+): Promise<ActionState | null> {
+  if (formData.get("allowClash") === "1") return null;
+  if (input.status !== "pending" && input.status !== "confirmed") return null;
+
+  const slot = {
+    date: input.scheduledDate,
+    time: input.scheduledTime,
+    durationMinutes: input.durationMinutes,
+    teamMemberId: input.teamMemberId,
+  };
+  if (
+    existing &&
+    !scheduleChanged(
+      {
+        date: existing.scheduled_date,
+        time: existing.scheduled_time,
+        durationMinutes: existing.duration_minutes,
+        teamMemberId: existing.team_member_id,
+      },
+      slot,
+    )
+  ) {
+    return null;
+  }
+
+  const clashes = await clashesFor({ ...slot, serviceId: input.serviceId }, existing?.id ?? null);
+  if (clashes.length === 0) return null;
+
+  const dict = getAdminDictionary(await getAdminLocale());
+  return {
+    status: "error",
+    message: dict.appointments.clashConfirm,
+    warnings: describeClashes(clashes, dict),
+  };
+}
+
+/**
+ * The form's live warning, asked as the date, time, doctor or length change.
+ * Reads only; returns the sentences to show, none when the time is free.
+ */
+export async function checkAppointmentClashesAction(request: {
+  id: string | null;
+  date: string;
+  time: string | null;
+  durationMinutes: number | null;
+  teamMemberId: string | null;
+  serviceId: string | null;
+}): Promise<string[]> {
+  await requireAdminForAction();
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(request.date)) return [];
+  const time = request.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(request.time) ? request.time : null;
+  const duration =
+    Number.isInteger(request.durationMinutes) && (request.durationMinutes ?? 0) > 0
+      ? request.durationMinutes
+      : null;
+
+  const clashes = await clashesFor(
+    {
+      date: request.date,
+      time,
+      durationMinutes: duration,
+      teamMemberId: asUuid(request.teamMemberId),
+      serviceId: asUuid(request.serviceId),
+    },
+    asUuid(request.id),
+  );
+  return describeClashes(clashes, getAdminDictionary(await getAdminLocale()));
+}
+
+export type MoveResult =
+  | { status: "moved" }
+  | { status: "clash"; messages: string[] }
+  | { status: "error"; message: string };
+
+/**
+ * The week calendar's drag: moves a visit to another day and time. A clash
+ * comes back to be confirmed first, and is moved anyway with `force=1`.
+ */
+export async function moveAppointmentAction(formData: FormData): Promise<MoveResult> {
+  await requireAdminMutation(formData);
+  const dict = getAdminDictionary(await getAdminLocale());
+
+  const id = asUuid(formData.get("id"));
+  const date = dateStr(formData, "date");
+  const time = timeStr(formData, "time");
+  const existing = id ? await getAppointment(id) : null;
+  if (!existing || !date || !time) return { status: "error", message: dict.errors.body };
+
+  if (formData.get("force") !== "1") {
+    const clashes = await clashesFor(
+      {
+        date,
+        time,
+        durationMinutes: existing.duration_minutes,
+        teamMemberId: existing.team_member_id,
+        serviceId: existing.service_id,
+      },
+      existing.id,
+    );
+    if (clashes.length > 0) return { status: "clash", messages: describeClashes(clashes, dict) };
+  }
+
+  await rescheduleAppointment(existing.id, date, time);
+  revalidatePath("/admin", "layout");
+  return { status: "moved" };
+}
+
 export async function createAppointmentAction(
   _previous: ActionState,
   formData: FormData,
@@ -117,6 +238,9 @@ export async function createAppointmentAction(
 
   const parsed = await readForm(formData);
   if (!parsed.ok) return parsed.state;
+
+  const held = await clashGate(formData, parsed.input, null);
+  if (held) return held;
 
   /* Offered as a checkbox on the form: file this visit against a patient
      record, reusing an existing one when the contact details already match. */
@@ -162,6 +286,9 @@ export async function updateAppointmentAction(
 
   const parsed = await readForm(formData);
   if (!parsed.ok) return parsed.state;
+
+  const held = await clashGate(formData, parsed.input, await getAppointment(id));
+  if (held) return held;
 
   await updateAppointment(id, parsed.input);
 

@@ -18,6 +18,7 @@ import {
 import { Field } from "./Fields";
 import { IconCalendar, IconChevronLeft, IconChevronRight, IconClose } from "./Icons";
 import { TimePicker } from "./TimePicker";
+import { useAnnounceChange } from "./useAnnounceChange";
 
 /**
  * A form field for one day, in the dashboard's own calendar rather than the
@@ -129,6 +130,7 @@ export function DatePickerField({
   }
 
   const posted = value ? (withTime ? `${value}T${time || "09:00"}` : value) : "";
+  const postedRef = useAnnounceChange(posted);
 
   const [monthStart, monthEnd] = monthBounds(month);
   const monthDate = parseIso(monthStart);
@@ -170,6 +172,7 @@ export function DatePickerField({
           {/* Not `type="hidden"`, so `required` still stops an empty submit
               before the round trip; focus on it is handed to the button. */}
           <input
+            ref={postedRef}
             name={name}
             value={posted}
             required={required}

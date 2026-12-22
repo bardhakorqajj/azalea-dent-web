@@ -179,3 +179,12 @@ export async function serviceOptions(): Promise<{ id: string; slug: string; titl
     "select id, slug, title from service order by position asc, created_at asc",
   );
 }
+
+/** A service's usual length in minutes, when it has one. */
+export async function serviceDuration(id: string): Promise<number | null> {
+  const row = await queryOne<{ duration_minutes: number | null }>(
+    "select duration_minutes from service where id = $1::uuid",
+    [id],
+  );
+  return row?.duration_minutes ?? null;
+}

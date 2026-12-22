@@ -37,12 +37,15 @@ const SELECT = `
 export type AppointmentWithNames = AppointmentRow & {
   service_title: Record<string, string> | null;
   team_member_name: string | null;
+  /** The service's usual length, for a visit that does not set its own. */
+  service_duration_minutes: number | null;
 };
 
 const SELECT_WITH_NAMES = `
   ${SELECT},
   s.title as service_title,
-  t.name  as team_member_name
+  t.name  as team_member_name,
+  s.duration_minutes as service_duration_minutes
 `;
 
 const FROM_WITH_NAMES = `
@@ -165,6 +168,39 @@ export async function appointmentsBetween(
       order by a.scheduled_date asc, a.scheduled_time asc nulls last`,
     [from, to],
   );
+}
+
+/**
+ * The other visits on one day that can still clash with a booking: not
+ * cancelled, not a no-show, and not the appointment being edited.
+ */
+export async function activeAppointmentsOn(
+  date: string,
+  excludeId: string | null,
+): Promise<AppointmentWithNames[]> {
+  return query<AppointmentWithNames>(
+    `select ${SELECT_WITH_NAMES} ${FROM_WITH_NAMES}
+      where a.scheduled_date = $1::date
+        and a.status not in ('cancelled', 'no_show')
+        and ($2::uuid is null or a.id <> $2::uuid)
+      order by a.scheduled_time asc nulls last`,
+    [date, excludeId],
+  );
+}
+
+/** Moves a visit to another day and time, as the week calendar's drag does. */
+export async function rescheduleAppointment(
+  id: string,
+  date: string,
+  time: string,
+): Promise<boolean> {
+  const count = await execute(
+    `update appointment
+        set scheduled_date = $2::date, scheduled_time = $3::time, updated_at = now()
+      where id = $1::uuid`,
+    [id, date, time],
+  );
+  return count > 0;
 }
 
 export async function appointmentsForPatient(
