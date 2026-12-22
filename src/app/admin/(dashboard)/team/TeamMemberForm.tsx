@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import type { AdminDictionary } from "@/admin/get-dictionary";
 import { CheckboxField, LocalisedField, TextField } from "@/components/admin/Fields";
 import { FormColumns, FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { useKeepValuesOnError } from "@/components/admin/useKeepValuesOnError";
 import { ImagePicker } from "@/components/admin/ImagePicker";
 import { Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import { locales, type Locale } from "@/i18n/config";
@@ -39,6 +40,7 @@ export function TeamMemberForm({
   onCancel?: () => void;
 }) {
   const [state, formAction] = useActionState(action, idleState);
+  const keepValues = useKeepValuesOnError(state);
   const errors = state.fieldErrors ?? {};
   const { team: t, common, gallery } = labels;
 
@@ -46,7 +48,7 @@ export function TeamMemberForm({
     listToLines(member?.[field] ?? [], locale);
 
   return (
-    <form id={id} action={formAction} className="space-y-5" noValidate>
+    <form id={id} action={formAction} onReset={keepValues} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {member && <input type="hidden" name="id" value={member.id} />}
 

@@ -6,6 +6,7 @@ import type { AdminDictionary } from "@/admin/get-dictionary";
 import { DatePickerField } from "@/components/admin/DatePickerField";
 import { CheckboxField, LocalisedField, TextField } from "@/components/admin/Fields";
 import { FormColumns, FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { useKeepValuesOnError } from "@/components/admin/useKeepValuesOnError";
 import { ImagePicker } from "@/components/admin/ImagePicker";
 import { Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import type { Locale } from "@/i18n/config";
@@ -34,11 +35,12 @@ export function PromotionForm({
   deleteSlot?: React.ReactNode;
 }) {
   const [state, formAction] = useActionState(action, idleState);
+  const keepValues = useKeepValuesOnError(state);
   const errors = state.fieldErrors ?? {};
   const { promotions: t, common, gallery } = labels;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form action={formAction} onReset={keepValues} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {promotion && <input type="hidden" name="id" value={promotion.id} />}
 

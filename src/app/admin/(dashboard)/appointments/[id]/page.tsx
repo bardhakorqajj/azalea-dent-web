@@ -64,6 +64,7 @@ import {
 import { AppointmentForm } from "../AppointmentForm";
 import { channelList, ConfirmationCard } from "../ConfirmationCard";
 import { StatusAction, type StatusActionKind } from "../StatusAction";
+import { nextStatusActions, statusActionWords } from "../status-actions";
 
 export const metadata: Metadata = { title: "Takimi" };
 
@@ -183,14 +184,7 @@ export default async function AppointmentPage({
      the wrong appointment unnoticed. */
   const subject = `${appointment.patient_name} · ${formatDateLong(appointment.scheduled_date, locale)}, ${timeText}`;
   const sd = t.statusDialog;
-  const words = (kind: StatusActionKind) =>
-    kind === "confirmed"
-      ? { label: t.confirm, title: sd.confirmedTitle, body: sd.confirmedBody, yes: sd.confirmedAction }
-      : kind === "completed"
-        ? { label: t.markCompleted, title: sd.completedTitle, body: sd.completedBody, yes: sd.completedAction }
-        : kind === "no_show"
-          ? { label: t.markNoShow, title: sd.noShowTitle, body: sd.noShowBody, yes: sd.noShowAction }
-          : { label: t.cancelAppointment, title: sd.cancelledTitle, body: sd.cancelledBody, yes: sd.cancelledAction };
+  const words = (kind: StatusActionKind) => statusActionWords(kind, dict);
 
   /* Each status change the appointment can take from here: one button, one
      dialog. Confirm is rendered at most once, because the message box below
@@ -220,14 +214,7 @@ export default async function AppointmentPage({
     );
   };
 
-  const nextActions: StatusActionKind[] =
-    appointment.status === "pending"
-      ? ["confirmed", "cancelled"]
-      : appointment.status === "confirmed"
-        ? ["completed", "no_show", "cancelled"]
-        : (["confirmed", "completed", "no_show", "cancelled"] as const).filter(
-            (kind) => kind !== appointment.status,
-          );
+  const nextActions = nextStatusActions(appointment.status);
 
   return (
     <>

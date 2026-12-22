@@ -326,6 +326,13 @@ export async function setAppointmentStatusAction(formData: FormData): Promise<vo
   }
 
   revalidatePath("/admin", "layout");
+
+  /* From a row in the list, back to the list as it was filtered. Only a path
+     in this section is followed, never another site. */
+  const back = formData.get("back");
+  if (typeof back === "string" && /^\/appointments(\?|$)/.test(back)) {
+    redirect(`${back}${back.includes("?") ? "&" : "?"}notice=${notice}`);
+  }
   redirect(`/appointments/${id}?notice=${notice}`);
 }
 
