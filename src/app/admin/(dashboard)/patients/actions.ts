@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminDictionary } from "@/admin/get-dictionary";
 import { getAdminLocale } from "@/admin/locale";
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminMutation } from "@/lib/admin/auth";
 import {
   bool,
@@ -21,8 +22,6 @@ import {
 import {
   addPatientTreatment,
   createPatient,
-  deletePatient,
-  deletePatientTreatment,
   setPatientArchived,
   updatePatient,
   type PatientInput,
@@ -119,11 +118,9 @@ export async function deletePatientAction(formData: FormData): Promise<void> {
   await requireAdminMutation(formData);
 
   const id = asUuid(formData.get("id"));
-  if (id) {
-    await deletePatient(id);
-    revalidatePath("/admin", "layout");
-  }
-  redirect("/patients?notice=deleted");
+  const result = id ? await deleteWithUndo("patient", id) : null;
+  if (result) revalidatePath("/admin", "layout");
+  redirect(withUndo("/patients?notice=deleted", result));
 }
 
 /** Adds one entry to a patient's treatment history. */
@@ -160,7 +157,7 @@ export async function deletePatientTreatmentAction(formData: FormData): Promise<
 
   const id = asUuid(formData.get("id"));
   const patientId = asUuid(formData.get("patientId"));
-  if (id) await deletePatientTreatment(id);
+  const result = id ? await deleteWithUndo("patient_treatment", id) : null;
 
-  redirect(patientId ? `/patients/${patientId}?notice=deleted` : "/patients");
+  redirect(withUndo(patientId ? `/patients/${patientId}?notice=deleted` : "/patients", result));
 }

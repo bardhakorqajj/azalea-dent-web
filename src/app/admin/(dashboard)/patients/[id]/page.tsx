@@ -2,31 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import {
-  appointmentStatusLabel,
-  appointmentStatusTone,
-  formatDate,
-  formatDateShort,
-  formatTime,
-} from "@/admin/format";
+import { clinicTodayIso, formatDate, formatTime } from "@/admin/format";
 import { getAdminContext } from "@/admin/locale";
-import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { DatePickerField } from "@/components/admin/DatePickerField";
 import { SelectField, TextField, TextareaField } from "@/components/admin/Fields";
 import { IconPlus } from "@/components/admin/Icons";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Toast } from "@/components/admin/Toast";
 import {
-  Badge,
   Breadcrumbs,
   Card,
   CardBody,
   CardHeader,
   Dash,
-  EmptyState,
   FieldValue,
   PageHeader,
-  TableWrap,
   buttonClass,
 } from "@/components/admin/Ui";
 import { readCsrfToken } from "@/lib/admin/session";
@@ -39,10 +29,10 @@ import { todayIso } from "@/admin/format";
 
 import {
   addPatientTreatmentAction,
-  deletePatientTreatmentAction,
   setPatientArchivedAction,
 } from "../actions";
 import { PatientDetails } from "../PatientDetails";
+import { PatientTimeline } from "../PatientTimeline";
 
 export const metadata: Metadata = { title: "Pacienti" };
 
@@ -75,6 +65,25 @@ export default async function PatientPage({
 
   if (!patient) notFound();
   const csrf = csrfToken ?? "";
+
+  const today = clinicTodayIso();
+  /* The soonest visit still planned, and the latest one that happened: a
+     completed appointment or a recorded treatment, whichever is later. */
+  const nextVisit =
+    appointments
+      .filter(
+        (row) =>
+          row.scheduled_date >= today && (row.status === "pending" || row.status === "confirmed"),
+      )
+      .at(-1) ?? null;
+  const lastVisit =
+    [
+      ...appointments
+        .filter((row) => row.status === "completed" && row.scheduled_date <= today)
+        .map((row) => row.scheduled_date),
+      ...history.map((row) => row.performed_on),
+    ].sort().at(-1) ?? null;
+  const noShows = appointments.filter((row) => row.status === "no_show").length;
 
   return (
     <>
@@ -128,113 +137,16 @@ export default async function PatientPage({
             labels={{ patients: dict.patients, common: dict.common }}
           />
 
-          <Card>
-            <CardHeader title={dict.patients.appointmentHistory} />
-            {appointments.length === 0 ? (
-              <EmptyState title={dict.patients.noAppointments} />
-            ) : (
-              <TableWrap>
-                <thead>
-                  <tr>
-                    <th scope="col">{dict.common.date}</th>
-                    <th scope="col" className="hidden sm:table-cell">
-                      {dict.appointments.service}
-                    </th>
-                    <th scope="col">{dict.common.status}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {appointments.map((row) => (
-                    <tr key={row.id}>
-                      <td className="tnum whitespace-nowrap">
-                        <Link
-                          href={`/appointments/${row.id}`}
-                          className="font-medium hover:underline"
-                        >
-                          {formatDateShort(row.scheduled_date, locale)}
-                        </Link>
-                        {row.scheduled_time && (
-                          <span className="ml-2 text-[0.75rem] text-fg-subtle">
-                            {formatTime(row.scheduled_time)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="hidden sm:table-cell">
-                        {row.service_title ? (
-                          text(row.service_title, locale)
-                        ) : row.service_label ? (
-                          row.service_label
-                        ) : (
-                          <Dash />
-                        )}
-                      </td>
-                      <td>
-                        <Badge tone={appointmentStatusTone(row.status)}>
-                          {appointmentStatusLabel(row.status, dict)}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </TableWrap>
-            )}
-          </Card>
-
-          <Card>
-            <CardHeader title={dict.patients.treatmentHistory} />
-            {history.length === 0 ? (
-              <EmptyState title={dict.patients.noTreatments} />
-            ) : (
-              <TableWrap>
-                <thead>
-                  <tr>
-                    <th scope="col">{dict.patients.performedOn}</th>
-                    <th scope="col">{dict.patients.treatmentLabel}</th>
-                    <th scope="col" className="hidden sm:table-cell">
-                      {dict.patients.cost}
-                    </th>
-                    <th scope="col" className="text-right">
-                      {dict.common.actions}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {history.map((row) => (
-                    <tr key={row.id}>
-                      <td className="tnum whitespace-nowrap">
-                        {formatDateShort(row.performed_on, locale)}
-                      </td>
-                      <td>
-                        <span className="font-medium">{row.label}</span>
-                        {row.notes && (
-                          <span className="mt-0.5 block text-[0.8125rem] text-fg-muted">
-                            {row.notes}
-                          </span>
-                        )}
-                      </td>
-                      <td className="hidden sm:table-cell">{row.cost_text ?? <Dash />}</td>
-                      <td>
-                        <div className="flex justify-end">
-                          <form action={deletePatientTreatmentAction}>
-                            <input type="hidden" name="csrf" value={csrf} />
-                            <input type="hidden" name="id" value={row.id} />
-                            <input type="hidden" name="patientId" value={patient.id} />
-                            <ConfirmSubmit
-                              label={dict.common.delete}
-                              title={dict.common.delete}
-                              confirmLabel={dict.common.delete}
-                              cancelLabel={dict.common.cancel}
-                              tone="quiet"
-                            />
-                          </form>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </TableWrap>
-            )}
-          </Card>
+          <PatientTimeline
+            patientId={patient.id}
+            createdOn={patient.created_at.toISOString().slice(0, 10)}
+            appointments={appointments}
+            treatments={history}
+            today={today}
+            csrf={csrf}
+            dict={dict}
+            locale={locale}
+          />
         </div>
 
         <div className="min-w-0 space-y-5">
@@ -242,8 +154,29 @@ export default async function PatientPage({
             <CardHeader title={dict.common.total} />
             <CardBody>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-1">
+                <FieldValue label={dict.patients.nextVisit}>
+                  {nextVisit ? (
+                    <Link href={`/appointments/${nextVisit.id}`} className="tnum hover:underline">
+                      {formatDate(nextVisit.scheduled_date, locale)}
+                      {nextVisit.scheduled_time && ` · ${formatTime(nextVisit.scheduled_time)}`}
+                    </Link>
+                  ) : (
+                    <Dash />
+                  )}
+                </FieldValue>
+                <FieldValue label={dict.patients.lastVisit}>
+                  {lastVisit ? <span className="tnum">{formatDate(lastVisit, locale)}</span> : <Dash />}
+                </FieldValue>
                 <FieldValue label={dict.patients.appointmentsCount}>
                   <span className="tnum">{appointments.length}</span>
+                  {noShows > 0 && (
+                    <span className="ml-1.5 text-[0.8125rem] text-fg-muted">
+                      ({dict.patients.noShows}: <span className="tnum">{noShows}</span>)
+                    </span>
+                  )}
+                </FieldValue>
+                <FieldValue label={dict.patients.treatmentsCount}>
+                  <span className="tnum">{history.length}</span>
                 </FieldValue>
                 <FieldValue label={dict.patients.dateOfBirth}>
                   {patient.date_of_birth ? (

@@ -62,6 +62,8 @@ export function Toast({
 
   const notice = searchParams.get("notice");
   if (!notice) return null;
+  /* A delete that can be undone is reported by the undo bar instead. */
+  if (notice === "deleted" && searchParams.get("undo")) return null;
 
   const template = messages[notice as NoticeKind];
   if (!template) return null;

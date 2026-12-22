@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminDictionary } from "@/admin/get-dictionary";
 import { getAdminLocale } from "@/admin/locale";
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminForAction, requireAdminMutation } from "@/lib/admin/auth";
 import { scheduleChanged } from "@/lib/appointment-clashes";
 import { clashesFor, describeClashes } from "@/lib/appointment-schedule";
@@ -30,7 +31,6 @@ import {
 } from "@/lib/admin/forms";
 import {
   createAppointment,
-  deleteAppointment,
   getAppointment,
   recordAppointmentConfirmation,
   rescheduleAppointment,
@@ -432,10 +432,10 @@ export async function deleteAppointmentAction(formData: FormData): Promise<void>
   const id = asUuid(formData.get("id"));
   if (!id) redirect("/appointments");
 
-  await deleteAppointment(id);
+  const result = await deleteWithUndo("appointment", id);
 
   revalidatePath("/admin", "layout");
-  redirect("/appointments?notice=deleted");
+  redirect(withUndo("/appointments?notice=deleted", result));
 }
 
 /** Creates a patient record from a request that arrived without one. */

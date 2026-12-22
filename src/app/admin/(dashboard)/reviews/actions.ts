@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminDictionary } from "@/admin/get-dictionary";
 import { getAdminLocale } from "@/admin/locale";
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminMutation } from "@/lib/admin/auth";
 import {
   bool,
@@ -19,7 +20,6 @@ import {
 import { logActivity } from "@/lib/db/repos/activity";
 import {
   createReview,
-  deleteReview,
   moveReview,
   toggleReviewPublished,
   updateReview,
@@ -145,9 +145,7 @@ export async function deleteReviewAction(formData: FormData): Promise<void> {
   await requireAdminMutation(formData);
 
   const id = asUuid(formData.get("id"));
-  if (id) {
-    await deleteReview(id);
-    refreshPublic(PUBLIC_TAGS.reviews);
-  }
-  redirect("/reviews?notice=deleted");
+  const result = id ? await deleteWithUndo("review", id) : null;
+  if (result) refreshPublic(PUBLIC_TAGS.reviews);
+  redirect(withUndo("/reviews?notice=deleted", result));
 }

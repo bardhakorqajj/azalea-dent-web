@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminMutation } from "@/lib/admin/auth";
 import {
   bool,
@@ -13,7 +14,6 @@ import {
 } from "@/lib/admin/forms";
 import {
   createMessage,
-  deleteMessage,
   markMessageRead,
   updateMessage,
 } from "@/lib/db/repos/messages";
@@ -52,11 +52,9 @@ export async function deleteMessageAction(formData: FormData): Promise<void> {
   await requireAdminMutation(formData);
 
   const id = asUuid(formData.get("id"));
-  if (id) {
-    await deleteMessage(id);
-    revalidatePath("/admin", "layout");
-  }
-  redirect("/messages?notice=deleted");
+  const result = id ? await deleteWithUndo("message", id) : null;
+  if (result) revalidatePath("/admin", "layout");
+  redirect(withUndo("/messages?notice=deleted", result));
 }
 
 /**

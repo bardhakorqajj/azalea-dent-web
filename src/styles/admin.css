@@ -465,3 +465,15 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* A patient's timeline: the filter above it hides the kinds not asked for. */
+.admin-timeline[data-filter="appointment"] [data-kind="treatment"],
+.admin-timeline[data-filter="treatment"] [data-kind="appointment"],
+.admin-timeline:not([data-filter="all"]) [data-kind="created"] {
+  display: none;
+}
+
+.admin-timeline[data-filter="appointment"] [data-group]:not(:has([data-kind="appointment"])),
+.admin-timeline[data-filter="treatment"] [data-group]:not(:has([data-kind="treatment"])) {
+  display: none;
+}

@@ -2,13 +2,13 @@
 
 import { redirect } from "next/navigation";
 
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminMutation } from "@/lib/admin/auth";
 import { bool, localised, str } from "@/lib/admin/forms";
 import { contentBlocks, contentGroups, type ContentGroup } from "@/lib/cms/registry";
 import { logActivity } from "@/lib/db/repos/activity";
 import {
   createFaqItem,
-  deleteFaqItem,
   moveFaqItem,
   resetContentBlock,
   setContentBlock,
@@ -119,9 +119,7 @@ export async function deleteFaqItemAction(formData: FormData): Promise<void> {
   await requireAdminMutation(formData);
 
   const id = asUuid(formData.get("id"));
-  if (id) {
-    await deleteFaqItem(id);
-    refreshPublic(PUBLIC_TAGS.faq);
-  }
-  redirect("/content?group=faq&notice=deleted");
+  const result = id ? await deleteWithUndo("faq_item", id) : null;
+  if (result) refreshPublic(PUBLIC_TAGS.faq);
+  redirect(withUndo("/content?group=faq&notice=deleted", result));
 }

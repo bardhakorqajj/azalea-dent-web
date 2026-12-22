@@ -1,8 +1,11 @@
+import { Suspense } from "react";
+
 import { getAdminContext } from "@/admin/locale";
 import { NavigationPending } from "@/components/admin/NavigationPending";
 import { Sidebar, type NavCounts } from "@/components/admin/Sidebar";
 import { AccountCard, Topbar } from "@/components/admin/Topbar";
 import { Callout } from "@/components/admin/Ui";
+import { UndoBar } from "@/components/admin/UndoBar";
 import { getAdminAccount } from "@/lib/admin/account";
 import { requireAdmin } from "@/lib/admin/auth";
 import { readCsrfToken } from "@/lib/admin/session";
@@ -131,6 +134,22 @@ export default async function DashboardLayout({
 
           <NavigationPending fallback={<DashboardLoading />}>{children}</NavigationPending>
         </main>
+
+        {/* One undo bar for every section's deletes. */}
+        <Suspense fallback={null}>
+          <UndoBar
+            csrfToken={csrfToken ?? ""}
+            labels={{
+              undo: dict.common.undo,
+              undoDeleted: dict.common.undoDeleted,
+              undone: dict.common.undone,
+              undoGone: dict.common.undoGone,
+              undoConflict: dict.common.undoConflict,
+              close: dict.common.close,
+              saving: dict.common.saving,
+            }}
+          />
+        </Suspense>
       </div>
     </div>
   );

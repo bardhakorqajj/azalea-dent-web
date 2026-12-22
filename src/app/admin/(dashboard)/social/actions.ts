@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getAdminDictionary } from "@/admin/get-dictionary";
 import { getAdminLocale } from "@/admin/locale";
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminMutation } from "@/lib/admin/auth";
 import {
   Errors,
@@ -19,7 +20,6 @@ import {
 import { logActivity } from "@/lib/db/repos/activity";
 import {
   createSocialPost,
-  deleteSocialPost,
   parseHashtags,
   setSocialStatus,
   updateSocialPost,
@@ -161,9 +161,7 @@ export async function deleteSocialPostAction(formData: FormData): Promise<void> 
   await requireAdminMutation(formData);
 
   const id = asUuid(formData.get("id"));
-  if (id) {
-    await deleteSocialPost(id);
-    revalidatePath("/admin", "layout");
-  }
-  redirect("/social?notice=deleted");
+  const result = id ? await deleteWithUndo("social_post", id) : null;
+  if (result) revalidatePath("/admin", "layout");
+  redirect(withUndo("/social?notice=deleted", result));
 }

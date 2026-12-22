@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminDictionary } from "@/admin/get-dictionary";
 import { getAdminLocale } from "@/admin/locale";
+import { deleteWithUndo, withUndo } from "@/lib/db/trash";
 import { requireAdminMutation } from "@/lib/admin/auth";
 import {
   bool,
@@ -20,7 +21,6 @@ import {
 import { logActivity } from "@/lib/db/repos/activity";
 import {
   createPromotion,
-  deletePromotion,
   movePromotion,
   promotionSlugAvailable,
   togglePromotionActive,
@@ -155,9 +155,7 @@ export async function deletePromotionAction(formData: FormData): Promise<void> {
   await requireAdminMutation(formData);
 
   const id = asUuid(formData.get("id"));
-  if (id) {
-    await deletePromotion(id);
-    refreshPublic(PUBLIC_TAGS.promotions);
-  }
-  redirect("/promotions?notice=deleted");
+  const result = id ? await deleteWithUndo("promotion", id) : null;
+  if (result) refreshPublic(PUBLIC_TAGS.promotions);
+  redirect(withUndo("/promotions?notice=deleted", result));
 }

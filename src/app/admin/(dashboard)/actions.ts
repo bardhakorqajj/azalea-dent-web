@@ -14,6 +14,9 @@ import {
 } from "@/lib/admin/auth";
 import { destroyAllSessions, destroySession, verifyCsrfToken } from "@/lib/admin/session";
 import { execute } from "@/lib/db/client";
+import { asUuid } from "@/lib/db/sql";
+import { restoreDeleted, type TrashTable } from "@/lib/db/trash";
+import { PUBLIC_TAGS, refreshPublic } from "@/lib/public/tags";
 
 /**
  * The actions the dashboard chrome itself needs — signing out, switching
@@ -87,4 +90,48 @@ export async function markActivityReadAction(id: string, csrf: string): Promise<
   await execute("update activity set read_at = now() where id = $1 and read_at is null", [
     activityId,
   ]);
+}
+
+/** Where a restored row is shown again. */
+function restoredHref(table: TrashTable, row: Record<string, unknown>): string {
+  const id = String(row.id);
+  switch (table) {
+    case "patient_treatment":
+      return `/patients/${String(row.patient_id)}`;
+    case "team_member":
+      return `/team/${id}`;
+    case "social_post":
+      return `/social/${id}`;
+    case "faq_item":
+      return "/content?group=faq";
+    case "gallery_image":
+      return `/gallery/${id}`;
+    case "gallery_category":
+      return "/gallery";
+    default:
+      return `/${table}s/${id}`;
+  }
+}
+
+/**
+ * Undoes a delete from the bar shown after it: puts the row back, with what
+ * the delete took or unlinked along with it.
+ */
+export async function undoDeleteAction(formData: FormData): Promise<void> {
+  await requireAdminMutation(formData);
+
+  const undoId = asUuid(formData.get("undo"));
+  const back = typeof formData.get("back") === "string" ? String(formData.get("back")) : "/";
+  /* Only a path inside the dashboard, never another site. */
+  const fallback = back.startsWith("/") && !back.startsWith("//") ? back : "/";
+
+  const result = undoId ? await restoreDeleted(undoId) : null;
+  if (!result?.ok) {
+    const reason = result?.reason ?? "gone";
+    redirect(`${fallback}${fallback.includes("?") ? "&" : "?"}undone=${reason}`);
+  }
+
+  /* Whatever came back may be on the public site. */
+  refreshPublic(...Object.values(PUBLIC_TAGS));
+  redirect(`${restoredHref(result.table, result.row)}?undone=ok`);
 }
