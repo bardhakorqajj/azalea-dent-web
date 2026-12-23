@@ -1,4 +1,5 @@
 import { execute, query, queryOne } from "@/lib/db/client";
+import { phoneKey } from "@/lib/db/repos/patients";
 import { anyOf, deleteById, likeTerm } from "@/lib/db/sql";
 import {
   toPage,
@@ -189,6 +190,51 @@ export async function activeAppointmentsOn(
 }
 
 /** Moves a visit to another day and time, as the week calendar's drag does. */
+/**
+ * Files appointments under a patient record, or takes one out of it (null).
+ * Linking touches only appointments not filed under anyone yet, unless
+ * `replace` is set: a link the clinic chose is never moved by a bulk step.
+ */
+export async function setAppointmentsPatient(
+  ids: string[],
+  patientId: string | null,
+  { replace = false }: { replace?: boolean } = {},
+): Promise<number> {
+  if (ids.length === 0) return 0;
+  return execute(
+    `update appointment
+        set patient_id = $2::uuid, updated_at = now()
+      where id = any($1::uuid[])
+        and ($3 or patient_id is null or $2::uuid is null)`,
+    [ids, patientId, replace],
+  );
+}
+
+/**
+ * Appointments filed under no record that share a patient's phone number or
+ * email: earlier bookings, made before the record existed, that may be theirs.
+ */
+export async function unlinkedAppointmentsFor(contact: {
+  phone: string | null;
+  email: string | null;
+}): Promise<AppointmentWithNames[]> {
+  const key = phoneKey(contact.phone);
+  const email = contact.email?.trim().toLowerCase() ?? "";
+  if (key === "" && email === "") return [];
+
+  return query<AppointmentWithNames>(
+    `select ${SELECT_WITH_NAMES} ${FROM_WITH_NAMES}
+      where a.patient_id is null
+        and (
+              ($1 <> '' and right(regexp_replace(coalesce(a.phone, ''), '\\D', '', 'g'), length($1)) = $1)
+           or ($2 <> '' and lower(coalesce(a.email, '')) = $2)
+            )
+      order by a.scheduled_date desc, a.scheduled_time desc nulls last
+      limit 50`,
+    [key, email],
+  );
+}
+
 export async function rescheduleAppointment(
   id: string,
   date: string,

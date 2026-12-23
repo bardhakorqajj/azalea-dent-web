@@ -35,11 +35,12 @@ import {
   recordAppointmentConfirmation,
   rescheduleAppointment,
   setAppointmentStatus,
+  setAppointmentsPatient,
   updateAppointment,
   type AppointmentInput,
   type AppointmentWithNames,
 } from "@/lib/db/repos/appointments";
-import { createPatient, findPatientByContact } from "@/lib/db/repos/patients";
+import { createPatient, getPatient, patientForBooking } from "@/lib/db/repos/patients";
 import { logActivity } from "@/lib/db/repos/activity";
 import { asUuid } from "@/lib/db/sql";
 import { APPOINTMENT_SOURCES, APPOINTMENT_STATUSES, oneOf, TIME_SLOTS } from "@/lib/db/types";
@@ -243,10 +244,12 @@ export async function createAppointmentAction(
   if (held) return held;
 
   /* Offered as a checkbox on the form: file this visit against a patient
-     record, reusing an existing one when the contact details already match. */
+     record, reusing the existing one when its name and contact details both
+     match, as a website booking does. */
   let patientId = parsed.input.patientId;
   if (!patientId && bool(formData, "createPatient")) {
-    const existing = await findPatientByContact({
+    const existing = await patientForBooking({
+      name: parsed.input.patientName,
       phone: parsed.input.phone,
       email: parsed.input.email,
     });
@@ -457,40 +460,34 @@ export async function createPatientFromAppointmentAction(
   const appointment = await getAppointment(id);
   if (!appointment) redirect("/appointments");
 
-  const existing = await findPatientByContact({
+  /* A new record, always: the records this booking may already belong to
+     are listed beside the button, each with its own "Link". */
+  const patientId = await createPatient({
+    fullName: appointment.patient_name,
     phone: appointment.phone,
     email: appointment.email,
+    dateOfBirth: null,
+    address: null,
+    notes: null,
   });
-
-  const patientId =
-    existing?.id ??
-    (await createPatient({
-      fullName: appointment.patient_name,
-      phone: appointment.phone,
-      email: appointment.email,
-      dateOfBirth: null,
-      address: null,
-      notes: null,
-    }));
-
-  await updateAppointment(id, {
-    patientId,
-    patientName: appointment.patient_name,
-    phone: appointment.phone,
-    email: appointment.email,
-    serviceId: appointment.service_id,
-    serviceLabel: appointment.service_label,
-    teamMemberId: appointment.team_member_id,
-    scheduledDate: appointment.scheduled_date,
-    scheduledTime: appointment.scheduled_time,
-    timeSlot: appointment.time_slot,
-    durationMinutes: appointment.duration_minutes,
-    status: appointment.status,
-    source: appointment.source,
-    notes: appointment.notes,
-    internalNotes: appointment.internal_notes,
-  });
+  await setAppointmentsPatient([id], patientId, { replace: true });
 
   revalidatePath("/admin", "layout");
   redirect(`/patients/${patientId}?notice=saved`);
+}
+
+/** Files an appointment under an existing patient record, or takes it out. */
+export async function linkAppointmentPatientAction(formData: FormData): Promise<void> {
+  await requireAdminMutation(formData);
+
+  const id = asUuid(formData.get("id"));
+  if (!id) redirect("/appointments");
+  /* No patient id means "unlink". */
+  const patientId = asUuid(formData.get("patientId"));
+  if (patientId && !(await getPatient(patientId))) redirect(`/appointments/${id}?notice=error`);
+
+  await setAppointmentsPatient([id], patientId, { replace: true });
+
+  revalidatePath("/admin", "layout");
+  redirect(`/appointments/${id}?notice=saved`);
 }

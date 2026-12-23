@@ -20,8 +20,8 @@ import {
   buttonClass,
 } from "@/components/admin/Ui";
 import { readCsrfToken } from "@/lib/admin/session";
-import { appointmentsForPatient } from "@/lib/db/repos/appointments";
-import { getPatient, patientTreatments } from "@/lib/db/repos/patients";
+import { appointmentsForPatient, unlinkedAppointmentsFor } from "@/lib/db/repos/appointments";
+import { getPatient, nameKey, patientTreatments } from "@/lib/db/repos/patients";
 import { treatmentOptions } from "@/lib/db/repos/treatments";
 import { asUuid } from "@/lib/db/sql";
 import { text } from "@/lib/db/types";
@@ -29,6 +29,7 @@ import { todayIso } from "@/admin/format";
 
 import {
   addPatientTreatmentAction,
+  linkAppointmentsToPatientAction,
   setPatientArchivedAction,
 } from "../actions";
 import { PatientDetails } from "../PatientDetails";
@@ -65,6 +66,9 @@ export default async function PatientPage({
 
   if (!patient) notFound();
   const csrf = csrfToken ?? "";
+
+  /* Earlier bookings with this patient's phone or email, filed under no one. */
+  const unlinked = await unlinkedAppointmentsFor({ phone: patient.phone, email: patient.email });
 
   const today = clinicTodayIso();
   /* The soonest visit still planned, and the latest one that happened: a
@@ -136,6 +140,56 @@ export default async function PatientPage({
             }
             labels={{ patients: dict.patients, common: dict.common }}
           />
+
+          {unlinked.length > 0 && (
+            <Card>
+              <CardHeader title={dict.patients.unlinkedTitle} hint={dict.patients.unlinkedHint} />
+              <form action={linkAppointmentsToPatientAction}>
+                <input type="hidden" name="csrf" value={csrf} />
+                <input type="hidden" name="patientId" value={patient.id} />
+                <ul className="admin-divide divide-y">
+                  {unlinked.map((row) => (
+                    <li key={row.id}>
+                      <label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-fg/[0.03] sm:px-5">
+                        <input
+                          type="checkbox"
+                          name="appointmentId"
+                          value={row.id}
+                          /* Ticked when the name agrees too; another name on
+                             the same phone (a family member) is left to choose. */
+                          defaultChecked={nameKey(row.patient_name) === nameKey(patient.full_name)}
+                          className="h-4 w-4 shrink-0 accent-solid dark:accent-accent"
+                        />
+                        <span className="tnum shrink-0 text-[0.8125rem] font-medium whitespace-nowrap text-fg">
+                          {formatDate(row.scheduled_date, locale)}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[0.875rem]">
+                          {row.patient_name}
+                          <span className="text-fg-muted">
+                            {" · "}
+                            {row.service_title
+                              ? text(row.service_title, locale)
+                              : (row.service_label ?? dict.appointments.serviceOther)}
+                          </span>
+                        </span>
+                        <Link
+                          href={`/appointments/${row.id}`}
+                          className="shrink-0 text-[0.8125rem] text-fg-muted hover:text-fg hover:underline"
+                        >
+                          {dict.common.view}
+                        </Link>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+                <div className="admin-divide flex justify-end border-t px-4 py-3 sm:px-5">
+                  <SubmitButton pendingLabel={dict.common.saving} tone="secondary" size="sm">
+                    {dict.patients.linkSelected}
+                  </SubmitButton>
+                </div>
+              </form>
+            </Card>
+          )}
 
           <PatientTimeline
             patientId={patient.id}

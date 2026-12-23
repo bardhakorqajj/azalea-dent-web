@@ -153,6 +153,92 @@ export async function findPatientByContact(contact: {
   );
 }
 
+/**
+ * A name reduced to what two spellings of it share: lower case, without the
+ * marks (ë, ç), with single spaces. "Arta  Krasniqi" and "arta krasniqi"
+ * are the same person's name; "Artë" and "Arte" are too.
+ */
+export function nameKey(value: string | null | undefined): string {
+  return (value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+export type PatientMatch = PatientRow & {
+  /** What the record shares with the booking. */
+  samePhone: boolean;
+  sameEmail: boolean;
+  sameName: boolean;
+};
+
+/**
+ * The records a booking may belong to: the same phone number, the same
+ * email, or the same name. Contact matches come first, then those whose
+ * name agrees too; archived records last.
+ */
+export async function patientMatches(
+  contact: { name?: string | null; phone?: string | null; email?: string | null },
+  limit = 5,
+): Promise<PatientMatch[]> {
+  const key = phoneKey(contact.phone);
+  const email = contact.email?.trim().toLowerCase() ?? "";
+  const name = nameKey(contact.name);
+  if (key === "" && email === "" && name === "") return [];
+
+  const rows = await query<PatientRow & { same_phone: boolean; same_email: boolean }>(
+    `select ${SELECT},
+            ($1 <> '' and right(regexp_replace(coalesce(phone, ''), '\\D', '', 'g'), $3) = $1
+                      and length(regexp_replace(coalesce(phone, ''), '\\D', '', 'g')) >= $3) as same_phone,
+            ($2 <> '' and lower(coalesce(email, '')) = $2) as same_email
+       from patient
+      where ($1 <> '' and right(regexp_replace(coalesce(phone, ''), '\\D', '', 'g'), $3) = $1
+                      and length(regexp_replace(coalesce(phone, ''), '\\D', '', 'g')) >= $3)
+         or ($2 <> '' and lower(coalesce(email, '')) = $2)
+         or ($4 <> '' and lower(full_name) like $5)
+      order by created_at asc
+      limit 50`,
+    /* The name is narrowed in SQL by its first letters and compared exactly
+       below, where accents and spacing can be folded the same way. */
+    [key, email, PHONE_MATCH_DIGITS, name, `${(contact.name ?? "").trim().toLowerCase().slice(0, 1)}%`],
+  );
+
+  return rows
+    .map(({ same_phone, same_email, ...row }) => ({
+      ...row,
+      samePhone: same_phone,
+      sameEmail: same_email,
+      sameName: name !== "" && nameKey(row.full_name) === name,
+    }))
+    .filter((row) => row.samePhone || row.sameEmail || row.sameName)
+    .sort(
+      (a, b) =>
+        Number(a.is_archived) - Number(b.is_archived) ||
+        Number(b.samePhone || b.sameEmail) - Number(a.samePhone || a.sameEmail) ||
+        Number(b.sameName) - Number(a.sameName),
+    )
+    .slice(0, limit);
+}
+
+/**
+ * The record a website booking is filed under without asking: only one
+ * that shares its phone or email *and* its name, and only when there is
+ * exactly one. A shared family phone, or a new name on a known number,
+ * is left for the clinic to decide on the appointment's page.
+ */
+export async function patientForBooking(contact: {
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+}): Promise<PatientRow | null> {
+  const sure = (await patientMatches(contact, 50)).filter(
+    (row) => !row.is_archived && row.sameName && (row.samePhone || row.sameEmail),
+  );
+  return sure.length === 1 ? (sure[0] ?? null) : null;
+}
+
 export type PatientInput = {
   fullName: string;
   phone: string | null;

@@ -7,7 +7,7 @@ import { notifyDevices } from "@/lib/push-notify";
 import { isDatabaseConfigured } from "@/lib/db/client";
 import { logActivity } from "@/lib/db/repos/activity";
 import { createAppointment, recordAppointmentReferral } from "@/lib/db/repos/appointments";
-import { findPatientByContact } from "@/lib/db/repos/patients";
+import { patientForBooking } from "@/lib/db/repos/patients";
 import { getServiceBySlug } from "@/lib/db/repos/services";
 import { publicServices } from "@/lib/public/services";
 import {
@@ -300,7 +300,10 @@ async function recordInDashboard(
 
   try {
     const service = await getServiceBySlug(appointment.service);
-    const patient = await findPatientByContact({
+    /* Filed under a patient only when name and phone or email all match one
+       record; anything less certain is offered on the appointment's page. */
+    const patient = await patientForBooking({
+      name: appointment.name,
       phone: appointment.phone,
       email: appointment.email,
     });

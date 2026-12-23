@@ -1870,3 +1870,84 @@ describeDb("undo after delete", () => {
     expect(await repos.media.getMediaMeta(upload.id)).toBeNull();
   });
 });
+
+describeDb("linking bookings to patient records", () => {
+  beforeAll(reset);
+
+  const patient = (fullName: string, phone: string | null, email: string | null = null) =>
+    repos.patients.createPatient({
+      fullName,
+      phone,
+      email,
+      dateOfBirth: null,
+      address: null,
+      notes: null,
+    });
+
+  it("files a booking only when name and contact both match one record", async () => {
+    const arta = await patient("Artë Krasniqi", "+383 44 111 222");
+
+    /* Spelled without the ë, with the number written another way. */
+    expect(
+      (await repos.patients.patientForBooking({ name: "arte  krasniqi", phone: "044 111 222" }))?.id,
+    ).toBe(arta);
+
+    /* The same phone, another name: a family member, not filed. */
+    expect(
+      await repos.patients.patientForBooking({ name: "Dua Krasniqi", phone: "044111222" }),
+    ).toBeNull();
+  });
+
+  it("offers every record a booking may belong to, and why", async () => {
+    const matches = await repos.patients.patientMatches({
+      name: "Dua Krasniqi",
+      phone: "+38344111222",
+    });
+    expect(matches.map((row) => [row.full_name, row.samePhone, row.sameName])).toEqual([
+      ["Artë Krasniqi", true, false],
+    ]);
+  });
+
+  it("leaves two records with the same name and number for the clinic to choose", async () => {
+    await patient("Besa Hoxha", "+383 45 555 666");
+    await patient("Besa Hoxha", "+383 45 555 666");
+    expect(
+      await repos.patients.patientForBooking({ name: "Besa Hoxha", phone: "045555666" }),
+    ).toBeNull();
+    expect(
+      await repos.patients.patientMatches({ name: "Besa Hoxha", phone: "045555666" }),
+    ).toHaveLength(2);
+  });
+
+  it("finds earlier bookings not on a record, and links them without moving others", async () => {
+    const drita = await patient("Drita Berisha", "+383 49 777 888", "drita@example.com");
+    const other = await patient("Someone Else", null);
+
+    const loose = await repos.appointments.createAppointment(
+      appointmentInput({ patientName: "Drita B.", phone: "049 777 888", patientId: null }),
+    );
+    const byEmail = await repos.appointments.createAppointment(
+      appointmentInput({ phone: null, email: "DRITA@example.com", patientId: null }),
+    );
+    const filed = await repos.appointments.createAppointment(
+      appointmentInput({ phone: "049777888", patientId: other }),
+    );
+
+    const found = (
+      await repos.appointments.unlinkedAppointmentsFor({
+        phone: "+383 49 777 888",
+        email: "drita@example.com",
+      })
+    ).map((row) => row.id);
+    expect(found.sort()).toEqual([loose, byEmail].sort());
+
+    expect(await repos.appointments.setAppointmentsPatient([loose, byEmail, filed], drita)).toBe(2);
+    expect((await repos.appointments.getAppointment(filed))?.patient_id).toBe(other);
+
+    /* A link chosen on the appointment's page does move it; null unlinks. */
+    await repos.appointments.setAppointmentsPatient([filed], drita, { replace: true });
+    expect((await repos.appointments.getAppointment(filed))?.patient_id).toBe(drita);
+    await repos.appointments.setAppointmentsPatient([filed], null);
+    expect((await repos.appointments.getAppointment(filed))?.patient_id).toBeNull();
+  });
+});
