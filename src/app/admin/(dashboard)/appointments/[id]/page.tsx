@@ -23,6 +23,7 @@ import {
   IconClose,
   IconEdit,
   IconExternal,
+  IconPlus,
   IconPatients,
   IconServices,
   IconTeam,
@@ -51,6 +52,7 @@ import {
 import { getDictionary } from "@/i18n/get-dictionary";
 import { isReferral } from "@/lib/referral";
 import { serviceOptions } from "@/lib/db/repos/services";
+import { getPatient, patientMatches } from "@/lib/db/repos/patients";
 import { teamOptions } from "@/lib/db/repos/team";
 import { asUuid } from "@/lib/db/sql";
 import { text, type AppointmentStatus } from "@/lib/db/types";
@@ -58,6 +60,7 @@ import { cn } from "@/lib/utils";
 
 import {
   createPatientFromAppointmentAction,
+  linkAppointmentPatientAction,
   deleteAppointmentAction,
   updateAppointmentAction,
 } from "../actions";
@@ -117,6 +120,18 @@ export default async function AppointmentPage({
     : null;
 
   if (!appointment) notFound();
+
+  /* The record it is filed under, or the ones it may belong to. */
+  const [linkedPatient, matches] = appointment.patient_id
+    ? [await getPatient(appointment.patient_id), []]
+    : [
+        null,
+        await patientMatches({
+          name: appointment.patient_name,
+          phone: appointment.phone,
+          email: appointment.email,
+        }),
+      ];
 
   const confirmation = await confirmationForAppointment(appointment);
   const autoChannels = availableChannels(process.env, {
@@ -502,25 +517,90 @@ export default async function AppointmentPage({
               icon={<IconPatients className="h-4 w-4" />}
             />
             <CardBody>
-              {appointment.patient_id ? (
-                <Link
-                  href={`/patients/${appointment.patient_id}`}
-                  className={buttonClass("secondary", "sm", "w-full")}
-                >
-                  <IconExternal className="h-4 w-4" />
-                  {dict.patients.title}
-                </Link>
+              {linkedPatient ? (
+                <div className="space-y-3">
+                  <div>
+                    <p className="font-medium text-fg">{linkedPatient.full_name}</p>
+                    {(linkedPatient.phone || linkedPatient.email) && (
+                      <p className="tnum mt-0.5 text-[0.8125rem] text-fg-muted">
+                        {linkedPatient.phone ?? linkedPatient.email}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <Link
+                      href={`/patients/${linkedPatient.id}`}
+                      className={buttonClass("secondary", "sm", "flex-1")}
+                    >
+                      <IconExternal className="h-4 w-4" />
+                      {t.openPatient}
+                    </Link>
+                    <form action={linkAppointmentPatientAction}>
+                      <input type="hidden" name="csrf" value={csrf} />
+                      <input type="hidden" name="id" value={appointment.id} />
+                      <ConfirmSubmit
+                        label={t.unlinkPatient}
+                        title={t.unlinkPatientTitle}
+                        body={t.unlinkPatientBody}
+                        confirmLabel={t.unlinkPatient}
+                        cancelLabel={dict.common.cancel}
+                        tone="quiet"
+                      />
+                    </form>
+                  </div>
+                </div>
               ) : (
-                <>
-                  <p className="mb-3 text-[0.875rem] text-fg-muted">{t.noLinkedPatient}</p>
+                <div className="space-y-3">
+                  <p className="text-[0.875rem] text-fg-muted">
+                    {matches.length > 0 ? t.possibleMatches : t.noLinkedPatientHint}
+                  </p>
+                  {matches.length > 0 && (
+                    <ul className="admin-divide divide-y rounded-lg border border-line">
+                      {matches.map((match) => (
+                        <li key={match.id} className="flex items-start gap-3 px-3 py-2.5">
+                          <div className="min-w-0 flex-1">
+                            <Link
+                              href={`/patients/${match.id}`}
+                              className="font-medium text-fg hover:underline"
+                            >
+                              {match.full_name}
+                            </Link>
+                            {(match.phone || match.email) && (
+                              <p className="tnum truncate text-[0.75rem] text-fg-muted">
+                                {match.phone ?? match.email}
+                              </p>
+                            )}
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {match.samePhone && <Badge tone="positive">{t.matchPhone}</Badge>}
+                              {match.sameEmail && <Badge tone="positive">{t.matchEmail}</Badge>}
+                              {match.sameName && <Badge tone="info">{t.matchName}</Badge>}
+                              {match.is_archived && <Badge>{dict.patients.archived}</Badge>}
+                            </div>
+                          </div>
+                          <form action={linkAppointmentPatientAction} className="shrink-0">
+                            <input type="hidden" name="csrf" value={csrf} />
+                            <input type="hidden" name="id" value={appointment.id} />
+                            <input type="hidden" name="patientId" value={match.id} />
+                            <button type="submit" className={buttonClass("secondary", "sm")}>
+                              {t.linkToPatient}
+                            </button>
+                          </form>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <form action={createPatientFromAppointmentAction}>
                     <input type="hidden" name="csrf" value={csrf} />
                     <input type="hidden" name="id" value={appointment.id} />
-                    <button type="submit" className={buttonClass("secondary", "sm", "w-full")}>
-                      {t.createPatientFromRequest}
+                    <button
+                      type="submit"
+                      className={buttonClass(matches.length > 0 ? "quiet" : "secondary", "sm", "w-full")}
+                    >
+                      <IconPlus className="h-4 w-4" />
+                      {matches.length > 0 ? t.createNewPatient : t.createPatientFromRequest}
                     </button>
                   </form>
-                </>
+                </div>
               )}
             </CardBody>
           </Card>

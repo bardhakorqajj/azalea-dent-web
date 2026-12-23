@@ -26,6 +26,7 @@ import {
   updatePatient,
   type PatientInput,
 } from "@/lib/db/repos/patients";
+import { setAppointmentsPatient } from "@/lib/db/repos/appointments";
 import { asUuid } from "@/lib/db/sql";
 
 /**
@@ -160,4 +161,26 @@ export async function deletePatientTreatmentAction(formData: FormData): Promise<
   const result = id ? await deleteWithUndo("patient_treatment", id) : null;
 
   redirect(withUndo(patientId ? `/patients/${patientId}?notice=deleted` : "/patients", result));
+}
+
+/**
+ * Files the ticked earlier appointments under this patient: bookings made
+ * with their phone or email before the record existed, or that were not
+ * certain enough to link on their own.
+ */
+export async function linkAppointmentsToPatientAction(formData: FormData): Promise<void> {
+  await requireAdminMutation(formData);
+
+  const patientId = asUuid(formData.get("patientId"));
+  if (!patientId) redirect("/patients");
+
+  const ids = formData
+    .getAll("appointmentId")
+    .map((value) => asUuid(value))
+    .filter((id): id is string => id !== null);
+  /* Only appointments filed under no one yet: never moved from another record. */
+  if (ids.length > 0) await setAppointmentsPatient(ids, patientId);
+
+  revalidatePath("/admin", "layout");
+  redirect(`/patients/${patientId}?notice=saved`);
 }
