@@ -9,6 +9,7 @@ import {
   TextField,
 } from "@/components/admin/Fields";
 import { FormColumns, FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { useKeepValuesOnError } from "@/components/admin/useKeepValuesOnError";
 import { ImagePicker } from "@/components/admin/ImagePicker";
 import { Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import { idleState, listToLines, type ActionState } from "@/lib/admin/forms";
@@ -51,6 +52,7 @@ export function ServiceForm({
   id?: string;
 }) {
   const [state, formAction] = useActionState(action, idleState);
+  const keepValues = useKeepValuesOnError(state);
   const errors = state.fieldErrors ?? {};
   const { services: t, common, gallery } = labels;
 
@@ -61,7 +63,7 @@ export function ServiceForm({
   ) as Record<Locale, string>;
 
   return (
-    <form id={id} action={formAction} className="space-y-5" noValidate>
+    <form id={id} action={formAction} onReset={keepValues} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {service && <input type="hidden" name="id" value={service.id} />}
 

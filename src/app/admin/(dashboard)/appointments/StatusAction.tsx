@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { useFormStatus } from "react-dom";
 
 import { IconBan, IconCheck, IconCheckCircle, IconUserOff } from "@/components/admin/Icons";
@@ -67,6 +67,8 @@ export function StatusAction({
   label,
   formId,
   dialog,
+  compact = false,
+  back,
   children,
 }: {
   appointmentId: string;
@@ -84,22 +86,37 @@ export function StatusAction({
     confirmLabel: string;
     cancelLabel: string;
   };
+  /** An icon-only button, named by its tooltip: for a row in a list. */
+  compact?: boolean;
+  /** Where to come back to afterwards, e.g. the filtered list. */
+  back?: string;
   /** Shown in the dialog and posted with the form. */
   children?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const look = looks[kind];
-  const titleId = `status-${kind}-title`;
+  /* Unique per instance: a list shows the same button on many rows. */
+  const titleId = useId();
 
   return (
     <form id={formId} action={setAppointmentStatusAction}>
       <input type="hidden" name="csrf" value={csrf} />
       <input type="hidden" name="id" value={appointmentId} />
       <input type="hidden" name="status" value={kind} />
+      {back && <input type="hidden" name="back" value={back} />}
 
       <button
         type="submit"
-        className={buttonShape("sm", cn("border", look.button))}
+        title={compact ? label : undefined}
+        aria-label={compact ? `${label}: ${dialog.subject}` : undefined}
+        className={
+          compact
+            ? cn(
+                "flex h-8 w-8 items-center justify-center rounded-md border transition-colors",
+                look.button,
+              )
+            : buttonShape("sm", cn("border", look.button))
+        }
         onClick={(event) => {
           const element = ref.current;
           if (!element || typeof element.showModal !== "function") return;
@@ -108,7 +125,7 @@ export function StatusAction({
         }}
       >
         <look.Icon className="h-3.5 w-3.5" />
-        {label}
+        {!compact && label}
       </button>
 
       <dialog ref={ref} aria-labelledby={titleId} className="admin-dialog w-[min(100%-2rem,28rem)]">

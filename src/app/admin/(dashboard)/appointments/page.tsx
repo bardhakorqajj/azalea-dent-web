@@ -6,6 +6,7 @@ import {
   appointmentStatusLabel,
   appointmentStatusTone,
   clinicTodayIso,
+  formatDateLong,
   formatDateShort,
   formatTime,
   formatWeekRange,
@@ -38,11 +39,20 @@ import { serviceOptions } from "@/lib/db/repos/services";
 import { readSettings } from "@/lib/db/repos/settings";
 import { readCsrfToken } from "@/lib/admin/session";
 import { hoursByDay, WEEKDAYS } from "@/lib/settings/registry";
+import { availableChannels, patientE164 } from "@/lib/confirmation";
+import { Phone, WhatsApp } from "@/components/ui/Icons";
+import { telHref } from "@/content/clinic";
+import type { AdminDictionary } from "@/admin/get-dictionary";
+import type { Locale } from "@/i18n/config";
+import type { AppointmentWithNames } from "@/lib/db/repos/appointments";
 import { databaseReady } from "@/lib/db/status";
 import { APPOINTMENT_STATUSES, manyOf, paramValues, text } from "@/lib/db/types";
 import { asUuid, pageNumber } from "@/lib/db/sql";
 
 import { AppointmentCalendar } from "./AppointmentCalendar";
+import { channelList } from "./ConfirmationCard";
+import { StatusAction } from "./StatusAction";
+import { nextStatusActions, statusActionWords } from "./status-actions";
 import { WeekCalendar } from "./WeekCalendar";
 
 export const metadata: Metadata = { title: "Takimet" };
@@ -113,6 +123,12 @@ export default async function AppointmentsPage({
         saved: dict.appointments.savedNotice,
         deleted: dict.appointments.deletedNotice,
         error: dict.errors.body,
+        /* After confirming from a row, what reached the patient. */
+        confirmation_sent: dict.appointments.confirmation.sentNotice,
+        confirmation_partial: dict.appointments.confirmation.partialNotice,
+        confirmation_failed: dict.appointments.confirmation.failedNotice,
+        confirmation_none: dict.appointments.confirmation.noneNotice,
+        confirmation_unrecorded: dict.appointments.confirmation.unrecordedNotice,
       }}
     />
   );
@@ -261,7 +277,15 @@ export default async function AppointmentsPage({
     order: "date_desc",
   };
 
-  const page = await listAppointments(filters);
+  const [page, listCsrf] = await Promise.all([listAppointments(filters), readCsrfToken()]);
+
+  /* This list as filtered, for a quick action to come back to. */
+  const backQuery = new URLSearchParams();
+  for (const key of ["q", "status", "from", "to", "service", "page"]) {
+    const value = params[key];
+    if (typeof value === "string" && value !== "") backQuery.set(key, value);
+  }
+  const back = backQuery.size > 0 ? `/appointments?${backQuery}` : "/appointments";
   const hasFilters = Boolean(
     params.q || statuses.length || params.from || params.to || serviceIds.length,
   );
@@ -365,6 +389,9 @@ export default async function AppointmentsPage({
                     {dict.appointments.source}
                   </th>
                   <th scope="col">{dict.common.status}</th>
+                  <th scope="col" className="text-right">
+                    {dict.common.actions}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -418,6 +445,15 @@ export default async function AppointmentsPage({
                         {appointmentStatusLabel(row.status, dict)}
                       </Badge>
                     </td>
+                    <td>
+                      <RowActions
+                        row={row}
+                        csrf={listCsrf ?? ""}
+                        back={back}
+                        dict={dict}
+                        locale={locale}
+                      />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -470,5 +506,106 @@ function ViewTab({
     >
       {label}
     </ListLink>
+  );
+}
+
+/**
+ * The quick actions on a row: call or WhatsApp the patient, and the status
+ * changes the appointment can take from here, as on its own page. Each
+ * status change still asks first, naming the patient and the time, and
+ * comes back to this list as it was filtered.
+ */
+function RowActions({
+  row,
+  csrf,
+  back,
+  dict,
+  locale,
+}: {
+  row: AppointmentWithNames;
+  csrf: string;
+  back: string;
+  dict: AdminDictionary;
+  locale: Locale;
+}) {
+  const t = dict.appointments;
+  const phoneLink = row.phone ? telHref(row.phone) : null;
+  const number = patientE164(row.phone);
+  const whatsapp = number ? `https://wa.me/${number.slice(1)}` : null;
+
+  const time = row.scheduled_time
+    ? formatTime(row.scheduled_time)
+    : timeSlotLabel(row.time_slot, dict) || t.noTime;
+  const subject = `${row.patient_name} · ${formatDateLong(row.scheduled_date, locale)}, ${time}`;
+
+  /* Confirming from here tells the patient too, as on the appointment's
+     page, with the default message; the box is ticked and can be unticked. */
+  const channels = availableChannels(process.env, { email: row.email, phone: row.phone });
+  const channelNames = [
+    ...(channels.email ? (["email"] as const) : []),
+    ...(channels.sms ? (["sms"] as const) : []),
+  ];
+
+  const iconLink =
+    "flex h-8 w-8 items-center justify-center rounded-md border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg";
+
+  return (
+    <div className="flex items-center justify-end gap-1.5">
+      {phoneLink && (
+        <a href={phoneLink} title={row.phone ?? undefined} aria-label={`${t.call}: ${row.patient_name}`} className={iconLink}>
+          <Phone className="h-3.5 w-3.5" />
+        </a>
+      )}
+      {whatsapp && (
+        <a
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t.whatsapp}
+          aria-label={`${t.whatsapp}: ${row.patient_name}`}
+          className={iconLink}
+        >
+          <WhatsApp className="h-3.5 w-3.5" />
+        </a>
+      )}
+      {(phoneLink || whatsapp) && <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line" />}
+      {nextStatusActions(row.status).map((kind) => {
+        const words = statusActionWords(kind, dict);
+        return (
+          <StatusAction
+            key={kind}
+            compact
+            back={back}
+            appointmentId={row.id}
+            csrf={csrf}
+            kind={kind}
+            label={words.label}
+            dialog={{
+              title: words.title,
+              subject,
+              body: words.body,
+              note: t.statusDialog.changeLater,
+              confirmLabel: words.yes,
+              cancelLabel: dict.common.back,
+            }}
+          >
+            {kind === "confirmed" && channelNames.length > 0 ? (
+              <label className="flex items-start gap-2 text-[0.8125rem] leading-snug text-fg-muted">
+                <input
+                  type="checkbox"
+                  name="notify"
+                  defaultChecked
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-solid dark:accent-accent"
+                />
+                {t.confirmation.notifyOnConfirm.replace(
+                  "{channels}",
+                  channelList([...channelNames], t.confirmation),
+                )}
+              </label>
+            ) : undefined}
+          </StatusAction>
+        );
+      })}
+    </div>
   );
 }

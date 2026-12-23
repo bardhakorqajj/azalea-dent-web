@@ -8,6 +8,7 @@ import {
   LocalisedField,
 } from "@/components/admin/Fields";
 import { FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { useKeepValuesOnError } from "@/components/admin/useKeepValuesOnError";
 import { SelectMenu } from "@/components/admin/SelectMenu";
 import { Callout, Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import type { Locale } from "@/i18n/config";
@@ -44,6 +45,7 @@ export function GalleryImageForm({
   deleteSlot?: React.ReactNode;
 }) {
   const [state, formAction] = useActionState(action, idleState);
+  const keepValues = useKeepValuesOnError(state);
   const errors = state.fieldErrors ?? {};
   const { gallery: t, common } = labels;
 
@@ -56,7 +58,7 @@ export function GalleryImageForm({
   const blockedByConsent = kind === "work" && published && !consent;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form action={formAction} onReset={keepValues} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       <input type="hidden" name="id" value={image.id} />
 

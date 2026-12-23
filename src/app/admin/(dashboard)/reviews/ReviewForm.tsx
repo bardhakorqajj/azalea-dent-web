@@ -11,6 +11,7 @@ import {
   TextField,
 } from "@/components/admin/Fields";
 import { FormColumns, FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { useKeepValuesOnError } from "@/components/admin/useKeepValuesOnError";
 import { Callout, Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import type { Locale } from "@/i18n/config";
 import { idleState, type ActionState } from "@/lib/admin/forms";
@@ -37,11 +38,12 @@ export function ReviewForm({
   deleteSlot?: React.ReactNode;
 }) {
   const [state, formAction] = useActionState(action, idleState);
+  const keepValues = useKeepValuesOnError(state);
   const errors = state.fieldErrors ?? {};
   const { reviews: t, common } = labels;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form action={formAction} onReset={keepValues} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {review && <input type="hidden" name="id" value={review.id} />}
 

@@ -13,6 +13,7 @@ import {
   type SelectOption,
 } from "@/components/admin/Fields";
 import { FormColumns, FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { useKeepValuesOnError } from "@/components/admin/useKeepValuesOnError";
 import { Callout, Card, CardBody, CardHeader, buttonClass } from "@/components/admin/Ui";
 import { idleState, type ActionState } from "@/lib/admin/forms";
 import { scheduleChanged } from "@/lib/appointment-clashes";
@@ -59,6 +60,7 @@ export function AppointmentForm({
   defaults?: { date?: string; time?: string };
 }) {
   const [state, formAction] = useActionState(action, idleState);
+  const keepValues = useKeepValuesOnError(state);
   const errors = state.fieldErrors ?? {};
   const { appointments: t, common } = labels;
   const formRef = useRef<HTMLFormElement>(null);
@@ -105,6 +107,7 @@ export function AppointmentForm({
     <form
       ref={formRef}
       action={formAction}
+      onReset={keepValues}
       className="space-y-5"
       noValidate
       onSubmit={(event) => {

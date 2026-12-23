@@ -11,6 +11,7 @@ import {
   type SelectOption,
 } from "@/components/admin/Fields";
 import { FormColumns, FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { useKeepValuesOnError } from "@/components/admin/useKeepValuesOnError";
 import { ImagePicker } from "@/components/admin/ImagePicker";
 import { Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import type { Locale } from "@/i18n/config";
@@ -42,11 +43,12 @@ export function TreatmentForm({
   deleteSlot?: React.ReactNode;
 }) {
   const [state, formAction] = useActionState(action, idleState);
+  const keepValues = useKeepValuesOnError(state);
   const errors = state.fieldErrors ?? {};
   const { treatments: t, common, gallery, services } = labels;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form action={formAction} onReset={keepValues} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {treatment && <input type="hidden" name="id" value={treatment.id} />}
 

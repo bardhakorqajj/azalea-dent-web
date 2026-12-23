@@ -6,6 +6,7 @@ import type { AdminDictionary } from "@/admin/get-dictionary";
 import { DatePickerField } from "@/components/admin/DatePickerField";
 import { TextField, TextareaField } from "@/components/admin/Fields";
 import { FormErrorBanner, FormFooter } from "@/components/admin/FormChrome";
+import { useKeepValuesOnError } from "@/components/admin/useKeepValuesOnError";
 import { Callout, Card, CardBody, CardHeader } from "@/components/admin/Ui";
 import { idleState, type ActionState } from "@/lib/admin/forms";
 import type { PatientRow } from "@/lib/db/types";
@@ -32,11 +33,12 @@ export function PatientForm({
   deleteSlot?: React.ReactNode;
 }) {
   const [state, formAction] = useActionState(action, idleState);
+  const keepValues = useKeepValuesOnError(state);
   const errors = state.fieldErrors ?? {};
   const { patients: t, common } = labels;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form action={formAction} onReset={keepValues} className="space-y-5" noValidate>
       <input type="hidden" name="csrf" value={csrfToken} />
       {patient && <input type="hidden" name="id" value={patient.id} />}
 
