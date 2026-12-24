@@ -89,6 +89,30 @@ describe("VAPID", () => {
     expect(fromBase64url(keys.publicKey)[0]).toBe(4);
     expect(fromBase64url(keys.privateKey)).toHaveLength(32);
   });
+
+  /* About one key in 256 has a private scalar starting with a zero byte,
+     which Node drops: such a key must still be 32 bytes, and still sign. */
+  it("keeps a private key that starts with a zero byte at full length", () => {
+    let keys = generateVapidKeys();
+    for (let i = 0; i < 20_000; i += 1) {
+      const ecdh = createECDH("prime256v1");
+      ecdh.generateKeys();
+      if (ecdh.getPrivateKey().length < 32) {
+        keys = { publicKey: base64url(ecdh.getPublicKey()), privateKey: base64url(ecdh.getPrivateKey()) };
+        break;
+      }
+    }
+    expect(fromBase64url(keys.privateKey).length).toBeLessThan(32);
+
+    /* A short key stored before this fix still signs. */
+    const header = vapidAuthorization("https://fcm.googleapis.com/x", keys, "mailto:a@b.c");
+    expect(header).toMatch(/^vapid t=/);
+
+    /* And a new one never comes out short. */
+    for (let i = 0; i < 2_000; i += 1) {
+      expect(fromBase64url(generateVapidKeys().privateKey)).toHaveLength(32);
+    }
+  });
 });
 
 describe("sendPush", () => {

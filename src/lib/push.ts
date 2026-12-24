@@ -47,12 +47,22 @@ export type VapidKeys = {
   privateKey: string;
 };
 
+/**
+ * The private scalar at its full 32 bytes. Node drops leading zero bytes, so
+ * about one key in 256 came out shorter. Node signs with it anyway, but the
+ * JWK standard (RFC 7518) wants `d` at full length, and so do other tools
+ * that may read the key, such as the web-push command line.
+ */
+function fullPrivateKey(bytes: Buffer): Buffer {
+  return bytes.length >= 32 ? bytes : Buffer.concat([Buffer.alloc(32 - bytes.length), bytes]);
+}
+
 export function generateVapidKeys(): VapidKeys {
   const ecdh = createECDH("prime256v1");
   ecdh.generateKeys();
   return {
     publicKey: base64url(ecdh.getPublicKey()),
-    privateKey: base64url(ecdh.getPrivateKey()),
+    privateKey: base64url(fullPrivateKey(ecdh.getPrivateKey())),
   };
 }
 
@@ -65,7 +75,8 @@ function signingKey(keys: VapidKeys): KeyObject {
       crv: "P-256",
       x: base64url(point.subarray(1, 33)),
       y: base64url(point.subarray(33, 65)),
-      d: keys.privateKey,
+      /* Padded, for a short key saved before keys were made full length. */
+      d: base64url(fullPrivateKey(fromBase64url(keys.privateKey))),
     },
     format: "jwk",
   });
