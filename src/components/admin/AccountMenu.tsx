@@ -66,8 +66,7 @@ export function AccountMenu({
           role="menu"
           className="admin-card absolute right-0 z-40 mt-2 w-64 overflow-hidden p-1.5 shadow-overlay"
         >
-          <div className="admin-divide mb-1.5 border-b px-2.5 pt-1.5 pb-2.5">
-            <p className="text-[0.6875rem] text-fg-subtle">{labels.signedInAs}</p>
+          <div className="admin-divide mb-1.5 border-b px-2.5 pt-2 pb-2.5">
             {name?.trim() && (
               <p className="truncate text-[0.875rem] font-medium text-fg">{name}</p>
             )}

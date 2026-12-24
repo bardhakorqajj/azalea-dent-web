@@ -159,7 +159,6 @@ export function AccountCard({
           {initials}
         </span>
         <span className="min-w-0">
-          <span className="block text-[0.6875rem] text-fg-subtle">{labels.signedInAs}</span>
           <span className="block truncate text-[0.8125rem] font-medium text-fg">
             {email ?? labels.account}
           </span>
