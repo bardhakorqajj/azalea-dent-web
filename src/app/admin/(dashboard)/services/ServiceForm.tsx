@@ -176,11 +176,6 @@ export function ServiceForm({
                   hint={t.inactiveHint}
                   defaultChecked={service?.is_active ?? true}
                 />
-                <CheckboxField
-                  name="isFeatured"
-                  label={common.featured}
-                  defaultChecked={service?.is_featured ?? false}
-                />
               </CardBody>
             </Card>
 
