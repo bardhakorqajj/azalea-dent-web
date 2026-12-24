@@ -7,6 +7,7 @@ import { locales, localeNames, type Locale } from "@/i18n/config";
 import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+import { AccountMenu } from "./AccountMenu";
 import { CommandPalette } from "./CommandPalette";
 import { IconExternal, IconLogout, IconSearch } from "./Icons";
 import { NotificationsMenu, type NotificationItem } from "./NotificationsMenu";
@@ -16,8 +17,8 @@ import { buttonClass } from "./Ui";
 /**
  * The bar across the top: the mobile menu button, global search (and the
  * command palette behind ⌘K), notifications, and the language and theme
- * switches. The signed-in account and signing out live at the foot of the
- * sidebar — see `AccountCard` — so they are reachable on a phone too.
+ * switches, and the signed-in account with signing out (`AccountMenu`). The
+ * account is also at the foot of the sidebar — see `AccountCard`.
  *
  * Search is a GET form pointing at `/search`, so it works before hydration and
  * a result page has a real address.
@@ -30,6 +31,7 @@ export function Topbar({
   notifications,
   unreadCount,
   searchQuery,
+  account,
 }: {
   dict: AdminDictionary;
   locale: Locale;
@@ -39,6 +41,7 @@ export function Topbar({
   notifications: NotificationItem[];
   unreadCount: number;
   searchQuery?: string;
+  account: { email: string | null; name: string | null };
 }) {
   const otherLocale: Locale = locales.find((candidate) => candidate !== locale) ?? locale;
 
@@ -114,6 +117,13 @@ export function Topbar({
               {otherLocale}
             </button>
           </form>
+
+          <AccountMenu
+            email={account.email}
+            name={account.name}
+            csrfToken={csrfToken}
+            labels={dict.nav}
+          />
         </div>
       </div>
     </header>

@@ -232,11 +232,6 @@ export default async function TreatmentsPage({
                       >
                         {text(row.title, locale) || row.slug}
                       </Link>
-                      {row.is_featured && (
-                        <span className="mt-0.5 block">
-                          <Badge tone="gold">{dict.common.featured}</Badge>
-                        </span>
-                      )}
                     </td>
                     <td className="hidden sm:table-cell">
                       {row.service_title ? (

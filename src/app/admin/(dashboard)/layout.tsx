@@ -118,6 +118,7 @@ export default async function DashboardLayout({
           sidebar={sidebar}
           notifications={notifications}
           unreadCount={unreadActivity}
+          account={{ email: account?.email ?? null, name: account?.name ?? null }}
         />
 
         <main
