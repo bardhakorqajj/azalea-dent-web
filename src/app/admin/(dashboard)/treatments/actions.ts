@@ -68,7 +68,9 @@ async function readForm(
       durationMinutes: positiveInt(formData, "durationMinutes"),
       imageId: asUuid(formData.get("imageId")),
       isActive: bool(formData, "isActive"),
-      isFeatured: bool(formData, "isFeatured"),
+      /* The website has no place for a featured treatment, so the dashboard
+         no longer offers the option; it is always stored as off. */
+      isFeatured: false,
     },
   };
 }

@@ -119,11 +119,6 @@ export function TreatmentForm({
                   label={common.active}
                   defaultChecked={treatment?.is_active ?? true}
                 />
-                <CheckboxField
-                  name="isFeatured"
-                  label={common.featured}
-                  defaultChecked={treatment?.is_featured ?? false}
-                />
               </CardBody>
             </Card>
 
