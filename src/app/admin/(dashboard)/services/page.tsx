@@ -183,9 +183,6 @@ export default async function ServicesPage({
                           {text(row.title, locale) || row.slug}
                         </Link>
                         <span className="mt-0.5 flex flex-wrap items-center gap-2">
-                          {row.is_featured && (
-                            <Badge tone="gold">{dict.common.featured}</Badge>
-                          )}
                           {missing.length > 0 && (
                             <span className="text-[0.75rem] text-fg-subtle">
                               {dict.common.translationMissing}: {missing.join(", ")}
