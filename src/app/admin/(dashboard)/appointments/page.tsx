@@ -528,6 +528,10 @@ function RowActions({
   dict: AdminDictionary;
   locale: Locale;
 }) {
+  /* A completed visit needs nothing more from the list; its page still
+     lets the status be changed if it was marked by mistake. */
+  if (row.status === "completed") return null;
+
   const t = dict.appointments;
   const phoneLink = row.phone ? telHref(row.phone) : null;
   const number = patientE164(row.phone);
