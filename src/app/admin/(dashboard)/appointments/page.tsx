@@ -547,12 +547,12 @@ function RowActions({
   ];
 
   const iconLink =
-    "flex h-8 w-8 items-center justify-center rounded-md border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg";
+    "admin-tip flex h-8 w-8 items-center justify-center rounded-md border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg";
 
   return (
     <div className="flex items-center justify-end gap-1.5">
       {phoneLink && (
-        <a href={phoneLink} title={row.phone ?? undefined} aria-label={`${t.call}: ${row.patient_name}`} className={iconLink}>
+        <a href={phoneLink} data-tip={`${t.call} ${row.phone ?? ""}`.trim()} aria-label={`${t.call}: ${row.patient_name}`} className={iconLink}>
           <Phone className="h-3.5 w-3.5" />
         </a>
       )}
@@ -561,7 +561,7 @@ function RowActions({
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          title={t.whatsapp}
+          data-tip={t.whatsapp}
           aria-label={`${t.whatsapp}: ${row.patient_name}`}
           className={iconLink}
         >

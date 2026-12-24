@@ -107,12 +107,12 @@ export function StatusAction({
 
       <button
         type="submit"
-        title={compact ? label : undefined}
+        data-tip={compact ? label : undefined}
         aria-label={compact ? `${label}: ${dialog.subject}` : undefined}
         className={
           compact
             ? cn(
-                "flex h-8 w-8 items-center justify-center rounded-md border transition-colors",
+                "admin-tip flex h-8 w-8 items-center justify-center rounded-md border transition-colors",
                 look.button,
               )
             : buttonShape("sm", cn("border", look.button))
